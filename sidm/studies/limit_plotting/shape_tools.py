@@ -752,7 +752,8 @@ def _sr_slices(hist, channel_name, selection=NOMINAL):
 
 
 def region_shapes_6d(sample_out, channel_name, plane, sample_name="",
-                     selection=NOMINAL, allow_data_sr=False, syst="nominal", variant=""):
+                     selection=NOMINAL, allow_data_sr=False, syst="nominal", variant="",
+                     regions=None):
     """``m_ljlj`` distributions in the four ABCD regions of one plane.
 
     Returns ``{region_index: Shape}`` over the ``ljlj_mass`` bins at or above
@@ -766,6 +767,9 @@ def region_shapes_6d(sample_out, channel_name, plane, sample_name="",
     run with ``syst_hists=True``); a histogram without one holds the nominal
     weights only. ``variant`` is appended to the histogram name, e.g.
     ``"_iso_up"`` for the isolation scaled for the jet energy uncertainty.
+
+    ``regions``, if given, limits the slicing to those region indices, so that a
+    data step allowed to read some regions never touches the others.
     """
     plane = PLANES[plane] if isinstance(plane, str) else plane
     hist_name = SIXD_HISTS.get(channel_name)
@@ -861,6 +865,8 @@ def region_shapes_6d(sample_out, channel_name, plane, sample_name="",
     out = {}
     for region, (a_sig, b_sig) in quadrants.items():
         if region == SR_ABCD_REGION and blind_sr:
+            continue
+        if regions is not None and region not in regions:
             continue
         sel = dict(fixed)
         sel[plane.axis_a] = side(plane.axis_a, cut_for(plane.axis_a, plane.cut_a, a_sig),
