@@ -1,0 +1,276 @@
+% The ABCD methods of the signal region per channel, and their closure tests in the signal plane
+% below 150 GeV (both legs displaced), on the latest inputs of the systematics study (systematics_v4,
+% systematics_data_v2). Built from ../iso_disp_4mu.ipynb (fragments mu_*), ../iso_disp_2mu2e.ipynb
+% (em_*) and ../iso_disp_summary.ipynb (figures isolation_ratios, closure_summary).
+%
+% Build:   run the three notebooks, then pdflatex methods_closure.tex (twice)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{itemize items}[circle]
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage[T1]{fontenc}
+
+\definecolor{codebg}{HTML}{F2F2F2}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{warn}{HTML}{B03A2E}
+\definecolor{good}{HTML}{1E7B34}
+\definecolor{disp}{HTML}{C67B00}
+\setbeamercolor{takeaway}{bg=accent!9,fg=black}
+\newcommand{\takeaway}[1]{\par\vspace{0.3em}%
+  \begin{beamercolorbox}[rounded=true,sep=0.38em,wd=\textwidth]{takeaway}\footnotesize #1%
+  \end{beamercolorbox}}
+\newcommand{\code}[1]{{\small\colorbox{codebg}{\texttt{#1}}}}
+\newcommand{\lxy}{\ensuremath{L_{xy}}}
+\newcommand{\mljlj}{\texorpdfstring{\ensuremath{m_{LJLJ}}}{m(LJ,LJ)}}
+\newcommand{\dphi}{\ensuremath{|\Delta\phi|}}
+\newcommand{\vsafe}{\textcolor{good}{\textbf{safe}}}
+\newcommand{\vnotsafe}{\textcolor{warn}{\textbf{not safe}}}
+\newcommand{\mumu}{\texorpdfstring{$4\mu$}{4mu}}
+\newcommand{\emu}{\texorpdfstring{$2\mu2e$}{2mu2e}}
+\graphicspath{{figures/}}
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+\input{mu_numbers.tex}
+\input{em_numbers.tex}
+
+\title{\textbf{The ABCD methods of the signal region, and their closure tests below 150 GeV}}
+\subtitle{\mumu: the isolation-displacement plane; \emu: the isolation-\dphi{} plane}
+\author{SIDM analysis}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \begin{center}\small
+    \code{systematics\_v4}, \code{systematics\_data\_v2} \quad \textbf{blinded: signal-plane region
+    A at $\mljlj \geq 150$ GeV never read; limits expected only}
+  \end{center}
+\end{frame}
+
+\begin{frame}{In short}
+  \begin{itemize}\small\setlength{\itemsep}{0.5em}
+    \item \textbf{The methods.} \mumu: ABCD in the isolation-displacement plane, C and D from the
+          validation region with both legs prompt (PP), validated by the two with one leg prompt; no
+          non-closure uncertainty for now. \emu: the four-region ABCD in the isolation-\dphi{} plane,
+          with its 20\% per-bin shape uncertainty, since the isolation-displacement plane does not hold
+          in \emu.
+    \item \textbf{Closure below 150 GeV.} Besides region A, the signal plane below 150 GeV is the only
+          region with both legs displaced. Safe in simulation in both channels, then read:
+          \begin{itemize}\small
+            \item \mumu: \muLowA{} isolated events against \muLowPredDisp{} predicted
+                  (\muLowRatioDisp);
+            \item \emu: \emLowA{} isolated events against \emLowPredDphi{} predicted ($\kappa$ =
+                  \emLowKappa, \emLowPullDphi$\sigma$; \emLowPullDphiShape$\sigma$ with its 20\% shape
+                  uncertainty).
+          \end{itemize}
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\section{The methods}
+\begin{frame}{The method of each channel}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering\textbf{\small\mumu: isolation-displacement} (\dphi{} $\geq 2.0$)\\[0.3em]
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \fill[accent!14] (0,1.6) rectangle (2.2,3.0);
+        \draw[thick] (0,0) rectangle (4.6,3.0);
+        \draw[thick] (2.2,0) -- (2.2,3.0);
+        \draw[thick] (0,1.6) -- (4.6,1.6);
+        \node[font=\bfseries] at (1.1,2.45) {A};
+        \node[font=\bfseries] at (3.4,2.45) {B};
+        \node[font=\bfseries,text=disp] at (1.1,0.95) {C};
+        \node[font=\bfseries,text=disp] at (3.4,0.95) {D};
+        \node[font=\scriptsize] at (1.1,2.05) {both displaced};
+        \node[font=\scriptsize] at (3.4,2.05) {both displaced};
+        \node[font=\scriptsize,text=disp] at (1.1,0.5) {PP, isolated};
+        \node[font=\scriptsize,text=disp] at (3.4,0.5) {PP, not isolated};
+        \node[font=\footnotesize] at (2.3,-0.45) {leading muon-LJ isolation: $< 0.3$ \,|\, $\geq 0.3$};
+      \end{tikzpicture}\par\medskip
+      {\footnotesize $A_i = B_i \times C/D$; C, D at $150 \leq \mljlj < 400$ GeV\\
+      validation: PD and DP (one leg prompt)}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering\textbf{\small\emu: isolation-\dphi} (both legs displaced)\\[0.3em]
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \fill[accent!14] (0,1.6) rectangle (2.2,3.0);
+        \draw[thick] (0,0) rectangle (4.6,3.0);
+        \draw[thick] (2.2,0) -- (2.2,3.0);
+        \draw[thick] (0,1.6) -- (4.6,1.6);
+        \node[font=\bfseries] at (1.1,2.45) {A};
+        \node[font=\bfseries] at (3.4,2.45) {B};
+        \node[font=\bfseries] at (1.1,0.95) {C};
+        \node[font=\bfseries] at (3.4,0.95) {D};
+        \node[font=\scriptsize] at (1.1,2.05) {$\dphi \geq 2.6$};
+        \node[font=\scriptsize] at (3.4,2.05) {$\dphi \geq 2.6$};
+        \node[font=\scriptsize] at (1.1,0.5) {$\dphi < 2.4$};
+        \node[font=\scriptsize] at (3.4,0.5) {$\dphi < 2.4$};
+        \node[font=\footnotesize] at (2.3,-0.45) {muon-type LJ isolation: $< 0.3$ \,|\, $\geq 0.3$};
+      \end{tikzpicture}\par\medskip
+      {\footnotesize $A_i = B_i \times \Sigma C/\Sigma D$, 20\% per-bin shape uncertainty\\
+      validation: the closure in PP, PD and DP}
+    \end{column}
+  \end{columns}
+  \takeaway{Displaced: \mumu{} at most 3 pixel hits per muon-type lepton jet; \emu{} at most 2 on the
+  muon-type one, at least one missing hit on the egamma-type one. VRs: PP both legs prompt, PD the
+  leading (\mumu) or muon-type (\emu) leg prompt, DP the other leg prompt.}
+\end{frame}
+
+\begin{frame}{Why the two channels differ: the isolation ratio}
+  \centering
+  \includegraphics[width=0.86\textwidth]{isolation_ratios.pdf}\par
+  {\footnotesize The isolation-displacement plane needs PP's isolation ratio in every set. In \emu{} PD's
+  is \emIsoRatioPD{} times PP's, so C/D of PP cannot predict it; in \mumu{} \muIsoRatioPD, within its
+  errors. Data; VRs at $150 \leq \mljlj < 400$ GeV, the signal plane at $\mljlj \geq 150$ GeV.}
+\end{frame}
+
+% ===========================================================================
+\section{Closure below 150 GeV}
+\begin{frame}{The signal plane below 150 GeV: the safety check before the data}
+  \centering\footnotesize\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lrrrrc@{}}
+    \toprule
+    region & $B$ (eff.) & worst $S$ & $S/(S+B)$ [\%] & $Z$ & verdict \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{\mumu}, relaxed displacement, \dphi{} 2.0} \\
+    \inputrows{mu_low_mass_read.tex}
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{\emu}, working point, \dphi{} 2.6 (control side below 2.4)} \\
+    \inputrows{em_low_mass_read.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny $0 \leq \mljlj < 150$ GeV (one bin), both legs displaced. The group's criteria on
+  \code{systematics\_v4} (signal) and \code{systematics\_v3} (background): worst case over the 96 grid
+  points at their model cross sections, with the stress test.
+  \takeaway{Every region is safe in both channels (at most \muLowReadMaxS{} and \emLowReadMaxS{}
+  signal events), so A, B, C and D were read below 150 GeV; nothing at or above 150 GeV.}
+\end{frame}
+
+\begin{frame}{\mumu: the closure test below 150 GeV}
+  \centering\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & A & B & C & D \\
+    \midrule
+    \inputrows{mu_closure_counts.tex}
+    \bottomrule
+  \end{tabular}\par\medskip
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    ABCD plane & B & factor & predicted A & observed A & obs./pred. ($\kappa$) & Fisher $p$ \\
+    \midrule
+    \inputrows{mu_closure.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Data below 150 GeV; simulation: effective events in parentheses. Isolation-
+  displacement: C/D of PP at $150 \leq \mljlj < 400$ GeV, the factor of the signal region's prediction.
+  Isolation-\dphi: C/D of the same low-mass plane ($\kappa = AD/BC$). Poisson errors.
+  \takeaway{The method of \mumu{} closes where both legs are displaced: \muLowA{} isolated events
+  against \muLowPredDisp{} (\muLowRatioDisp, \muLowPullDisp$\sigma$). With PD (\muRatioPD) and DP
+  (\muRatioDP), its three tests together give $\chi^2$ = \muTestsChi{} ($p$ = \muTestsP; the factor's
+  error common to all three). No non-closure uncertainty for now.}
+\end{frame}
+
+\begin{frame}{\emu: the closure test below 150 GeV}
+  \centering\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & A & B & C & D \\
+    \midrule
+    \inputrows{em_closure_counts.tex}
+    \bottomrule
+  \end{tabular}\par\medskip
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    ABCD plane & B & factor & predicted A & observed A & obs./pred. ($\kappa$) & Fisher $p$ \\
+    \midrule
+    \inputrows{em_closure.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Data below 150 GeV; simulation: effective events in parentheses. Isolation-\dphi,
+  the method of \emu: C/D of the same low-mass plane (A, B at \dphi{} $\geq 2.6$, C, D below 2.4;
+  $\kappa = AD/BC$). Isolation-displacement, for comparison: C/D of PP at $150 \leq \mljlj < 400$ GeV.
+  \takeaway{The method of \emu{} is within its errors here: $\kappa$ = \emLowKappa{} (Fisher $p$
+  \emLowFisherDphi), \emLowPullDphi$\sigma$ from one, \emLowPullDphiShape$\sigma$ with the 20\% shape
+  uncertainty of its binned cards; like PD's (\emKappaPD), it lies above one. Below 150 GeV the
+  isolation ratio is high on both sides of \dphi{} (\emLowA/\emLowB, \emLowC/\emLowD), so C/D of PP
+  would predict a third of region A (\emLowRatioDisp), as PD showed. The simulation has 1 to 9
+  effective events per region.}
+\end{frame}
+
+\begin{frame}{The tests of each channel's method}
+  \centering
+  \includegraphics[width=0.84\textwidth]{closure_summary.pdf}\par
+  {\footnotesize Observed over predicted region A, data. \mumu: C/D of PP against PD, DP and the signal
+  plane below 150 GeV, each within 1.6$\sigma$ of one, together $p$ = \muTestsP. \emu: $\kappa = AD/BC$,
+  above one in PD and below 150 GeV; with the 20\% shape uncertainty the VRs close bin by bin
+  ($p \geq 0.14$) and the region below 150 GeV is \emLowPullDphiShape$\sigma$ from one.}
+\end{frame}
+
+% ===========================================================================
+\section{Summary}
+\begin{frame}{Summary}
+  \begin{itemize}\small\setlength{\itemsep}{0.5em}
+    \item \textbf{\mumu:} ABCD in the isolation-displacement plane. Its validation regions and the
+          closure test below 150 GeV agree with it together ($p$ = \muTestsP); no non-closure
+          uncertainty for now. Binned, it excludes \muExclisodispbinned{} hypotheses (expected).
+    \item \textbf{\emu:} the four-region ABCD in the isolation-\dphi{} plane, with its 20\% per-bin
+          shape uncertainty, which covers its VR closure (bin by bin, $p \geq 0.14$). Its closure test
+          below 150 GeV is within its errors: $\kappa$ = \emLowKappa{} (\emLowPullDphiShape$\sigma$ with
+          the shape uncertainty). Binned, it excludes \emExclisodphibinned{} hypotheses (expected).
+    \item \textbf{Both:} every data region was read only after the simulation safety check; the signal
+          region (region A at $\mljlj \geq 150$ GeV) was never read; the limits are expected only.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\appendix
+\begin{frame}
+  \centering\Large Backup
+\end{frame}
+
+\begin{frame}{Inputs, and what was read in data}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.4em}
+    \item The systematics study's latest campaigns: the signal of \code{systematics\_v4} (the default
+          corrections include the scale factor per DSA muon) with the ten systematics of its registry;
+          the simulated background of \code{systematics\_v3}; the data of \code{systematics\_data\_v2}.
+    \item Read in data, each after its safety check in simulation:
+          \begin{itemize}\footnotesize
+            \item A, B, C, D of PP, PD, DP at $150 \leq \mljlj < 400$ GeV, both channels;
+            \item A, B, C, D of the signal plane below 150 GeV, both channels.
+          \end{itemize}
+    \item From the systematics study's data-driven limit inputs (read there): signal-plane B, C, D
+          at $\mljlj \geq 150$ GeV, per \mljlj{} bin.
+    \item Never read: signal-plane region A at $\mljlj \geq 150$ GeV. Limits are expected only
+          (Combine \code{-{}-run blind}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{\emu: the isolation-displacement plane in its VRs}
+  \centering
+  \includegraphics[width=0.84\textwidth]{em_validation.pdf}\par
+  {\footnotesize Region A of PD and DP against $B_i \times C/D$ with C, D from PP: PD comes out at
+  \emRatioPD{} times the prediction, DP at \emRatioDP.}
+\end{frame}
+
+\begin{frame}{Where the files are}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.3em}
+    \item Notebooks \code{sidm/studies/vr\_abcd\_4mu/iso\_disp\_4mu.ipynb},
+          \code{iso\_disp\_2mu2e.ipynb}, \code{iso\_disp\_summary.ipynb}; helpers in \code{iso\_disp.py}.
+    \item Outputs on EOS: \code{vr\_abcd\_4mu\_results/iso\_disp\_v4/SR\_4mu/} and
+          \code{.../SR\_2mu2e/} (safety tables, the data read, cards, limits, fit checks, summary).
+  \end{itemize}
+\end{frame}
+
+\end{document}

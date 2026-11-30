@@ -213,3 +213,15 @@ condor/filelists_*/
 condor/logs_*/
 condor/job_args_*_retry[0-9]*.txt
 condor/job_args_*_extra*.txt
+
+# --- talk plots of the expected limits: made by talk_plots.py --------------
+sidm/studies/limit_plotting/talk_expected_limits_iso_dphi/plots/
+sidm/studies/limit_plotting/talk_expected_limits_iso_dphi/tables/
+
+# --- vr_abcd_4mu study: the decks' fragments, figures and PDFs are made by its notebooks
+sidm/studies/vr_abcd_4mu/slides*/*
+!sidm/studies/vr_abcd_4mu/slides/vr_abcd_4mu.tex
+!sidm/studies/vr_abcd_4mu/slides/tf_followup.tex
+!sidm/studies/vr_abcd_4mu/slides_iso_disp/iso_disp.tex
+!sidm/studies/vr_abcd_4mu/slides_summary/summary.tex
+!sidm/studies/vr_abcd_4mu/slides_summary/methods_closure.tex

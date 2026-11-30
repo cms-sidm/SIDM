@@ -1,0 +1,371 @@
+% 4mu follow-up: the A/B transfer factor measured in PP alone with PD and DP as validation regions,
+% the statistical power of the four-region ABCD and the transfer factor, the predicted m_LJLJ
+% distribution of signal-plane region A with the transfer factor (in the bins and style of
+% sidm/studies/sr_mljlj), and binned blinded expected limits. Built from ../tf_followup.ipynb
+% (fragments fu_*.tex and figures fu_*.pdf in this folder) and the numbers of vr_abcd_4mu.
+%
+% Build:   run ../tf_followup.ipynb, then pdflatex tf_followup.tex (twice)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{itemize items}[circle]
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+
+\definecolor{codebg}{HTML}{F2F2F2}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{warn}{HTML}{B03A2E}
+\definecolor{good}{HTML}{1E7B34}
+\setbeamercolor{takeaway}{bg=accent!9,fg=black}
+\newcommand{\takeaway}[1]{\par\vspace{0.3em}%
+  \begin{beamercolorbox}[rounded=true,sep=0.38em,wd=\textwidth]{takeaway}\footnotesize #1%
+  \end{beamercolorbox}}
+\newcommand{\code}[1]{{\small\colorbox{codebg}{\texttt{#1}}}}
+\newcommand{\lxy}{\ensuremath{L_{xy}}}
+\newcommand{\mljlj}{\texorpdfstring{\ensuremath{m_{LJLJ}}}{m(LJ,LJ)}}
+\newcommand{\dphi}{\ensuremath{|\Delta\phi|}}
+\newcommand{\vsafe}{\textcolor{good}{\textbf{safe}}}
+\newcommand{\vnotsafe}{\textcolor{warn}{\textbf{not safe}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\graphicspath{{figures/}}
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+\input{numbers.tex}
+\input{limits_numbers.tex}
+\input{fu_numbers.tex}
+\newcommand{\binhead}{150--200 & 200--300 & 300--400 & 400--600 & 600--800 & 800--1000 & 1000--1500
+  & 1500--2500 & total}
+
+\title{\textbf{\texorpdfstring{$4\mu$}{4mu}: the transfer factor with PP alone, the statistical
+power of the options, and the predicted \mljlj}}
+\subtitle{Follow-up of the comparison of the four-region ABCD and the A/B transfer factor}
+\author{SIDM analysis}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \begin{center}\small
+    \code{systematics\_v2}, \code{systematics\_data\_v1} \quad \textbf{blinded: signal-plane region
+    A never read; limits expected only}
+  \end{center}
+\end{frame}
+
+\begin{frame}{In short}
+  \begin{itemize}\small\setlength{\itemsep}{0.45em}
+    \item \textbf{PP for the estimate, PD and DP as validation regions.} PP's A/B alone predicts
+          \fuPredtfnompp{} events in signal-plane region A (PP+PD+DP: \fuPredtfnom), with the same
+          expected exclusions. It predicts the region A of PD and DP within about $1\sigma$ in every
+          configuration; bin by bin, PD fails at nominal displacement.
+    \item \textbf{Statistical power.} The transfer factor at nominal displacement rests on 5 events
+          in region B ($\pm$45\%), the four-region ABCD at relaxed displacement on 5 events in
+          region D ($\pm$55\% with C and B): similar precision. They differ in the background they
+          predict (5.7 against 108 events) and in the signal they keep (relaxed: 6.3 to 6.5 times
+          more at $\lxy$ = 3 cm, 1.1 to 1.4 times more at 30 to 300 cm).
+    \item \textbf{Binned limits.} The transfer factor at nominal displacement excludes
+          \fuExcltfABbinnedsumNomTwo{}, the four-region ABCD at relaxed displacement
+          \fuExclabcdrelaxedbinned{} (median limit ratio \fuToReftfABbinnedsumNomTwo): the transfer
+          factor is stronger at 200 and 500 GeV, the ABCD at 800 and 1000 GeV, and at 3 cm from
+          500 GeV up.
+    \item \textbf{Not covered by any VR:} both legs displaced, and \mljlj{} above 400 GeV.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\section{PP for the estimate, PD and DP as validation regions}
+\begin{frame}{The estimate from PP alone}
+  \centering\small
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    & & & & \multicolumn{2}{c}{expected excluded (of 48)} \\
+    \cmidrule(l){5-6}
+    \dphi{} & A/B from & A/B & predicted A & integrated & 8 \mljlj{} bins \\
+    \midrule
+    \multirow{2}{*}{2.0} & PP+PD+DP & \fuFactortfnom & \fuPredtfnom & \fuExcltfABsumNomTwo &
+    \fuExcltfABbinnedsumNomTwo \\
+    & PP & \fuFactortfnompp & \fuPredtfnompp & \fuExcltfABPPNomTwo & \fuExcltfABbinnedPPNomTwo \\
+    \midrule
+    \multirow{2}{*}{2.4} & PP+PD+DP & \abSumNomFour & \predSumNomFour & \exclABsumNomFour & -- \\
+    & PP & \abPPNomFour & $5.5 \pm 2.5$ & 12/48 & -- \\
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.3em}
+    \item Nominal displacement, signal-plane region B = 5 events in data. PP holds 84\% of the summed
+          region B, so leaving PD and DP out of the estimate barely changes it: A/B known to 8.6\%
+          instead of 7.8\%; region B's 5 events ($\pm$45\%) dominate either way.
+    \item PD and DP are then free to validate PP's A/B, each differing from PP in one leg.
+  \end{itemize}
+  {\tiny Binned limits computed at \dphi{} 2.0 only. Blinded, expected; 48 $4\mu$ hypotheses at
+  $\lxy \geq 3$ cm, model cross sections.}
+\end{frame}
+
+\begin{frame}{PP's A/B predicts the region A of PD and DP}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    configuration & PP's A/B & VR & B & predicted A & observed A & observed / predicted & Fisher $p$ \\
+    \midrule
+    \inputrows{fu_validation.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Predicted A = B $\times$ PP's A/B, Poisson errors of all counts; $150 \leq \mljlj
+  < 400$ GeV. Fisher exact $p$ of the two VRs' A and B.
+  \takeaway{Consistent everywhere: no ratio lies more than 1.1$\sigma$ from 1 (Fisher $p \geq
+  0.26$). The largest are DP at nominal displacement, \dphi{} 2.0, \fuRatioDPNomTwo{} (leading leg
+  displaced, as in the signal plane), and PD at relaxed displacement, \fuRatioPDRelTwo.}
+\end{frame}
+
+\begin{frame}{PP's A/B in PD and DP, bin by bin}
+  \centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{PD} & \multicolumn{4}{c}{DP} \\
+    \cmidrule(lr){2-5}\cmidrule(l){6-9}
+    configuration & A observed & A predicted & $\chi^2$/ndf & $p$ & A observed & A predicted &
+    $\chi^2$/ndf & $p$ \\
+    \midrule
+    \inputrows{fu_validation_binned.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Bins 150--200 / 200--300 / 300--400 GeV. $A_i = B_i \times$ PP's A/B, the factor's
+  error correlated across bins; $p$ from Poisson toys of $A_i$, $B_i$ and PP's A and B.
+  \takeaway{At nominal displacement PD fails bin by bin ($p$ = \fuBinPPDNomTwo{} and \fuBinPPDNomFour):
+  its region A holds 5 events at 300--400 GeV where region B holds none, and 3 (2) where 8.8 (6.6)
+  are predicted at 200--300 GeV. A binned transfer factor assumes one A/B in every bin; PD at
+  nominal displacement is where that is not seen. At relaxed displacement both VRs pass
+  ($p \geq 0.65$).}
+\end{frame}
+
+\begin{frame}{What PD and DP cannot test}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.3em}
+    \item \textbf{Both legs displaced}, as in the signal plane: PD and DP change one leg each.
+    \item \textbf{\mljlj{} above 400 GeV}, where the heavier signals lie: the VRs end at 400 GeV
+          (the safety review's VR convention allows PP and PD up to 600 GeV).
+    \item A candidate for the first: the signal plane below 150 GeV, which the \code{abcd6d}
+          histograms already hold (their \mljlj{} axis starts at 0). In simulation only:
+  \end{itemize}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrlc@{}}
+    \toprule
+    region & $B$ (eff.) & worst $S$ & $S/(S+B)$ [\%] & $Z$ & worst point & verdict \\
+    \midrule
+    \inputrows{fu_low_mass.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Nominal displacement, \dphi{} 2.0, $\mljlj < 150$ GeV; the group's criteria,
+  worst case over the 96 grid points at their model cross sections, with the stress test.
+  \takeaway{Safe to look at (at most 0.04 signal events), but the simulation holds almost no
+  background there, so whether it has the events to serve as a validation region can only be
+  seen in data, which were not read.}
+\end{frame}
+
+% ===========================================================================
+\section{Statistical power}
+\begin{frame}{What each prediction of region A rests on}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lllcc@{}}
+    \toprule
+    method, displacement & inputs (data) & predicted A & uncertainty & per count, $1/\sqrt{N}$ [\%] \\
+    \midrule
+    \inputrows{fu_power.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny \dphi{} 2.0. Relaxed signal-plane counts from the systematics study's
+  data-driven limits; VR A/B at $150 \leq \mljlj < 400$ GeV.
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.25em}
+    \item The two candidates rest on the same number of events: 5 in region B (transfer factor,
+          nominal) and 5 in region D (four-region ABCD, relaxed). Their relative precision is
+          close: 45\% against 55\%.
+    \item What separates them is the background they predict: 5.7 events at nominal displacement,
+          108 at relaxed.
+    \item At the same displacement the transfer factor uses B where the ABCD needs C and D: at
+          relaxed displacement 45 events in B ($\pm$17\%) against 5 in D ($\pm$55\%).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Where relaxing the displacement cut helps: the signal}
+  \centering\small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $\lxy$ & 200 GeV & 500 GeV & 800 GeV & 1000 GeV \\
+    \midrule
+    \inputrows{fu_signal_gain.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\scriptsize Signal in region A at the model cross section, relaxed / nominal
+  displacement (ratio), $m_{Z_d}$ = 1.2 GeV.
+  \takeaway{Relaxing the displacement cut keeps 6.3 to 6.5 times more signal at $\lxy$ = 3 cm, where
+  the dark photons decay inside the pixel detector, and 1.1 to 1.4 times more at 30 to 300 cm. The
+  predicted background grows from 5.7 to 108 events (four-region ABCD) or 52 (transfer factor).}
+\end{frame}
+
+% ===========================================================================
+\section{The predicted \texorpdfstring{$m_{LJLJ}$}{m(LJ,LJ)} with the transfer factor}
+\begin{frame}{The predictions and their inputs}
+  \centering\scriptsize\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    \mljlj{} [GeV] & \binhead \\
+    \midrule
+    \multicolumn{10}{@{}l}{\textbf{transfer factor, nominal displacement}: A/B (PP+PD+DP) =
+    \fuFactortfnom} \\
+    \inputrows{fu_pred_nominal.tex}
+    \midrule
+    \multicolumn{10}{@{}l}{\textbf{transfer factor, relaxed displacement}: A/B (PP+PD+DP) =
+    \fuFactortfrel} \\
+    \inputrows{fu_pred_relaxed.tex}
+    \midrule
+    \multicolumn{10}{@{}l}{\textbf{four-region ABCD, relaxed displacement} (as presented before):
+    $\Sigma C/\Sigma D$ = 12/5 = 2.4} \\
+    \inputrows{fu_pred_abcd.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.2em}
+    \item $A_i = B_i \times$ factor. Uncertainty: the 68\% Poisson interval of $B_i$ and the factor's,
+          in quadrature; the bins are correlated through the factor. Where $B_i = 0$ only the upper
+          uncertainty is defined.
+    \item The VRs' A/B is measured at 150--400 GeV and applied to every bin.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Transfer factor, nominal displacement: predicted region A and the signal}
+  \centering
+  \includegraphics[width=0.84\textwidth]{fu_pred_tf_nominal.pdf}\par
+  {\footnotesize Signal at the model cross section, $m_{Z_d}$ = 1.2 GeV, $\lxy$ = 30 cm, at nominal
+  displacement. Where $B_i = 0$ the hatched band is the upper uncertainty alone.}
+\end{frame}
+
+\begin{frame}{Transfer factor, relaxed displacement: predicted region A and the signal}
+  \centering
+  \includegraphics[width=0.84\textwidth]{fu_pred_tf_relaxed.pdf}\par
+  {\footnotesize The region B and the signal of the four-region ABCD figure presented before (backup);
+  only the factor changes, \fuFactortfrel{} instead of $2.4 \pm 1.3$.}
+\end{frame}
+
+\begin{frame}{The three predictions together}
+  \centering
+  \includegraphics[width=0.84\textwidth]{fu_backgrounds.pdf}\par
+  {\footnotesize Bars: the uncertainty; triangles: the upper uncertainty where no background is
+  predicted. Relaxed: $\le 3$ pixel hits; nominal: $\le 2$.}
+\end{frame}
+
+\begin{frame}{Signal and background per bin}
+  \centering\scriptsize\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    \mljlj{} [GeV] & \binhead \\
+    \midrule
+    \inputrows{fu_per_bin.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Signal at the model cross section, $m_{Z_d}$ = 1.2 GeV, $\lxy$ = 30 cm.
+  \takeaway{800 GeV, in 600--800 and 800--1000 GeV: 38.6 and 31.5 signal events against 2.4 and 0
+  (ABCD, relaxed); 28.1 and 22.1 against 1.15 and 0 (transfer factor, nominal). 500 GeV, in
+  400--600 GeV: 13.4 against 7.2, and 9.9 against 1.15. Below 300 GeV the nominal prediction is
+  2.3 events (none at 150--200 GeV), against 94 (ABCD) and 45 (transfer factor) at relaxed
+  displacement.}
+\end{frame}
+
+% ===========================================================================
+\section{Binned limits}
+\begin{frame}{Binned expected limits with the transfer factor}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    & & \multicolumn{4}{c}{excluded at $m_B$ [GeV]} & & median limit / \\
+    method & excluded & 200 & 500 & 800 & 1000 & best [fb] & binned ABCD \\
+    \midrule
+    \inputrows{fu_limits.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Blinded, expected; 48 $4\mu$ hypotheses ($\lxy \geq 3$ cm, model cross sections).
+  The four-region ABCD limits are the systematics study's (same signal simulation and systematics
+  registry). Binned: the 8 \mljlj{} bins of the limits, the transfer factor the same in every bin.
+  \takeaway{Binned, the two candidates are close: \fuExcltfABbinnedsumNomTwo{} against
+  \fuExclabcdrelaxedbinned, median limit ratio \fuToReftfABbinnedsumNomTwo. PP alone gives the same
+  as PP+PD+DP. Binning helps the transfer factor less than the ABCD (limits a median
+  \fuToInttfABbinnedsumNomTwo{} times the integrated ones, against \fuToIntabcdrelaxedbinned), since
+  its integrated prediction is already small.}
+\end{frame}
+
+\begin{frame}{Limits, hypothesis by hypothesis}
+  \centering
+  \includegraphics[width=0.84\textwidth]{fu_limit_ratio.pdf}\par
+  {\footnotesize Transfer factor (PP+PD+DP, nominal, binned) over four-region ABCD (relaxed, binned).
+  Below 1: the transfer factor is stronger. At $\lxy$ = 3 cm the relaxed selection keeps 6.3 to 6.5
+  times more signal; at 200 and 500 GeV the nominal selection's smaller background wins.}
+\end{frame}
+
+% ===========================================================================
+\section{Open points}
+\begin{frame}{Open points}
+  \begin{itemize}\small\setlength{\itemsep}{0.4em}
+    \item A binned transfer factor assumes the same A/B in every \mljlj{} bin. The VRs test this only
+          at 150--400 GeV, and PD at nominal displacement does not show it.
+    \item No VR has both legs displaced; the signal plane below 150 GeV is a candidate, safe in
+          simulation, its data not read.
+    \item Both binned estimates predict no background where the heavier signals sit (transfer
+          factor, nominal: 150--200 GeV and above 800 GeV; ABCD, relaxed: above 800 GeV). Asymptotic
+          limits are optimistic in empty bins; a toy-based check was not run.
+    \item The transfer factor at relaxed displacement predicts \fuPredtfrel{} events in region A
+          (ABCD: \fuPredabcdrel); its limits were not computed.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\appendix
+\begin{frame}
+  \centering\Large Backup
+\end{frame}
+
+\begin{frame}{Four-region ABCD, relaxed displacement, as presented before}
+  \centering
+  \includegraphics[width=0.84\textwidth]{fu_pred_abcd_relaxed.pdf}\par
+  {\footnotesize Redrawn from the same inputs as the predicted signal-region \mljlj{} deck; the
+  numbers are identical.}
+\end{frame}
+
+\begin{frame}{The binned transfer-factor cards}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.35em}
+    \item One card per hypothesis: signal-plane A and B in the 8 \mljlj{} bins (edges 150, 200, 300,
+          400, 600, 800, 1000, 1500, 2500 GeV), and the VR regions of the transfer factor
+          (integrated, as in the counting cards).
+    \item Background: a free rate parameter in every bin of B and in every VR region, and in $A_i$
+          the formula $b_i \times$ A/B, the A/B from the VR parameters. A parameter spans 50 times
+          its start; an empty bin of B spans the mean of the nonzero ones (as the binned ABCD
+          workspaces).
+    \item Signal at 1 fb in every bin, with every entry of the systematics registry per bin and the
+          signal simulation statistics.
+    \item Region A's observations are the prediction $b_i \times$ A/B, never data; the card writer
+          stops otherwise. Combine \code{AsymptoticLimits -{}-run blind}, with the scan in $r$ sized
+          from the totals over the A bins.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Inputs and blinding}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.35em}
+    \item Simulation: the corrected \code{systematics\_v2}, sliced by this study.
+    \item Data, read before and never signal-plane region A: the VRs and signal-plane region B at
+          nominal displacement (the VR study's read); signal-plane B, C, D at relaxed displacement,
+          \dphi{} 2.0 (the systematics study's data-driven limit inputs). Each loader checks that
+          region A is not stored.
+    \item Nothing below 150 GeV was read in data.
+    \item Notebook \code{sidm/studies/vr\_abcd\_4mu/tf\_followup.ipynb} (helpers in
+          \code{tf\_followup.py}); outputs on EOS,
+          \code{vr\_abcd\_4mu\_results/followup/}.
+  \end{itemize}
+\end{frame}
+
+\end{document}

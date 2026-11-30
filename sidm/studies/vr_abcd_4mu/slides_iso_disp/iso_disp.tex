@@ -1,0 +1,429 @@
+% 4mu: ABCD in the isolation-displacement plane at relaxed displacement, the full set of tests, on
+% the latest inputs of the systematics study (systematics_v3, systematics_data_v2: the lepton-jet
+% pair of PR #71, the corrections and the seven systematics). Built from ../iso_disp.ipynb
+% (fragments id_*.tex and figures in this folder).
+%
+% Build:   run ../iso_disp.ipynb, then pdflatex iso_disp.tex (twice)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{itemize items}[circle]
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage[T1]{fontenc}
+
+\definecolor{codebg}{HTML}{F2F2F2}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{warn}{HTML}{B03A2E}
+\definecolor{good}{HTML}{1E7B34}
+\definecolor{disp}{HTML}{C67B00}
+\setbeamercolor{takeaway}{bg=accent!9,fg=black}
+\newcommand{\takeaway}[1]{\par\vspace{0.3em}%
+  \begin{beamercolorbox}[rounded=true,sep=0.38em,wd=\textwidth]{takeaway}\footnotesize #1%
+  \end{beamercolorbox}}
+\newcommand{\code}[1]{{\small\colorbox{codebg}{\texttt{#1}}}}
+\newcommand{\lxy}{\ensuremath{L_{xy}}}
+\newcommand{\mljlj}{\texorpdfstring{\ensuremath{m_{LJLJ}}}{m(LJ,LJ)}}
+\newcommand{\dphi}{\ensuremath{|\Delta\phi|}}
+\newcommand{\vsafe}{\textcolor{good}{\textbf{safe}}}
+\newcommand{\vnotsafe}{\textcolor{warn}{\textbf{not safe}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\graphicspath{{figures/}}
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+\input{id_numbers.tex}
+\newcommand{\binhead}{150--200 & 200--300 & 300--400 & 400--600 & 600--800 & 800--1000 & 1000--1500
+  & 1500--2500 & total}
+
+\title{\textbf{\texorpdfstring{$4\mu$}{4mu}: ABCD in the isolation-displacement plane at relaxed
+displacement}}
+\subtitle{The tests of the method, against the isolation-\texorpdfstring{$|\Delta\phi|$}{|dphi|}
+plane, on the lepton-jet pair of PR \#71}
+\author{SIDM analysis}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \begin{center}\small
+    \code{systematics\_v3}, \code{systematics\_data\_v2} \quad \textbf{blinded: signal-plane region
+    A never read; limits expected only}
+  \end{center}
+\end{frame}
+
+\begin{frame}{In short}
+  \begin{itemize}\small\setlength{\itemsep}{0.4em}
+    \item \textbf{Two ABCD planes, one signal region.} The isolation-displacement plane takes C and D
+          from the VR with both legs prompt (PP); the VRs with one leg prompt (PD, DP) validate it.
+    \item \textbf{Validation passes.} With C/D = \idFactor, PD's isolated count comes out at
+          \idRatioPD{} times the prediction and DP's at \idRatioDP{} (Fisher $p$ \idFisherPD,
+          \idFisherDP); bin by bin in \mljlj, $p$ = \idBinPPD{} and \idBinPDP.
+    \item \textbf{Prediction.} \idPredisodisp{} events in region A (\idRelisodisp), against \idPredisodphi{}
+          (\idRelisodphi) in the isolation-\dphi{} plane, with the same \mljlj{} shape from region B.
+    \item \textbf{Limits.} Binned, both planes exclude \idExclisodispbinned{} hypotheses; the
+          isolation-displacement limits are a median \idToRefisodispbinned{} of the others, lower at
+          200 and 500 GeV, equal at 800 and 1000 GeV. Integrated: \idExclisodispintegrated{} against
+          \idExclisodphiintegrated.
+    \item \textbf{Fit checks.} Every isolation-displacement toy fit converges and returns the
+          injected signal within 2\% with unit pulls; the isolation-\dphi{} cards fit 14 to 17\% low
+          (integrated) or mostly fail to converge (8 bins).
+    \item \textbf{Not testable with these VRs:} \mljlj{} above 400 GeV (their region A is not safe
+          there), both legs displaced.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\section{The method}
+\begin{frame}{Two ABCD planes for the same region A}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering\textbf{\small isolation-displacement} (\dphi{} $\geq 2.0$)\\[0.3em]
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \fill[accent!14] (0,1.6) rectangle (1.8,3.0);
+        \draw[thick] (0,0) rectangle (4.2,3.0);
+        \draw[thick] (1.8,0) -- (1.8,3.0);
+        \draw[thick] (0,1.6) -- (4.2,1.6);
+        \node[font=\bfseries] at (0.9,2.45) {A};
+        \node[font=\bfseries] at (3.0,2.45) {B};
+        \node[font=\bfseries,text=disp] at (0.9,0.95) {C};
+        \node[font=\bfseries,text=disp] at (3.0,0.95) {D};
+        \node[font=\scriptsize] at (0.9,2.05) {both displaced};
+        \node[font=\scriptsize] at (3.0,2.05) {both displaced};
+        \node[font=\scriptsize,text=disp] at (0.9,0.5) {PP, isolated};
+        \node[font=\scriptsize,text=disp] at (3.0,0.5) {PP, not isolated};
+        \node[font=\footnotesize] at (2.1,-0.45) {leading muon-LJ isolation: $< 0.3$ \,|\, $\geq 0.3$};
+        \node[rotate=90,font=\footnotesize] at (-0.4,1.5) {prompt \,|\, displaced};
+      \end{tikzpicture}\par
+      {\scriptsize validation: PD and DP (one leg prompt)}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\textbf{\small isolation-\dphi} (both legs displaced)\\[0.3em]
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \fill[accent!14] (0,1.6) rectangle (1.8,3.0);
+        \draw[thick] (0,0) rectangle (4.2,3.0);
+        \draw[thick] (1.8,0) -- (1.8,3.0);
+        \draw[thick] (0,1.6) -- (4.2,1.6);
+        \node[font=\bfseries] at (0.9,2.45) {A};
+        \node[font=\bfseries] at (3.0,2.45) {B};
+        \node[font=\bfseries] at (0.9,0.95) {C};
+        \node[font=\bfseries] at (3.0,0.95) {D};
+        \node[font=\scriptsize] at (0.9,2.05) {$\dphi \geq 2.0$};
+        \node[font=\scriptsize] at (3.0,2.05) {$\dphi \geq 2.0$};
+        \node[font=\scriptsize] at (0.9,0.5) {$\dphi < 2.0$};
+        \node[font=\scriptsize] at (3.0,0.5) {$\dphi < 2.0$};
+        \node[font=\footnotesize] at (2.1,-0.45) {leading muon-LJ isolation: $< 0.3$ \,|\, $\geq 0.3$};
+        \node[rotate=90,font=\footnotesize] at (-0.4,1.5) {$< 2.0$ \,|\, $\geq 2.0$};
+      \end{tikzpicture}\par
+      {\scriptsize validation: the closure in PP, PD and DP}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.2em}
+    \item Both predict $A_i = B_i \times$ factor in the \mljlj{} bins of the limits, from the same
+          region B (relaxed displacement, at most 3 pixel hits on a displaced leg). Factor: C/D of PP
+          (isolation-displacement, $150 \leq \mljlj < 400$ GeV) or $\Sigma C/\Sigma D$ of the signal
+          plane (isolation-\dphi).
+    \item What was called the transfer factor before is the isolation-displacement ABCD with C and D
+          from PP.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Inputs, and what was read in data}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.35em}
+    \item The systematics study's latest campaigns, on the lepton-jet pair of PR \#71: the corrected
+          simulation \code{systematics\_v3} (pileup, L1 prefiring, muon ID, electron reconstruction,
+          photon pixel veto) with its seven systematics, and the data \code{systematics\_data\_v2}.
+    \item Read here, after the safety check below: A, B, C, D of PP, PD and DP at
+          $150 \leq \mljlj < 400$ GeV, relaxed displacement, \dphi{} boundary 2.0.
+    \item From the systematics study's data-driven limit inputs (read there): signal-plane B, C, D
+          per \mljlj{} bin (\idPredisodphi{} events predicted in A with $\Sigma C/\Sigma D$).
+    \item Signal-plane region A is never read; limits are expected only (Combine
+          \code{-{}-run blind}).
+  \end{itemize}
+  \centering\scriptsize
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{data} & \multicolumn{4}{c}{corrected simulation (effective events)} \\
+    \cmidrule(lr){2-5}\cmidrule(l){6-9}
+    VR & A & B & C & D & A & B & C & D \\
+    \midrule
+    \inputrows{id_counts.tex}
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{The safety check of the data read}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrrc@{}}
+    \toprule
+    region & $B$ (eff.) & worst $S$ & $S/(S+B)$ [\%] & $Z$ & binned $Z$ & verdict \\
+    \midrule
+    \inputrows{id_safety.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny The group's criteria in the corrected simulation \code{systematics\_v3}, worst case
+  over the 96 grid points at their model cross sections, with the stress test.
+  \takeaway{All \idSafeN{} regions are safe; the largest signal is \idSafeMaxS{} events
+  (\idSafeMaxWhere).}
+\end{frame}
+
+% ===========================================================================
+\section{Validation}
+\begin{frame}{Test 1: C/D of PP predicts PD and DP}
+  \centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    & & & & & & \multicolumn{4}{c}{per \mljlj{} bin: 150--200 / 200--300 / 300--400 GeV} \\
+    \cmidrule(l){7-10}
+    VR & B & predicted A & observed A & obs./pred. & Fisher $p$ & A observed & A predicted &
+    $\chi^2$/ndf & $p$ \\
+    \midrule
+    \inputrows{id_validation.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Predicted A = B $\times$ C/D, C/D = \idC/\idD{} = \idFactor{} (PP, \dphi{} $\geq
+  2.0$, $150 \leq \mljlj < 400$ GeV); Poisson errors of all counts. Bin by bin: the factor's error
+  correlated across bins, $p$ from Poisson toys.
+  \takeaway{Both validation regions agree with the prediction: PD \idRatioPD{} (1.2$\sigma$),
+  DP \idRatioDP, in total and in each \mljlj{} bin.}
+\end{frame}
+
+\begin{frame}{Test 1, bin by bin}
+  \centering
+  \includegraphics[width=0.9\textwidth]{id_validation.pdf}
+\end{frame}
+
+\begin{frame}{Test 2: one isolation ratio at every \mljlj{} inside the VRs}
+  \centering\small
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{isolated / non-isolated (A/B) per \mljlj{} bin} & & flat in \\
+    \cmidrule(lr){2-4}
+    VR & 150--200 & 200--300 & 300--400 & A/B & \mljlj: $p$ \\
+    \midrule
+    \inputrows{id_flat.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\scriptsize Exact test of one A/(A+B) in the three bins; \dphi{} $\geq 2.0$, relaxed.
+  \takeaway{The isolation ratio does not change with \mljlj{} in any VR, and the three VRs share one
+  \mljlj{} shape ($p$ = \idShapeP). The prediction's \mljlj{} shape comes from region B; the VRs
+  test this only up to 400 GeV.}
+\end{frame}
+
+\begin{frame}{Test 3: the simulation}
+  \centering\small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{A/B (isolation-displacement)} & \multicolumn{2}{c}{C/D (isolation-\dphi)} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    VR & data & simulation & data & simulation \\
+    \midrule
+    \inputrows{id_sim.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\scriptsize Corrected simulation, statistical and systematic errors in quadrature.
+  \takeaway{The simulation agrees with the data's isolation ratio at large \dphi{} within its large
+  errors; at small \dphi{} it barely populates the isolated region (PP), so it cannot check the
+  isolation-\dphi{} closure.}
+\end{frame}
+
+\begin{frame}{For comparison: the isolation-\dphi{} closure on the same VRs}
+  \centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    VR & A & B & C & D & A/B & C/D & $\kappa = AD/BC$ & Fisher $p$ & bin by bin: $\chi^2$/ndf, $p$ \\
+    \midrule
+    \inputrows{id_isodphi_closure.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Data, relaxed displacement, $150 \leq \mljlj < 400$ GeV.
+  \takeaway{The isolation-\dphi{} plane also closes in every VR, but with C and D of 5 to 12 events
+  each its closure is known to 44 to 60\% per VR (PP+PD+DP: \idKappasum), against 12\% for C/D of
+  the isolation-displacement plane.}
+\end{frame}
+
+% ===========================================================================
+\section{Prediction}
+\begin{frame}{Test 4: the predicted \mljlj{} distribution}
+  \centering\scriptsize\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    \mljlj{} [GeV] & \binhead \\
+    \midrule
+    \inputrows{id_pred.tex}
+    \midrule
+    \inputrows{id_signal.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Factor: C/D = \idFactorisodisp{} (isolation-displacement), $\Sigma C/\Sigma D$ =
+  5/3 (isolation-\dphi). Uncertainty: the 68\% Poisson interval of $B_i$ and the factor's, in
+  quadrature. Signal at the model cross section, $m_{Z_d}$ = 1.2 GeV, $\lxy$ = 30 cm.
+  \takeaway{Same shape, from region B; the isolation-displacement plane predicts \idPredisodisp{}
+  (\idRelisodisp) against \idPredisodphi{} (\idRelisodphi). The AN's merging rule joins the empty
+  bins from 600 GeV up in both: \idMergedisodisp{} GeV.}
+\end{frame}
+
+\begin{frame}{Isolation-displacement: predicted region A and the signal}
+  \centering
+  \includegraphics[width=0.84\textwidth]{id_pred_iso_disp.pdf}
+\end{frame}
+
+\begin{frame}{The two predictions together}
+  \centering
+  \includegraphics[width=0.84\textwidth]{id_backgrounds.pdf}\par
+  {\footnotesize Bars: the uncertainty; triangles: the upper uncertainty where nothing is predicted.}
+\end{frame}
+
+% ===========================================================================
+\section{Limits and fit checks}
+\begin{frame}{Test 5: blinded expected limits}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    & & \multicolumn{4}{c}{excluded at $m_B$ [GeV]} & & median limit / \\
+    ABCD plane & excluded & 200 & 500 & 800 & 1000 & best [fb] & isolation-\dphi, 8 bins \\
+    \midrule
+    \inputrows{id_limits.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny 48 $4\mu$ hypotheses ($\lxy \geq 3$ cm, model cross sections); signal from
+  \code{systematics\_v3} with the seven systematics and its simulation statistics. Isolation-\dphi:
+  the systematics study's limits.
+  \takeaway{Binned, the two planes exclude the same \idExclisodispbinned; the isolation-displacement
+  limits are a median \idMassisodispbinnedtwo{} of the others at 200 GeV, \idMassisodispbinnedfive{} at
+  500 GeV, \idMassisodispbinnedeight{} at 800 GeV and \idMassisodispbinnedthousand{} at 1000 GeV, where
+  neither predicts background in the signal's bins.}
+\end{frame}
+
+\begin{frame}{Limits, hypothesis by hypothesis}
+  \centering
+  \includegraphics[width=0.84\textwidth]{id_limit_ratio.pdf}\par
+  {\footnotesize Isolation-displacement over isolation-\dphi, both binned. Below 1: the
+  isolation-displacement plane gives the lower limit.}
+\end{frame}
+
+\begin{frame}{Test 6: fit checks}
+  \centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    ABCD plane & card & injected $r$ [fb] & converged & mean fitted $r$ & at $r = 0$ & median pull &
+    half-width \\
+    \midrule
+    \inputrows{id_fit.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny 500 toys per row at 4Mu, 500 GeV, 1.2 GeV, 30 cm (the point of the systematics
+  study's checks), injected at 1 and 3 times its expected limit; FitDiagnostics, frequentist toys.
+  Pull: $(\hat r - r_\mathrm{inj})/\sigma_r$ on the side of $r_\mathrm{inj}$; half-width of its
+  central 68\%.
+  \takeaway{Isolation-displacement: every fit converges, the mean fitted $r$ is within 2.1\% of the
+  injected value, the pulls are centred (median 0.00 to 0.05, width 1.02 to 1.07). The systematics
+  move $r$ by at most \idImpSystisodispbinned; region B's statistics in the signal's bin dominate
+  (\idImpTopisodispbinned{} of $r$). Isolation-\dphi: the integrated card fits 14 to 17\% low (as the
+  systematics study found), and the 8-bin card converges in 38\% (1$\times$) and 12\% (3$\times$) of
+  the toys. Its empty bins are free parameters; left free in the isolation-displacement card, they
+  made 8 of 40 test toys fail.}
+\end{frame}
+
+% ===========================================================================
+\section{What the VRs cannot test}
+\begin{frame}{The VRs above 400 GeV}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llrrlcc@{}}
+    \toprule
+    & & \multicolumn{4}{c}{region A (isolated, \dphi{} $\geq 2.0$)} & B, C, D \\
+    \cmidrule(lr){3-6}\cmidrule(l){7-7}
+    \mljlj{} [GeV] & VR & $B$ (eff.) & worst $S$ & worst point ($m_B$, $m_{Z_d}$, $\lxy$) & verdict
+    & verdicts \\
+    \midrule
+    \inputrows{id_high_mass.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Corrected simulation, the group's criteria (worst case over the 96 grid points,
+  model cross sections, stress test); relaxed displacement, \dphi{} 2.0.
+  \takeaway{Above 400 GeV the VRs' region A would hold up to \idHighSlow{} (400--600 GeV) and
+  \idHighShigh{} (above 600 GeV) signal events, from the shortest lifetime: at $\lxy$ = 3 cm the dark
+  photons decay inside the pixel detector, so the muons count as prompt. The validation cannot be
+  extended in \mljlj, in either plane; the prediction's shape above 400 GeV rests on region B.}
+\end{frame}
+
+\begin{frame}{Both legs displaced: the signal plane below 150 GeV}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrlc@{}}
+    \toprule
+    region & $B$ (eff.) & worst $S$ & $S/(S+B)$ [\%] & worst point & verdict \\
+    \midrule
+    \inputrows{id_low_mass.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Corrected simulation \code{systematics\_v3}; $\mljlj < 150$ GeV, relaxed
+  displacement, \dphi{} 2.0, both legs displaced; the group's criteria, worst case over the 96 grid
+  points, with the stress test.
+  \takeaway{No VR has both legs displaced, as region A does. The signal plane below 150 GeV does, and
+  it is safe at relaxed displacement on the new inputs (at most \idLowMaxS{} signal events): a
+  closure test there needs its data, which have not been read.}
+\end{frame}
+
+\begin{frame}{Where this leaves the method, and next steps}
+  \begin{itemize}\small\setlength{\itemsep}{0.4em}
+    \item \textbf{The tests look good.} Safe reads; PD and DP close with C/D of PP, in total and per
+          \mljlj{} bin; a 20\% prediction with the \mljlj{} shape of region B; the same binned
+          exclusions as the isolation-\dphi{} plane with lower limits at 200 and 500 GeV; unbiased,
+          convergent fits.
+    \item \textbf{Not covered by any VR:} \mljlj{} above 400 GeV (not safe in the VRs) and both legs
+          displaced; the signal plane below 150 GeV covers the second (safe in simulation at
+          relaxed displacement; a closure test there once the method is settled, its data not read).
+    \item \textbf{The binned isolation-\dphi{} fit} converges in a minority of toys; if it stays the
+          fallback, whether fixing its empty bins helps, as it did here, is to be checked.
+    \item \textbf{Next:} if the group adopts the isolation-displacement plane for $4\mu$, check whether
+          the same holds for $2\mu2e$, whose inverted-displacement VRs would give C and D.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\appendix
+\begin{frame}
+  \centering\Large Backup
+\end{frame}
+
+\begin{frame}{Isolation-\dphi: predicted region A and the signal}
+  \centering
+  \includegraphics[width=0.84\textwidth]{id_pred_iso_dphi.pdf}
+\end{frame}
+
+\begin{frame}{The isolation-displacement cards}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.35em}
+    \item One card per hypothesis: signal-plane A and B in the 8 \mljlj{} bins (edges 150, 200, 300,
+          400, 600, 800, 1000, 1500, 2500 GeV), and C and D (the PP regions A and B, integrated).
+    \item Background: a free rate parameter in every bin of B with events and in C and D; in $A_i$
+          the formula $b_i \times C/D$. A bin where B holds no event gets a fixed background of
+          $10^{-4}$ events in B and A instead of a parameter (Combine needs a background in every
+          bin; a free parameter starting on its bound of zero leaves FitDiagnostics without a
+          minimum in some toys). The expected limits are the same either way.
+    \item Signal at 1 fb in every bin, with the seven systematics per bin and the signal simulation
+          statistics. Region A's observations are the prediction, never data.
+    \item The fit checks run on the fake-shape version of each card (\code{combineCards.py -S}),
+          which FitDiagnostics needs for a counting card with several bins.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Where the files are}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.3em}
+    \item Notebook \code{sidm/studies/vr\_abcd\_4mu/iso\_disp.ipynb}, helpers in \code{iso\_disp.py}
+          (with \code{vr\_abcd\_4mu\_study.py} and \code{tf\_followup.py}).
+    \item Outputs on EOS: \code{vr\_abcd\_4mu\_results/iso\_disp\_v3/} (safety table, the VR data read,
+          cards, limits, fit checks, summary).
+  \end{itemize}
+\end{frame}
+
+\end{document}
