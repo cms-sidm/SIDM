@@ -650,12 +650,13 @@ def limit_vs_mass(rows, fs, outdir, campaign, theory=None, name=None, title="",
 
 
 def exclusion_map(rows, fs, outdir, campaign, name=None, title="", field="r_theory",
-                  label=r"$\sigma_\mathrm{limit}/\sigma_\mathrm{theory}$", outline_below=1.0):
+                  label=r"$\sigma_\mathrm{limit}/\sigma_\mathrm{theory}$", outline_below=1.0,
+                  data=False, data_text="Work in progress"):
     """sigma_limit / sigma_theory across the grid; cells below 1 are outlined.
 
     ``field`` maps any other value of the rows instead, such as the size of a
     systematic uncertainty, with ``label`` on the colour bar; ``outline_below=None``
-    outlines nothing.
+    outlines nothing. ``data`` labels the figure as data (as :func:`brazil_grid`).
     """
     sub = [r for r in rows if r["fs"] == fs and r[field] == r[field]]
     if not sub:
@@ -703,7 +704,7 @@ def exclusion_map(rows, fs, outdir, campaign, name=None, title="", field="r_theo
             n_excl = int(np.nansum(grid < 1))
             title = f"{fs}: expected exclusion (outlined: below 1, {n_excl} cells)"
         fig.suptitle(title or f"{fs}: {label}")
-        cms_label(axes, fontsize=11)
+        cms_label(axes, fontsize=11, **_data_label(data, data_text))
         return save(fig, outdir, name or f"exclusion_map_{fs}", campaign)
 
 
@@ -875,7 +876,7 @@ def compare_vs_mass(sets, outdir, campaign, theory=None, name="compare_vs_mass",
 
 
 def compare_ratio(sets, reference, outdir, campaign, against="lxy",
-                  name=None, title="", styles=None):
+                  name=None, title="", styles=None, data=False, data_text="Work in progress"):
     """Every set divided by a reference set, against Lxy or bound state mass.
 
     ``against="m_bound"`` is how to ask whether a method gains more at high
@@ -920,7 +921,7 @@ def compare_ratio(sets, reference, outdir, campaign, against="lxy",
         axes[0][0].set_ylabel(f"limit / {reference} limit")
         axes[0][0].legend(frameon=False, fontsize=8)
         fig.suptitle(title or f"Relative to {reference} (below 1 = stronger)")
-        cms_label(axes, fontsize=12)
+        cms_label(axes, fontsize=12, **_data_label(data, data_text))
         return save(fig, outdir, name or f"compare_ratio_vs_{against}", campaign)
 
 
@@ -958,7 +959,7 @@ def compare_scatter(sets, x_label, y_label, outdir, campaign,
 
 def compare_exclusion(sets, outdir, campaign, name="compare_exclusion",
                       per_mass=False, title="", styles=None, legend_keys=None,
-                      groups=None, emphasise=()):
+                      groups=None, emphasise=(), data=False, data_text="Work in progress"):
     """Points reaching expected exclusion, per set (optionally split by mass).
 
     With ``styles`` the chart is horizontal, one bar per set coloured by its
@@ -995,7 +996,7 @@ def compare_exclusion(sets, outdir, campaign, name="compare_exclusion",
             if legend_keys:
                 _factored_legend(fig, legend_keys, y=-0.02)
             ax.set_title(title or "Expected exclusion")
-            cms_label(ax)
+            cms_label(ax, **_data_label(data, data_text))
             return save(fig, outdir, name, campaign)
         if per_mass:
             masses = sorted({r["m_bound"] for rows in sets.values() for r in rows
@@ -1030,7 +1031,7 @@ def compare_exclusion(sets, outdir, campaign, name="compare_exclusion",
             ax.set_xticklabels(labels, rotation=18, ha="right", fontsize=9)
         ax.set_ylabel("points expected to be excluded")
         ax.set_title(title or "Expected exclusion")
-        cms_label(ax)
+        cms_label(ax, **_data_label(data, data_text))
         return save(fig, outdir, name, campaign)
 
 
