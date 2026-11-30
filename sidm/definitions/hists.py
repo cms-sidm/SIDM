@@ -331,6 +331,47 @@ def mu_lj_gen_a_mumu_dr(objs, r=0.4):
     dr_daughters = daughters[:, :, 0].delta_r(daughters[:, :, 1])
     return ak.fill_none(ak.where(dr_gen < r, dr_daughters, -1), -1)
 
+def gen_a_soft_pt(gen_a):
+    """Generated pT of the softer of a dark photon's first two children (as daughters_dR pairs
+    them); None for a dark photon with fewer than two children."""
+    daughters = ak.pad_none(gen_a.children, 2, axis=-1)
+    return np.minimum(daughters[:, :, 0].pt, daughters[:, :, 1].pt)
+
+def gen_a_in_acc(gen_a):
+    """1 if both of a dark photon's first two children have |eta| < 2.4, else 0; None for a
+    dark photon with fewer than two children."""
+    daughters = ak.pad_none(gen_a.children, 2, axis=-1)
+    both = (abs(daughters[:, :, 0].eta) < 2.4) & (abs(daughters[:, :, 1].eta) < 2.4)
+    return ak.values_astype(both, np.int32)
+
+def gen_a_to_mu_lj_eff_axis(objs, mask, quantity, r=0.4):
+    """Per genAs_toMu with at least two children (the population of daughters_dR): whether a
+    mu-type LJ lies within r (the match of derived_objs["genAs_toMu_matched_muLj"]), its Lxy,
+    the softer daughter's pT, or the daughters' acceptance flag."""
+    gen_a = decayed_daughter_pairs(objs, mask, "genAs_toMu")
+    if quantity == "matched":
+        return ak.values_astype(dR(gen_a, objs["mu_ljs"][mask]) < r, np.int32)
+    if quantity == "lxy":
+        return lxy(gen_a)
+    if quantity == "soft_pt":
+        return gen_a_soft_pt(gen_a)
+    if quantity == "in_acc":
+        return gen_a_in_acc(gen_a)
+    raise ValueError(quantity)
+
+def mu_lj_gen_a_soft_pt(objs, r=0.4):
+    """Per mu-type LJ: generated pT of the softer daughter muon of the dark photon matched as in
+    mu_lj_gen_a_lxy; -1 for an LJ with no matched dark photon or one with fewer than two
+    children."""
+    gen_a, dr_gen = objs["mu_ljs"].nearest(objs["genAs_toMu"], return_metric=True)
+    return ak.fill_none(ak.where(dr_gen < r, gen_a_soft_pt(gen_a), -1), -1)
+
+def mu_lj_gen_a_in_acc(objs, r=0.4):
+    """Per mu-type LJ: 1 if both daughter muons of the matched dark photon have |eta| < 2.4,
+    0 if not, -1 for an LJ with no matched dark photon or one with fewer than two children."""
+    gen_a, dr_gen = objs["mu_ljs"].nearest(objs["genAs_toMu"], return_metric=True)
+    return ak.fill_none(ak.where(dr_gen < r, gen_a_in_acc(gen_a), -1), -1)
+
 # Histograms that read mu_ljs.vtx_chi2 or objs["dsaMuonsRaw"]. SidmProcessor loads dsaMuonsRaw
 # and the dimuon-vertex tables, and computes vtx_chi2, only when a requested histogram is listed
 # here or a requested channel cuts on vtx_chi2. tests/test_vtx_chi2_inputs.py checks the list.
@@ -344,6 +385,7 @@ vtx_chi2_or_raw_dsa_hists = {
     "dsaSegMatch_ptDsa_absdxyBS_nHits", "dsaSegMatch_ptDsa_nDTHits_nHits",
     "mu_lj_vtxChi2_muonN_genA_lxy", "mu_lj_vtxChi2_muonN_mumu_dR",
     "mu_lj_vtxChi2_genA_lxy_mumu_dR", "mu_lj_vtxChi2_genA_lxy_genMuMu_dR",
+    "mu_lj_vtxOutcome_muonN_genA_lxy_dR_softPt_acc",
 }
 
 
@@ -5930,6 +5972,69 @@ hist_defs = {
                                       name="genA_mumu_dR",
                                       label=r"Generated $\Delta R$ of the matched $Z_d$'s two muons"),
                    lambda objs, mask: mu_lj_gen_a_mumu_dr(objs)),
+        ],
+    ),
+    # LJ and vertex efficiency against the generated decay. One entry per genAs_toMu with two
+    # children: matched (1) or not (0) to a mu-type LJ within dR < 0.4, against its Lxy, its
+    # daughters' dR, the softer daughter's pT and whether both daughters have |eta| < 2.4.
+    # The matched entries are the numerator of the LJ efficiency, all entries its denominator.
+    "genA_toMu_muLjMatch_lxy_dR_softPt_acc": h.Histogram(
+        [
+            h.Axis(hist.axis.Integer(0, 2, underflow=False, overflow=False,
+                                     name="matched_mu_lj",
+                                     label=r"Matched to a $\mu$-type LJ within $\Delta R < 0.4$"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "matched")),
+            h.Axis(hist.axis.Variable([0, 0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000],
+                                      name="genA_lxy", label=r"$Z_d\rightarrow\mu\mu$ $L_{xy}$ (cm)"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "lxy")),
+            h.Axis(hist.axis.Variable([0, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5],
+                                      name="genA_mumu_dR",
+                                      label=r"Generated $\Delta R$ of the $Z_d$'s two muons"),
+                   lambda objs, mask: daughters_dR(objs, mask, "genAs_toMu")),
+            h.Axis(hist.axis.Variable([0, 10, 20, 50, 100, 200, 500], name="genA_soft_mu_pt",
+                                      label=r"Generated pT of the softer $Z_d$ muon (GeV)"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "soft_pt")),
+            h.Axis(hist.axis.Integer(0, 2, underflow=False, overflow=False, name="genA_mu_in_acc",
+                                     label=r"Both $Z_d$ muons within $|\eta| < 2.4$"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "in_acc")),
+        ],
+    ),
+    # Children per genAs_toMu, so that dark photons the histogram above leaves out (fewer than
+    # two children) are counted.
+    "genA_toMu_nChildren": h.Histogram(
+        [
+            h.Axis(hist.axis.Integer(0, 5, name="genA_toMu_nChildren",
+                                     label=r"Children of the $Z_d\rightarrow\mu\mu$"),
+                   lambda objs, mask: ak.num(objs["genAs_toMu"][mask].children, axis=2)),
+        ],
+    ),
+    # Vertex outcome of every mu-type LJ against the matched dark photon (nearest genAs_toMu
+    # within dR < 0.4): vtx_chi2 bins as the outcomes (underflow: below -1.5; [-1.5, 0): no
+    # vertex; [0, 5): pass; overflow: >= 5), the LJ's muon count, and the dark photon's Lxy,
+    # daughter dR, softer-daughter pT and acceptance flag. An LJ without a matched dark photon
+    # fills the underflow of the Lxy, dR and pT axes and acceptance -1.
+    "mu_lj_vtxOutcome_muonN_genA_lxy_dR_softPt_acc": h.Histogram(
+        [
+            h.Axis(hist.axis.Variable([-1.5, -0.5, 0, 5], name="vtx_chi2",
+                                      label="mu-type LJ best dimuon-vertex normChi2"),
+                   lambda objs, mask: objs["mu_ljs"].vtx_chi2),
+            h.Axis(hist.axis.Variable([1, 2, 3, 11], name="mu_lj_muonN",
+                                      label=r"N($\mu$) in $\mu$-type LJ (PF + DSA)"),
+                   lambda objs, mask: mu_lj_muon_count(objs)),
+            h.Axis(hist.axis.Variable([0, 0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000],
+                                      name="genA_lxy",
+                                      label=r"$L_{xy}$ of the matched $Z_d\rightarrow\mu\mu$ (cm)"),
+                   lambda objs, mask: mu_lj_gen_a_lxy(objs)),
+            h.Axis(hist.axis.Variable([0, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5],
+                                      name="genA_mumu_dR",
+                                      label=r"Generated $\Delta R$ of the matched $Z_d$'s two muons"),
+                   lambda objs, mask: mu_lj_gen_a_mumu_dr(objs)),
+            h.Axis(hist.axis.Variable([0, 10, 20, 50, 100, 200, 500], name="genA_soft_mu_pt",
+                                      label=r"Generated pT of the matched $Z_d$'s softer muon (GeV)"),
+                   lambda objs, mask: mu_lj_gen_a_soft_pt(objs)),
+            h.Axis(hist.axis.Integer(-1, 2, underflow=False, overflow=False, name="genA_mu_in_acc",
+                                     label=r"Both matched $Z_d$ muons within $|\eta| < 2.4$"),
+                   lambda objs, mask: mu_lj_gen_a_in_acc(objs)),
         ],
     ),
     "dsaMu_pfMu_dR_closest": h.Histogram(

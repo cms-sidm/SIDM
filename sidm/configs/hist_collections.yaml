@@ -1200,6 +1200,15 @@ mu_lj_vtx_outcome_gen_dr: &mu_lj_vtx_outcome_gen_dr
   - "mu_lj_vtxChi2_genA_lxy_mumu_dR"
   - "mu_lj_vtx_chi2"
 
+# vertexChi2 study: LJ efficiency (generated dark photons to muons matched to a mu-type LJ) and
+# vertex outcome of the matched mu-type LJs, both against the dark photon's generated Lxy,
+# daughter dR, softer-daughter pT and acceptance; the children count for the denominator check.
+# Signal MC only.
+lj_vtx_eff_lxy_dr: &lj_vtx_eff_lxy_dr
+  - "genA_toMu_muLjMatch_lxy_dR_softPt_acc"
+  - "genA_toMu_nChildren"
+  - "mu_lj_vtxOutcome_muonN_genA_lxy_dR_softPt_acc"
+
 cosmic_veto: &cosmic_veto ##final set of histograms for slides and AN
   - *cosAlpha
   - "egm_lj_pt"
