@@ -1,0 +1,836 @@
+% 4mu background: the four-region ABCD method or the A/B transfer factor. The case for each, from
+% the validation regions PP, PD, DP in data against the corrected simulation, at nominal and
+% relaxed displacement and with the |dphi| boundary at 2.0 and 2.4; the transfer factor's
+% predictions and blinded expected limits. Built from the outputs of ../vr_abcd_4mu.ipynb
+% (fragments and figures in this folder); the tables of the earlier transfer-factor deck are
+% included as they were (asis_*.tex).
+%
+% Build:   run ../vr_abcd_4mu.ipynb, then pdflatex vr_abcd_4mu.tex (twice)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{itemize items}[circle]
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage[T1]{fontenc}
+
+\definecolor{codebg}{HTML}{F2F2F2}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{warn}{HTML}{B03A2E}
+\definecolor{good}{HTML}{1E7B34}
+\setbeamercolor{takeaway}{bg=accent!9,fg=black}
+% the slide's conclusion, in a box under its evidence
+\newcommand{\takeaway}[1]{\par\vspace{0.3em}%
+  \begin{beamercolorbox}[rounded=true,sep=0.38em,wd=\textwidth]{takeaway}\footnotesize #1%
+  \end{beamercolorbox}}
+\newcommand{\code}[1]{{\small\colorbox{codebg}{\texttt{#1}}}}
+\newcommand{\lxy}{\ensuremath{L_{xy}}}
+\newcommand{\mljlj}{\texorpdfstring{\ensuremath{m_{LJLJ}}}{m(LJ,LJ)}}
+\newcommand{\dphi}{\ensuremath{|\Delta\phi|}}
+\newcommand{\vsafe}{\textcolor{good}{\textbf{safe}}}
+\newcommand{\vcaution}{\textcolor{accent}{\textbf{caution}}}
+\newcommand{\vnotsafe}{\textcolor{warn}{\textbf{not safe}}}
+\newcommand{\TF}{\mathrm{TF}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\graphicspath{{figures/}}
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+\input{numbers.tex}
+\input{safety_numbers.tex}
+\input{limits_numbers.tex}
+\input{method_numbers.tex}
+
+% the header of the validation-region tables, shared by every configuration
+\newcommand{\vrdatahead}{region & A & B & C & D & A/B & C/D & $\kappa = AD/BC$ & Fisher $p$ \\}
+\newcommand{\vrmchead}{region & A & B & C & D & A/B & C/D \\}
+
+\title{\textbf{\texorpdfstring{$4\mu$}{4mu} background: the four-region ABCD method or the A/B
+transfer factor}}
+\subtitle{The validation regions in data and in the corrected simulation}
+\author{SIDM analysis}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \begin{center}\small
+    \code{systematics\_v2}, \code{systematics\_data\_v1} \quad \textbf{blinded: signal-plane region
+    A never read; limits expected only}
+  \end{center}
+\end{frame}
+
+% ===========================================================================
+\begin{frame}{Two ways to predict region A}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \fill[accent!14] (0,1.9) rectangle (1.7,3.4);
+        \draw[thick] (0,0) rectangle (4.3,3.4);
+        \draw[thick] (1.7,0) -- (1.7,3.4);
+        \draw[thick] (0,1.9) -- (4.3,1.9);
+        \node[font=\Large\bfseries] at (0.85,2.8) {A};
+        \node[font=\Large\bfseries] at (3.0,2.8) {B};
+        \node[font=\Large\bfseries] at (0.85,0.95) {C};
+        \node[font=\Large\bfseries] at (3.0,0.95) {D};
+        \draw[<->,thick,warn] (1.15,2.15) -- (2.55,2.15);
+        \node[fill=white,inner sep=1pt,font=\scriptsize,text=warn] at (1.85,2.15) {A/B};
+        \draw[<->,thick,warn] (1.15,0.35) -- (2.55,0.35);
+        \node[fill=white,inner sep=1pt,font=\scriptsize,text=warn] at (1.85,0.35) {C/D};
+        \node[below,font=\footnotesize] at (1.7,0) {0.3};
+        \node[left,font=\footnotesize] at (0,1.9) {2.0};
+        \node[font=\footnotesize] at (2.15,-0.7) {leading muon-LJ isolation $\rightarrow$};
+        \node[rotate=90,font=\footnotesize] at (-0.75,1.7) {\dphi(LJ, LJ) $\rightarrow$};
+      \end{tikzpicture}\par
+      \vspace{0.2em}{\scriptsize subleading muon LJ: iso $< 0.5$;\quad $\mljlj \geq 150$ GeV}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \small
+      \textbf{Four-region ABCD}: $\hat A = B \cdot C/D$, from the signal plane's B, C and D\\
+      {\footnotesize needs A/B = C/D in the signal plane ($\kappa = AD/BC = 1$); checked by
+      $\kappa$ in the validation regions (VRs)}
+
+      \medskip
+      \textbf{A/B transfer factor}: $\hat A = B \times (A/B)_\mathrm{VR}$, from the signal
+      plane's B alone\\
+      {\footnotesize needs the VRs' A/B to hold in the signal plane; checked by one A/B in the
+      three VRs, and by the simulation reproducing it}
+
+      \medskip
+      {\footnotesize A and B share the \dphi{} side and differ in the leading LJ's isolation: A/B
+      is the ratio of isolated to non-isolated leading LJs at large \dphi, C/D the same ratio at
+      small \dphi.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Regions, configurations and inputs}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.25em}
+    \item Displacement of a muon LJ: the most pixel hits of its muons. Displaced: at most 2 hits
+          (nominal) or 3 (relaxed); prompt: more.
+    \item Signal plane: both muon LJs displaced. VRs: the displacement cut inverted on both legs
+          (PP), on the leading leg (PD: leading prompt, subleading displaced) or on the subleading
+          leg (DP), at $150 \leq \mljlj < 400$ GeV.
+  \end{itemize}
+  \centering\footnotesize
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    configuration & displacement: pixel hits on both muon LJs & \dphi{} boundary \\
+    \midrule
+    nominal, \dphi{} 2.0 & at most 2 & A, B at $\geq 2.0$; C, D at $< 2.0$ \\
+    nominal, \dphi{} 2.4 & at most 2 & A, B at $\geq 2.4$; C, D at $< 2.4$ \\
+    relaxed, \dphi{} 2.0 & at most 3 & A, B at $\geq 2.0$; C, D at $< 2.0$ \\
+    relaxed, \dphi{} 2.4 & at most 3 & A, B at $\geq 2.4$; C, D at $< 2.4$ \\
+    \bottomrule
+  \end{tabular}\par
+  \raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.25em}
+    \item Inputs: the systematics study's corrected simulation \code{systematics\_v2} (every weight
+          variation) and the data in the same channel, \code{systematics\_data\_v1}. Tables marked
+          ``as presented before'' are from the earlier inputs (\code{sixd\_inclusive\_v1}).
+    \item In parentheses after a simulated yield: the effective number of simulated events,
+          $(\sum w)^2/\sum w^2$; it equals the number of simulated events when all carry the same
+          weight, and is smaller otherwise.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{What data were read, after the safety check}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrllccc@{}}
+    \toprule
+    configuration & regions & largest $S$ & largest $S/(S+B)$ & binned $Z$ & union & verdict \\
+    \midrule
+    \inputrows{safety_summary.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  \begin{itemize}\scriptsize\setlength{\itemsep}{0.2em}
+    \item Read here: A to D of PP, PD and DP in every configuration, and signal-plane region B at
+          nominal displacement. Each checked in simulation first, worst case over the 96 grid
+          points: counting, shape and sparse-bin verdicts, each also without the heaviest
+          simulated event, and the union of the regions safe only through $S < 1$.
+    \item All \safeNRows{} regions are \vsafe; the largest signal is \safeMaxS{} events
+          (\safeMaxSWhere). Signal-plane region A is never sliced in data.
+    \item Quoted from the studies that read them: signal-plane B, C, D at relaxed displacement,
+          \dphi{} 2.0 (the systematics study), and the earlier inputs' signal-plane B, C, D.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\section{ABCD at nominal displacement}
+\begin{frame}{Nominal displacement: the signal plane}
+  \centering\small
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \dphi{} 2.0 & A & B & C & D & $B \cdot C/D$ \\
+    \midrule
+    \inputrows{sr_nominal.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.3em}
+    \item Simulation: $B \cdot C/D$ is a thousand times below A, but A and C are one simulated
+          event each (weights 3.6 and 0.003).
+    \item Data: C and D hold no event in the earlier inputs, so $B \cdot C/D$ is undefined. Region B
+          holds 5 events in the current inputs; their C and D were not read.
+  \end{itemize}
+  \takeaway{At nominal displacement the four-region ABCD gives no prediction from data. Whether its
+  closure can be trusted has to come from the VRs.}
+\end{frame}
+
+\begin{frame}{VR closure at nominal displacement, \dphi{} 2.0: as presented before}
+  \centering\footnotesize
+  Data, $150 \leq$ \mljlj{} $< 400$ GeV ($\pm$: Poisson errors propagated)\\[0.2em]
+  \begin{tabular}{lcccccccc}
+    \toprule
+    \vrdatahead
+    \midrule
+    \inputrows{asis_counts.tex}
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.3em}
+  Simulation (effective number of simulated events in parentheses)\\[0.2em]
+  \begin{tabular}{lcccccc}
+    \toprule
+    \vrmchead
+    \midrule
+    \inputrows{asis_mc.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Earlier inputs (\code{sixd\_inclusive\_v1}): generator weights only, the
+  selection of the AN.
+  \takeaway{PP (742 events) closes: $\kappa =$ \kapEarPP. Where C and D run out the closure is
+  unconstrained: DP has one event in D ($\kappa =$ \kapEarDP).}
+\end{frame}
+
+\newcommand{\vrslide}[3]{%
+\begin{frame}{#1}
+  \centering\footnotesize
+  Data, $150 \leq$ \mljlj{} $< 400$ GeV ($\pm$: Poisson errors propagated)\\[0.2em]
+  \begin{tabular}{lcccccccc}
+    \toprule
+    \vrdatahead
+    \midrule
+    \inputrows{vr_data_#2.tex}
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4em}
+  Corrected simulation (effective number of simulated events in parentheses)\\[0.2em]
+  \scriptsize\setlength{\tabcolsep}{1.6pt}
+  \resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \vrmchead
+    \midrule
+    \inputrows{vr_mc_#2.tex}
+    \bottomrule
+  \end{tabular}}\par
+  \raggedright\tiny Simulated A/B and C/D: value $\pm$ statistical $\pm$ systematic (every entry
+  of the systematics registry; flat ones cancel).
+  \takeaway{#3}
+\end{frame}}
+
+\vrslide{The same table with the current inputs}{N20}{PP closes ($\kappa =$ \kapPPNomTwo). PD:
+$\kappa =$ \kapPDNomTwo. DP's region D is empty, so its $\kappa$ is undefined. The three VRs do not
+share one C/D ($p =$ \homPCNomTwo).}
+
+% ===========================================================================
+\section{The A/B transfer factor at nominal displacement}
+\begin{frame}{A/B is one value in the three VRs; C/D is not}
+  \centering
+  \includegraphics[width=0.93\textwidth]{ratios_nominal.pdf}\par
+  \raggedright\footnotesize
+  Nominal displacement. Data: one A/B fits PP, PD and DP ($p =$ \homPANomTwo{} at \dphi{} 2.0,
+  \homPANomFour{} at 2.4); one C/D does not ($p =$ \homPCNomTwo, \homPCNomFour). Simulation: its
+  A/B agrees with the data in every VR within its uncertainty; its C/D in PP and DP at 2.0 is 0.011
+  and 0.009.
+\end{frame}
+
+\begin{frame}{Region by region: simulation over data}
+  \centering\scriptsize
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    configuration & region set & A & B & C & D \\
+    \midrule
+    \inputrows{simdata_nominal.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Simulated over observed yield; errors from the simulation's statistics and
+  the data's Poisson errors. --: not read in data.
+  \takeaway{The simulation's normalisation changes from one region set to the next (\simSRBoverData{}
+  in signal-plane B, 0.25 to 1.5 in regions A and B of the VRs). Within each VR at \dphi{} 2.0 it
+  is off by the same factor in A and B (PP 1.4 and 1.5, PD 0.9 and 0.6, DP 0.29 and 0.25), so its
+  A/B matches the data. Region C is the exception: about 55 (PP) and 90 (DP) times below the
+  data.}
+\end{frame}
+
+\newcommand{\tfslide}[4]{%
+\begin{frame}{Transfer factors: #1}
+  \centering\small
+  Signal-plane region B in data: #3 events\\[0.3em]
+  \begin{tabular}{llccc}
+    \toprule
+    TF & from & TF (data) & predicted A & TF (sim.) \\
+    \midrule
+    \inputrows{tf_#2.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\scriptsize Predicted signal-plane region A $= N_B \times \TF$, Poisson errors of
+  all counts. TF (sim.): the same ratio of the corrected simulation's yields.
+  \takeaway{#4}
+\end{frame}}
+\tfslide{nominal displacement, \dphi{} 2.0}{N20}{\srBNomTwo}{The A/B factors agree with each
+other within about $1\sigma$, and with the simulation's within its uncertainty. The C/D factors
+range from 0.9 to undefined, and the simulation's are not the data's.}
+\tfslide{nominal displacement, \dphi{} 2.4}{N24}{\srBNomFour}{Moving the boundary takes events from
+B into D, never into B. A/B holds: \abSumNomFour{} for PP+PD+DP, one value in the VRs ($p =$
+\homPANomFour). The limits change by a median factor of \ratioABsumFourTwo.}
+
+\begin{frame}{The signal plane at nominal displacement: prediction and simulation}
+  \centering\small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \dphi{} 2.0 & region B & A/B applied & predicted A & region A \\
+    \midrule
+    simulation (corrected) & \simSRB{} (\simSRBneff) & \abSumNomTwo{} (VR data) & \simSRpred
+    & \simSRA{} (\simSRAneff) \\
+    data, current inputs & \srBNomTwo & \abSumNomTwo & \predSumNomTwo & not read \\
+    data, earlier inputs & 3 & $1.01 \pm 0.07$ & $3.0 \pm 1.8$ & not read \\
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.3em}
+    \item Region A must not be under-predicted: events there above the prediction would read as
+          signal.
+    \item Applied to the simulated B, the factor predicts \simSRpred{} against a simulated region
+          A of \simSRA. That region A is one simulated event: the simulation's own A/B in the signal
+          plane, \simSRAB{} (statistical, systematic), agrees with the VRs' 1.15, so it cannot show an
+          under-prediction.
+    \item The data hold \dataSRBoverSim{} times the simulated region B; the prediction from data,
+          \predSumNomTwo, lies above the simulated region A.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Can PP, PD and DP be summed? One leg at a time}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{nominal} & \multicolumn{2}{c}{relaxed} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    A/B & \dphi{} 2.0 & 2.4 & 2.0 & 2.4 \\
+    \midrule
+    \inputrows{sum_checks.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny In parentheses: Fisher exact $p$ of the two VRs' A and B.
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.2em}
+    \item Summing assumes one A/B for the three VRs; $\sum A/\sum B$ is then its best estimate, an
+          average weighted by region B. At nominal displacement PP holds 84\% of the summed B, so
+          the sum is close to PP's A/B.
+    \item PD and DP each differ from PP in one leg. Neither change moves A/B beyond its
+          uncertainty, but at nominal displacement that uncertainty is about 35\%.
+  \end{itemize}
+  \takeaway{The data allow one A/B for the three VRs at both displacements; they cannot exclude a
+  leg effect of about 35\% at nominal displacement (18 to 27\% relaxed).}
+\end{frame}
+
+\begin{frame}{Can PP, PD and DP be summed? A/B against \mljlj}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+      \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        & \multicolumn{4}{c}{A/B flat in \mljlj: $p$} & one shape \\
+        \cmidrule(lr){2-5}
+        configuration & PP & PD & DP & sum & $p$ \\
+        \midrule
+        \inputrows{mass_checks.tex}
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering\scriptsize\setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        A/B, nom.\ 2.0 & 150--200 & 200--300 & 300--400 \\
+        \midrule
+        \inputrows{ab_bins_N20.tex}
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.2em}
+    \item A/B is flat in \mljlj{} in PP and in the sum everywhere, and in every VR at relaxed
+          displacement. The three VRs share one \mljlj{} shape of A+B.
+    \item Exception: PD at nominal displacement ($p$ = 0.02, 0.03). Its region A holds 5 events
+          at 300--400 GeV and region B none, the feature of its bin-by-bin closure.
+  \end{itemize}
+  {\tiny Flat in \mljlj: exact test of one A/(A+B) in the three bins, both margins fixed. One
+  shape: permutation test of the \mljlj{} distribution of A+B in PP, PD and DP.}
+\end{frame}
+
+\begin{frame}{Three ways to use the VRs}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{\dphi{} 2.0} & \multicolumn{3}{c}{\dphi{} 2.4} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-7}
+    A/B from & A/B & predicted A & excluded & A/B & predicted A & excluded \\
+    \midrule
+    \inputrows{estimators.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Excluded: expected, of the 48 $4\mu$ hypotheses ($\lxy \geq 3$ cm, model cross
+  sections), blinded.
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.1em}
+    \inputrows{estimator_assumptions.tex}
+  \end{itemize}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.2em}
+    \item No physics argument makes A/B the same in the three VRs: isolation (the matched jet's
+          hadronic energy over the LJ energy) and displacement (the most pixel hits of a muon) share
+          only the LJ energy, but prompt and displaced muon LJs can come from different sources.
+    \item No VR has both legs displaced, as the signal plane does, and none reaches above 400 GeV.
+    \item The three agree within $1\sigma$; the two with fewer assumptions are 3 to 5 times less
+          precise. Their difference to the sum (+29\% for DP, +51\% for the double ratio at 2.0)
+          could become a background uncertainty: open.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\section{ABCD at relaxed displacement}
+\vrslide{Relaxed displacement, \dphi{} 2.0}{R20}{The data close in every VR: $\kappa =$
+\kapPPRelTwo, \kapPDRelTwo, \kapDPRelTwo{} (Fisher $p \geq$ \fisherDPRelTwo). The simulation's
+region C is nearly empty (PP: 0.011 against 11 events in data).}
+\vrslide{Relaxed displacement, \dphi{} 2.4}{R24}{The data close in every VR: $\kappa =$
+\kapPPRelFour, \kapPDRelFour, \kapDPRelFour{} (Fisher $p \geq$ \fisherDPRelFour); PP+PD+DP
+\kapsumRelFour.}
+
+\begin{frame}{At relaxed displacement A/B and C/D are each one value in data}
+  \centering
+  \includegraphics[width=0.93\textwidth]{ratios_relaxed.pdf}\par
+  \raggedright\footnotesize
+  Data: one A/B ($p =$ \homPARelTwo, \homPARelFour) and one C/D ($p =$ \homPCRelTwo,
+  \homPCRelFour) for the three VRs, at \dphi{} 2.0 and 2.4. Simulation: C/D of PP 0.0004 at 2.0; A/B
+  of DP 0.46 and 0.39, from 1.4 and 1.3 effective events in region B.
+\end{frame}
+
+\begin{frame}{Bin by bin, relaxed displacement, \dphi{} 2.0}
+  \centering
+  \includegraphics[width=0.9\textwidth]{vr_binned_R20.pdf}\par
+  {\footnotesize Region A against $A_i = B_i \sum C/\sum D$ of the same VR ($\pm 1\sigma$ band);
+  $p$ from Poisson toys. At \dphi{} 2.4: $p \geq 0.75$ in every VR (backup).}
+\end{frame}
+
+\begin{frame}{The closure in data, every configuration}
+  \centering
+  \includegraphics[width=0.97\textwidth]{kappa_data.pdf}\par
+  \takeaway{Where C and D hold few events (PD and DP at nominal displacement) $\kappa$ is
+  unconstrained or undefined. At relaxed displacement every VR is consistent with 1; DP is the
+  lowest (0.6, 1.1$\sigma$ and 1.7$\sigma$ below 1). PP+PD+DP: \kapsumRelTwo{} (2.0),
+  \kapsumRelFour{} (2.4).}
+\end{frame}
+
+\begin{frame}{What the simulation can test}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    & & \multicolumn{2}{c}{region C} & \multicolumn{2}{c}{region D} &
+    \multicolumn{2}{c}{mean simulated weight} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+    configuration & VR & data & simulation & data & simulation & in A & in C \\
+    \midrule
+    \inputrows{region_c.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny Mean simulated weight: $\sum w^2/\sum w$, the yield over the effective
+  events. Every configuration: backup.
+  \takeaway{The simulated events in A and B of PP weigh 70 to 100 each, while region C holds a
+  total weight of 0.44 (nominal) and 0.011 (relaxed). One event of A's weight in C would raise the
+  simulated C/D of PP from 0.011 to 2.0. The simulation does not populate region C: it neither
+  confirms nor contradicts the closure, and it checks A/B only within its 70 to 80\% uncertainty
+  at nominal displacement (more at relaxed).}
+\end{frame}
+
+\begin{frame}{The signal plane at relaxed displacement}
+  \centering\small
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \dphi{} 2.0 & A & B & C & D & $B \cdot C/D$ \\
+    \midrule
+    \inputrows{sr_relaxed.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.3em}
+    \item The prediction rests on \srRelD{} events in D: \srRelPred{} (55\%).
+    \item Signal-plane C/D, \srRelCD, against \cdsumRelTwo{} in the VRs (PP+PD+DP).
+    \item At \dphi{} 2.4 the signal-plane region C was not safe in the earlier simulation (2.55
+          signal events against 0.70 of background, $4\mu$ at 800 GeV): not read.
+    \item Expected exclusions with this prediction (the systematics study): 1 of 48 integrated, 18
+          of 48 in 8 \mljlj{} bins.
+  \end{itemize}
+  {\tiny Current inputs read by the systematics study; earlier inputs as presented before.}
+\end{frame}
+
+% ===========================================================================
+\section{Where this leaves the two methods}
+\begin{frame}{Where this leaves the two methods}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}L{0.17\textwidth}L{0.395\textwidth}L{0.395\textwidth}@{}}
+    \toprule
+    & \textbf{four-region ABCD}, relaxed, \dphi{} 2.0 & \textbf{A/B transfer factor}, nominal \\
+    \midrule
+    test in the VR data & $\kappa$ consistent with 1 in each VR: \kapPPRelTwo, \kapPDRelTwo,
+    \kapDPRelTwo; PP+PD+DP \kapsumRelTwo & one A/B for the three VRs ($p =$ \homPANomTwo; \homPANomFour{}
+    at 2.4); PP+PD+DP \abSumNomTwo \\
+    test in the simulation & not possible: region C nearly empty & agrees within its 70--80\%
+    uncertainty \\
+    signal-plane input (data) & B, C, D = \srRelB, \srRelC, \srRelD & B = \srBNomTwo \\
+    predicted region A & \srRelPred{} (55\%, mostly from D) & \predSumNomTwo{} (46\%, from B) \\
+    expected excluded (of 48) & 1 integrated; 18 in 8 \mljlj{} bins & 12 integrated (binned: not
+    computed) \\
+    not covered & \mljlj{} above 400 GeV; at \dphi{} 2.4 signal-plane C not safe & \mljlj{} above
+    400 GeV; both legs displaced; the choice of estimator \\
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  {\tiny The four-region ABCD's exclusions are those of the systematics study (same signal
+  simulation and systematics registry); a binned transfer factor was not computed.}
+\end{frame}
+
+\begin{frame}{What would decide, and what the VRs show}
+  \begin{itemize}\small\setlength{\itemsep}{0.5em}
+    \item \textbf{The criterion.} If the data close in the VRs and only the simulation fails, the
+          four-region ABCD can rest on the data, with a study of why the simulation misses region
+          C. If both fail, the transfer factor is the method.
+    \item \textbf{Data, relaxed displacement:} the closure holds in every VR, each $\kappa$ known to
+          $\pm$0.24 to $\pm$0.53; PP+PD+DP \kapsumRelTwo{} (2.0) and \kapsumRelFour{} (2.4). A/B
+          and C/D are each one value for the three VRs.
+    \item \textbf{Data, nominal displacement:} PP closes; PD and DP hold too few events in C and D
+          for a useful test (DP: D = 0 at 2.0, D = 1 at 2.4 with $\kappa =$ \kapDPNomFour). A/B is
+          one value for the three VRs; C/D is not.
+    \item \textbf{Simulation:} it cannot test the closure: at \dphi{} 2.0 its region C is nearly
+          empty, at 2.4 its $\kappa$ is uncertain by more than 100\%. It reproduces A/B within its
+          uncertainty.
+  \end{itemize}
+  \takeaway{Read against the criterion, the relaxed-displacement data put the four-region ABCD
+  back in play: they close, and the simulation neither confirms nor contradicts them. The A/B
+  transfer factor at nominal displacement stands on one A/B in the VRs and on the simulation's
+  agreement, and in counting it excludes more (12 of 48 against 1). Neither is validated above
+  400 GeV.}
+\end{frame}
+
+\begin{frame}{Open items}
+  \begin{itemize}\small\setlength{\itemsep}{0.4em}
+    \item The method; for the transfer factor, which estimator, and whether the leg dependence
+          becomes a background uncertainty.
+    \item Region A above 400 GeV, where the heavier signals lie, is validated by neither method:
+          the VRs end at 400 GeV.
+    \item The simulation's missing region C: needed before the simulation can test the
+          four-region closure.
+    \item The campaigns predate upstream \code{main}'s choice of the leading lepton-jet pair, which
+          changes signal-region yields by up to a few percent.
+    \item At nominal displacement and \dphi{} 2.0 the DP region D holds no data event, so its C/D,
+          the C/D double ratio and their limits are undefined.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\appendix
+\begin{frame}
+  \centering\Large Backup
+\end{frame}
+
+\vrslide{Nominal displacement, \dphi{} 2.4}{N24}{Region D of DP holds one event: $\kappa =$
+\kapDPNomFour{} (Fisher $p =$ \fisherDPNomFour). One C/D for the three VRs: $p =$
+\homPCNomFour.}
+
+\begin{frame}{What the \dphi{} boundary at 2.4 changes}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}llcccccccc@{}}
+    \toprule
+    & & \multicolumn{4}{c}{data: \dphi{} 2.0 $\to$ 2.4} & \multicolumn{4}{c}{simulation, effective
+    events: 2.0 $\to$ 2.4} \\
+    \cmidrule(lr){3-6}\cmidrule(l){7-10}
+    displacement & VR & A & B & C & D & A & B & C & D \\
+    \midrule
+    \inputrows{dphi_change.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.25em}
+    \item The events at $2.0 \leq \dphi < 2.4$ move from A to C and from B to D: by construction B
+          can only lose events, and C and D only gain.
+    \item Signal-plane region B at nominal displacement: \srBNomTwo{} events at 2.0 and
+          \srBNomFour{} at 2.4 in data.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{One A/B and one C/D for the three VRs?}
+  \centering\small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{common A/B} & \multicolumn{2}{c}{common C/D} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    configuration & $\chi^2$ (2 dof) & $p$ & $\chi^2$ (2 dof) & $p$ \\
+    \midrule
+    nominal, \dphi{} 2.0 & \homANomTwo & \homPANomTwo & \homCNomTwo & \homPCNomTwo \\
+    nominal, \dphi{} 2.4 & \homANomFour & \homPANomFour & \homCNomFour & \homPCNomFour \\
+    relaxed, \dphi{} 2.0 & \homARelTwo & \homPARelTwo & \homCRelTwo & \homPCRelTwo \\
+    relaxed, \dphi{} 2.4 & \homARelFour & \homPARelFour & \homCRelFour & \homPCRelFour \\
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  {\footnotesize Pearson $\chi^2$ of a common pass fraction across PP, PD and DP in data, $p$ from
+  binomial toys at the pooled fraction. Summed A/B: \abSumNomTwo, \abSumNomFour, \abSumRelTwo,
+  \abSumRelFour{} in the order of the rows.}
+\end{frame}
+
+\begin{frame}{Region by region at relaxed displacement: simulation over data}
+  \centering\scriptsize
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    configuration & VR & A & B & C & D \\
+    \midrule
+    \inputrows{simdata_relaxed.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  {\scriptsize Simulated over observed yield; errors from the simulation's statistics and the
+  data's Poisson errors.}
+\end{frame}
+
+\begin{frame}{Regions C and D in data and simulation, every configuration}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    & & \multicolumn{2}{c}{region C} & \multicolumn{2}{c}{region D} &
+    \multicolumn{2}{c}{mean simulated weight} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+    configuration & VR & data & simulation & data & simulation & in A & in C \\
+    \midrule
+    \inputrows{region_c_all.tex}
+    \bottomrule
+  \end{tabular}\par
+  \raggedright\tiny At \dphi{} 2.4 the heavy simulated events at $2.0 \leq \dphi < 2.4$ move from
+  A into C (PP: simulated C 0.44 $\to$ 28).
+\end{frame}
+
+\begin{frame}{Bin by bin, every configuration}
+  \centering\small
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{nominal, \dphi{} 2.0} & \multicolumn{2}{c}{nominal, \dphi{} 2.4}
+    & \multicolumn{2}{c}{relaxed, \dphi{} 2.0} & \multicolumn{2}{c}{relaxed, \dphi{} 2.4} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+    VR & $\chi^2$/ndf & $p$ & $\chi^2$/ndf & $p$ & $\chi^2$/ndf & $p$ & $\chi^2$/ndf & $p$ \\
+    \midrule
+    \inputrows{vr_binned_all.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  {\footnotesize Region A against $A_i = B_i \sum C / \sum D$ in three \mljlj{} bins (150--200,
+  200--300, 300--400 GeV), the C/D factor's error correlated across bins; $p$ from Poisson toys of
+  all four regions. Undefined: a region C or D without data events.}
+\end{frame}
+
+\begin{frame}{Bin by bin, relaxed displacement, \dphi{} 2.4}
+  \centering
+  \includegraphics[width=0.95\textwidth]{vr_binned_R24.pdf}
+\end{frame}
+
+\begin{frame}{Bin by bin, nominal displacement, \dphi{} 2.0}
+  \centering
+  \includegraphics[width=0.95\textwidth]{vr_binned_N20.pdf}
+\end{frame}
+
+\begin{frame}{Bin by bin, nominal displacement, \dphi{} 2.4}
+  \centering
+  \includegraphics[width=0.95\textwidth]{vr_binned_N24.pdf}
+\end{frame}
+
+\begin{frame}{Relaxed displacement, \dphi{} 2.0, with the earlier inputs}
+  \centering\footnotesize
+  Data (read 2026-11-10), $150 \leq$ \mljlj{} $< 400$ GeV\\[0.3em]
+  \begin{tabular}{lcccccccc}
+    \toprule
+    \vrdatahead
+    \midrule
+    \inputrows{earlier_data.tex}
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  Simulation (effective number of simulated events in parentheses)\\[0.3em]
+  \begin{tabular}{lcccccc}
+    \toprule
+    \vrmchead
+    \midrule
+    \inputrows{earlier_mc.tex}
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4em}
+  \raggedright\scriptsize \code{sixd\_inclusive\_v1}, generator weights only.
+\end{frame}
+
+\begin{frame}{The transfer factors as presented before}
+  \centering\small
+  \begin{tabular}{llccc}
+    \toprule
+    TF & from & TF (data) & predicted A & TF (sim.) \\
+    \midrule
+    \inputrows{asis_tf.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  {\footnotesize Earlier inputs (\code{sixd\_inclusive\_v1}), nominal displacement, \dphi{} 2.0;
+  signal-plane B = 3 events there.}
+\end{frame}
+
+\newcommand{\tflimitslide}[2]{%
+\begin{frame}{Transfer-factor limits, blinded, expected: #1}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llccccccccc}
+    \toprule
+    & & & & \multicolumn{4}{c}{expected excluded at $m_B$ [GeV]} & & median limit \\
+    TF & from & background & excluded & 200 & 500 & 800 & 1000 & best [fb] & to nominal \\
+    \midrule
+    \inputrows{tf_limits_#2.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  {\footnotesize Expected excluded of the 48 $4\mu$ hypotheses (model cross section,
+  $\lxy \geq 3$ cm; 12 per mass). Nominal: A/B, PP+PD+DP. Background: the predicted signal-plane
+  region A. Signal from the corrected simulation, with every entry of the systematics registry as
+  a nuisance and its simulation statistics.}
+\end{frame}}
+
+\tflimitslide{nominal displacement, \dphi{} 2.0}{N20}
+\tflimitslide{nominal displacement, \dphi{} 2.4}{N24}
+
+\begin{frame}{Transfer-factor limits as presented before}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llccccccccc}
+    \toprule
+    & & & & \multicolumn{4}{c}{expected excluded at $m_B$ [GeV]} & & \multicolumn{2}{c}{median limit ratio} \\
+    TF & from & background & excluded & 200 & 500 & 800 & 1000 & best [fb] & to nominal & to sim.\ ABCD \\
+    \midrule
+    \inputrows{asis_limits.tex}
+    \bottomrule
+  \end{tabular}}\par
+  \medskip\raggedright
+  {\footnotesize Earlier inputs, nominal displacement, \dphi{} 2.0.}
+\end{frame}
+
+\begin{frame}{Limits at 2.4 over 2.0, hypothesis by hypothesis}
+  \centering\small
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    TF & from & median & smallest & largest \\
+    \midrule
+    \inputrows{tf_limits_24_over_20.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  {\footnotesize Best expected limits: A/B, PP+PD+DP: \bestABsumNomTwo{} fb at 2.0,
+  \bestABsumNomFour{} fb at 2.4.}
+\end{frame}
+
+\begin{frame}{The $2\mu2e$ plane, from the code}
+  \begin{itemize}\small\setlength{\itemsep}{0.5em}
+    \item \code{systematics\_study.WORKING\_POINTS["SR\_2mu2e"]}: \code{iso\_cut=0.3, dphi\_cut=2.6,
+          dphi\_cr=2.4}, \code{other\_iso\_cut=0.5}, \code{iso\_floor=0.0}.
+    \item In \code{shape\_tools.region\_shapes\_6d}, \code{dphi\_cut} bounds the signal side (A, B)
+          and \code{dphi\_cr} the control side (C, D): A, B at $\dphi \geq 2.6$, C, D at $\dphi < 2.4$.
+    \item So the buffer, $2.4 \leq \dphi < 2.6$, is in \dphi{} and belongs to no region. The
+          isolation boundary has no buffer: 0.3 on both sides.
+    \item A/B depends only on the boundary of A and B: 2.6 in $2\mu2e$, 2.0 or 2.4 here. The $4\mu$
+          plane of this study has no buffer.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Systematics and corrections in the simulation}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    relative shift of a simulated VR yield [\%], median / largest &
+    nom.\ 2.0 & nom.\ 2.4 & rel.\ 2.0 & rel.\ 2.4 \\
+    \midrule
+    \inputrows{mc_syst.tex}
+    \bottomrule
+  \end{tabular}\par
+  \medskip\raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.25em}
+    \item The corrected weight (pileup, L1 prefiring, muon ID, electron reconstruction, photon pixel
+          veto) is the nominal one; the registry's seven entries give the shifts: up and down weight
+          variations, the isolation scaled by 1.10 (jet energy), flat 0.83\% and 1\%.
+    \item Over the 12 VR regions of each configuration. The regions hold 1 to 15 effective
+          simulated events, so single events moving decide the largest shifts.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Corrected over uncorrected simulated yields}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lcccccccccccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{PP} & \multicolumn{4}{c}{PD} & \multicolumn{4}{c}{DP} \\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(l){10-13}
+    configuration & A & B & C & D & A & B & C & D & A & B & C & D \\
+    \midrule
+    \inputrows{mc_corrections.tex}
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\newcommand{\safetytable}[1]{%
+  \begin{tabular}{@{}lrrrrrrc@{}}
+    \toprule
+    region & $B$ (eff.) & $S$ & $S/(S+B)$ [\%] & $Z$ & binned $Z$ & sparse $S$ & verdict \\
+    \midrule
+    \inputrows{safety_full_#1.tex}
+    \bottomrule
+  \end{tabular}}
+\newcommand{\safetyslide}[2]{%
+\begin{frame}{The safety check, region by region: #1}
+  \centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \safetytable{#2}\par
+  \medskip\raggedright
+  {\scriptsize $B$: simulated background (effective events); $S$: worst signal, model cross section;
+  sparse $S$: signal in the bins expecting under one background event.}
+\end{frame}}
+\safetyslide{nominal displacement, \dphi{} 2.0}{N20}
+\safetyslide{nominal displacement, \dphi{} 2.4}{N24}
+\safetyslide{relaxed displacement, \dphi{} 2.0}{R20}
+\safetyslide{relaxed displacement, \dphi{} 2.4}{R24}
+
+\begin{frame}{Where the files are}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0.3em}
+    \item Study: \code{sidm/studies/vr\_abcd\_4mu/} (notebook, \code{vr\_abcd\_4mu\_study.py}), built on
+          the systematics study's module and campaigns.
+    \item Outputs on EOS: \code{/store/user/scampbel/sidm\_coffea\_outputs/vr\_abcd\_4mu\_results/}
+          (safety table, data reads, results, method checks, cards, limits).
+    \item The slicer gained a region filter (\code{shape\_tools.region\_shapes\_6d(regions=...)}),
+          so a data step slices only what it may read.
+  \end{itemize}
+\end{frame}
+
+\end{document}
