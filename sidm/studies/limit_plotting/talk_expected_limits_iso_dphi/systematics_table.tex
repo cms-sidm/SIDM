@@ -1,0 +1,93 @@
+% The corrections and systematic uncertainties of the expected limits of the ABCD in the isolation-|dphi|
+% plane (sidm/studies/systematics, systematics_v4). Written by talk_plots.systematics_table.
+\documentclass[10pt]{article}
+\usepackage[a4paper,landscape,hmargin=1.1cm,vmargin=0.8cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{titlesec}
+\titlespacing*{\subsection}{0pt}{1.0ex}{0.5ex}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+
+{\large\bfseries Corrections and systematic uncertainties of the expected limits}\par\smallskip
+Four-region ABCD in the isolation vs $|\Delta\phi|$ plane, 2018 data and simulation (59.83~fb$^{-1}$); signal
+simulation of \texttt{systematics\_v4}. The limits are blinded and expected only: signal-plane region A is never
+read in data.
+
+\subsection*{Corrections applied to the simulation}
+Event weights, applied by default to every simulated sample; each has the up and down variations behind its
+systematic uncertainty below.
+\begin{center}\footnotesize\vspace{-0.6ex}
+\begin{tabular}{@{}L{5.2cm}L{4.0cm}L{14.6cm}@{}}
+  \toprule
+  correction & applied to & source \\
+  \midrule
+    Pileup & every simulated event & number of true interactions reweighted to the 2018 profile (69.2 mb; LUM POG, UL 2018) \\
+    L1 prefiring & every simulated event & NanoAOD prefiring weight (in 2018 only the muon part) \\
+    PF-muon identification & each PF muon, $|\eta| < 2.4$ & Loose-ID scale factor (MUO POG, UL 2018; J/$\psi$ below 20 GeV, $Z$ above) \\
+    DSA-muon reconstruction and identification & each DSA muon, $|\eta| < 2.4$ & this analysis: $Z \to \mu\mu$ tag and probe in 2018C, data/simulation 0.76 to 0.89 in $p_T$ and $|\eta|$; the same within its uncertainty in 2018A, B and D, so applied to all of 2018 \\
+    Electron reconstruction & each electron & reconstruction scale factor (EGM POG, UL 2018; below and above 20 GeV), at the supercluster $\eta$ \\
+    Photon pixel-seed veto & each photon & pixel-veto scale factor (EGM POG, UL 2018, Loose), about 0.96 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+The signal is normalised to $\sigma = 1$~fb at 59.83~fb$^{-1}$ (the production cross section divided out), with
+the generator-filter efficiency of each sample. On the limit grid the corrections change the signal in region A by a
+factor 0.82 (median; 0.75 to 0.95) in $2\mu2e$ and 0.74
+(0.65 to 0.94) in $4\mu$, most of it the DSA-muon scale factor.
+
+\subsection*{Systematic uncertainties of the signal}
+One log-normal nuisance each, on the signal only, with the same name in every card: correlated between the
+channels, across the signal points, and across the ABCD regions and $m_{LJLJ}$ bins. Sizes in region A on the
+limit grid (48 points per channel): the median, and in brackets the largest.
+\begin{center}\footnotesize\vspace{-0.6ex}
+\begin{tabular}{@{}L{4.0cm}L{3.7cm}L{9.4cm}L{2.4cm}cc@{}}
+  \toprule
+  & & & & \multicolumn{2}{c}{size [\%]: median [max]} \\
+  \cmidrule(l){5-6}
+  systematic & nuisance & source & varies & $2\mu2e$ & $4\mu$ \\
+  \midrule
+    Integrated luminosity & \texttt{lumi\_13TeV} & 2018 legacy luminosity, CMS-LUM-20-001 & flat & 0.83 & 0.83 \\
+    Pileup & \texttt{CMS\_pileup} & minimum-bias cross section $\pm$4.6\% in the pileup weights & per point, asym. & 0.50 [1.7] & 0.21 [0.60] \\
+    L1 prefiring & \texttt{CMS\_l1\_prefiring} & NanoAOD variation ($\leq$0.3\%) plus the DSA muons the weight leaves out ($\leq$0.7\%) & flat & 1.0 & 1.0 \\
+    Jet energy & \texttt{CMS\_jet\_energy} & lepton-jet isolation scaled by 10\% & per point & 0.51 [2.2] & 0.14 [0.57] \\
+    PF-muon identification & \texttt{CMS\_eff\_m\_id} & uncertainty of the Loose-ID scale factor (MUO POG) & per point, asym. & 0.06 [0.14] & 0.33 [0.68] \\
+    DSA muons & \texttt{CMS\_eff\_m\_dsa} & uncertainty of the DSA-muon scale factor: statistics, and the largest change with another trigger or tight probes & per point, asym. & 1.4 [2.6] & 3.1 [5.9] \\
+    Electron reconstruction & \texttt{CMS\_eff\_e\_reco} & uncertainty of the reconstruction scale factor (EGM POG) & per point, asym. & 0.18 [1.1] & $<$0.01 [0.02] \\
+    Photon pixel-seed veto & \texttt{CMS\_eff\_g\_pixelveto} & uncertainty of the pixel-veto scale factor (EGM POG) & per point, asym. & 0.24 [0.35] & $<$0.01 [0.01] \\
+    Muon-type lepton jets & \texttt{CMS\_ljreco\_mu} & control samples with every scale factor: 1.7\% per muon-type lepton jet & per lepton jet & 1.7 & 3.4 \\
+    Egamma-type lepton jets & \texttt{CMS\_ljreco\_egm} & FSR photons of $Z \to \mu\mu\gamma$ with every scale factor: 4.4\% per egamma-type lepton jet & per lepton jet & 4.4 & -- \\
+  \midrule
+  all ten in quadrature & & & & 5.2 [5.9] & 4.9 [7.0] \\
+  \midrule
+  signal simulation statistics & \texttt{mcstat\_*} & statistical uncertainty of the simulated signal, one
+  nuisance per bin (here region A, integrated) & per point & 1.5 [5.4] & 0.82 [3.9] \\
+  \bottomrule
+\end{tabular}
+\end{center}
+The lepton-jet terms apply per lepton jet of their type: a $2\mu2e$ event has one of each type ($1.017$ and
+$1.044$), a $4\mu$ event two muon-type ones ($1.017^2$).
+
+\subsection*{Background}
+The background in region A comes from data: $A_i = B_i \times \Sigma C / \Sigma D$ in the signal plane
+($m_{LJLJ} \geq 150$~GeV), with B, C and D free in the fit (their Poisson statistics).
+\begin{center}\footnotesize\vspace{-0.6ex}
+\begin{tabular}{@{}lccccL{9.6cm}@{}}
+  \toprule
+  channel & B & C & D & predicted A & further uncertainty \\
+  \midrule
+  $2\mu2e$ & 80 & 17 & 30 &
+  $45.3 \pm 14.7$ & 20\% per $m_{LJLJ}$ bin, log-normal, uncorrelated between bins
+  (8-bin cards only), which covers the closure of the validation regions \\
+  $4\mu$ & 42 & 5 & 3 &
+  $70 \pm 52$ & none \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Expected exclusion with the corrections and systematics (of 48 points): $2\mu2e$ 14 (8 bins)
+and 3 (one bin); $4\mu$ 17 and 1.
+\end{document}
