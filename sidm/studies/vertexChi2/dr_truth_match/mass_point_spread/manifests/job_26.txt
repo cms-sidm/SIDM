@@ -1,0 +1,9 @@
+4Mu_150GeV_1p2GeV_0p064mm 4 filelists/4Mu_150GeV_1p2GeV_0p064mm_4.txt
+4Mu_500GeV_1p2GeV_0p19mm 5 filelists/4Mu_500GeV_1p2GeV_0p19mm_5.txt
+4Mu_800GeV_1p2GeV_0p12mm 2 filelists/4Mu_800GeV_1p2GeV_0p12mm_2.txt
+4Mu_1000GeV_1p2GeV_4p8mm 1 filelists/4Mu_1000GeV_1p2GeV_4p8mm_1.txt
+2Mu2E_150GeV_1p2GeV_0p064mm 1 filelists/2Mu2E_150GeV_1p2GeV_0p064mm_1.txt
+2Mu2E_500GeV_1p2GeV_19p0mm 2 filelists/2Mu2E_500GeV_1p2GeV_19p0mm_2.txt
+2Mu2E_800GeV_5p0GeV_25p0mm 2 filelists/2Mu2E_800GeV_5p0GeV_25p0mm_2.txt
+2Mu2E_1000GeV_5p0GeV_4p0mm 3 filelists/2Mu2E_1000GeV_5p0GeV_4p0mm_3.txt
+4Mu_800GeV_5p0GeV_25p0mm 5 filelists/4Mu_800GeV_5p0GeV_25p0mm_5.txt

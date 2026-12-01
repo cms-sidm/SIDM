@@ -1,0 +1,28 @@
+# Per-LJ records at 10 <= Lxy < 100 cm (generated dR 0.01 to 0.1) of the 90 samples of the nine
+# (M, m_Zd) points of mass_point_spread.py. Run from a directory holding this file, run.sh,
+# extract_mid.py, slim_mid.py, sidm_code.tar.gz (condor/README.md), requirements.txt and
+# constraints.txt (condor/), filelists.tgz (filelists/<sample>_<chunk>.txt of the chunks), the
+# manifests/ and jobs.txt of make_jobs.py, and empty logs/ and out/.
+universe = vanilla
+executable = run.sh
+arguments = $(jobn) $(mfile)
+
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files = sidm_code.tar.gz, requirements.txt, constraints.txt, \
+                       extract_mid.py, slim_mid.py, filelists.tgz, $(mfile)
+transfer_output_files = job_$(jobn).parquet
+transfer_output_remaps = "job_$(jobn).parquet = out/job_$(jobn).parquet"
+
+output = logs/job_$(jobn).out
+error  = logs/job_$(jobn).err
+log    = logs/job_$(jobn).log
+
+request_cpus = 1
+request_memory = 2GB
+request_disk = 6GB
+priority = 15
+
+x509userproxy = $ENV(X509_USER_PROXY)
+
+queue jobn, mfile from jobs.txt

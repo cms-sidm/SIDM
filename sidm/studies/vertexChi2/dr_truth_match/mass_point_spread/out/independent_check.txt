@@ -1,0 +1,87 @@
+records 889304 | mismatches vs mass_point_spread.py columns: {'point': 0, 'outside dR [0.02,0.05)': 0, 'outside Lxy [10,100)': 0, 'nv != (vtx_chi2<0)': 0, 'kind': 0, 'kind == ?': 0, 'l5': 0, 'drf': 0, 'soft': 0, 'reg': 0, 'nmu3': 0, 'points not in the nine': 0}
+               n      k       f
+point                          
+100/1.2    11374   1258  0.1106
+150/1.2   112657  15522  0.1378
+200/1.2   159165  23896  0.1501
+500/1.2    58943   7969  0.1352
+800/1.2     7222    848  0.1174
+1000/1.2    3552    398  0.1120
+500/5     104455   7382  0.0707
+800/5     182528  15278  0.0837
+1000/5    249408  21652  0.0868
+pooled 0.1059; chi2 vs pooled 8323.4/8; max-min 0.0795
+
+[nine] step | here: chi2/ndf rms kept cells | mass_point_spread.py: chi2 rms kept cells
+  sing none                               |    8323.4/8 0.0255 1.000     1 |    8323.5 0.0255 1.000     1
+      f per point: 100/1.2:0.1106 150/1.2:0.1378 200/1.2:0.1501 500/1.2:0.1352 800/1.2:0.1174 1000/1.2:0.1120 500/5:0.0707 800/5:0.0837 1000/5:0.0868
+  sing fine decay length (5 cm)           |    6790.0/8 0.0261 1.000    18 |    6790.0 0.0261 1.000    18
+  sing leading-pair kind                  |    6270.8/8 0.0246 1.000     3 |    6270.8 0.0246 1.000     3
+  sing fine dR (0.0025)                   |    3554.9/8 0.0227 1.000    12 |    3554.9 0.0227 1.000    12
+  sing soft gen muon pT                   |     365.3/8 0.0251 0.644     7 |     365.3 0.0251 0.644     7
+  sing DSA+DSA angle x crossing           |    6779.0/8 0.0238 0.998    14 |    6779.0 0.0238 0.998    14
+  sing barrel/overlap/endcap              |    8868.8/8 0.0269 1.000     3 |    8868.8 0.0269 1.000     3
+  cumu + fine decay length (5 cm)         |    6790.0/8 0.0261 1.000    18 |    6790.0 0.0261 1.000    18
+  cumu + leading-pair kind                |    6265.0/8 0.0256 0.999    48 |    6265.0 0.0256 0.999    48
+  cumu + fine dR (0.0025)                 |    1173.7/8 0.0141 0.659   169 |    1173.8 0.0141 0.659   169
+  cumu + soft gen muon pT                 |      37.1/8 0.0595 0.005     5 |      37.1 0.0595 0.005     5
+  cumu + DSA+DSA angle x crossing         |      37.1/8 0.0595 0.005     5 |      37.1 0.0595 0.005     5
+  cumu + barrel/overlap/endcap            |       0.0/8 0.0000 0.000     0 |       0.0 0.0000 0.000     0
+  cumu + muons in LJ (2, 3+)              |       0.0/8 0.0000 0.000     0 |       0.0 0.0000 0.000     0
+      f per point: 100/1.2:0.0000 150/1.2:0.0000 200/1.2:0.0000 500/1.2:0.0000 800/1.2:0.0000 1000/1.2:0.0000 500/5:0.0000 800/5:0.0000 1000/5:0.0000
+
+[mZd=1.2] step | here: chi2/ndf rms kept cells | mass_point_spread.py: chi2 rms kept cells
+  sing none                               |     279.1/5 0.0147 1.000     1 |     279.1 0.0147 1.000     1
+      f per point: 100/1.2:0.1106 150/1.2:0.1378 200/1.2:0.1501 500/1.2:0.1352 800/1.2:0.1174 1000/1.2:0.1120
+  sing fine decay length (5 cm)           |     326.6/5 0.0151 1.000    18 |     326.6 0.0151 1.000    18
+  sing leading-pair kind                  |     246.9/5 0.0139 1.000     3 |     246.9 0.0139 1.000     3
+  sing fine dR (0.0025)                   |     389.6/5 0.0231 1.000    12 |     389.6 0.0231 1.000    12
+  sing soft gen muon pT                   |     111.8/5 0.0132 1.000     7 |     111.8 0.0132 1.000     7
+  sing DSA+DSA angle x crossing           |     221.2/5 0.0115 0.998    14 |     221.2 0.0115 0.998    14
+  sing barrel/overlap/endcap              |     214.5/5 0.0135 1.000     3 |     214.5 0.0135 1.000     3
+  cumu + fine decay length (5 cm)         |     326.6/5 0.0151 1.000    18 |     326.6 0.0151 1.000    18
+  cumu + leading-pair kind                |     246.1/5 0.0147 0.998    48 |     246.1 0.0147 0.998    48
+  cumu + fine dR (0.0025)                 |      24.1/5 0.0085 0.720   185 |      24.1 0.0085 0.720   185
+  cumu + soft gen muon pT                 |       1.1/5 0.0027 0.194   120 |       1.1 0.0027 0.194   120
+  cumu + DSA+DSA angle x crossing         |       0.9/5 0.0033 0.192   114 |       0.9 0.0033 0.192   114
+  cumu + barrel/overlap/endcap            |       6.6/5 0.0105 0.047    69 |       6.6 0.0105 0.047    69
+  cumu + muons in LJ (2, 3+)              |       6.3/5 0.0119 0.043    58 |       6.3 0.0119 0.043    58
+      f per point: 100/1.2:0.0195 150/1.2:0.0400 200/1.2:0.0287 500/1.2:0.0286 800/1.2:0.0183 1000/1.2:0.0525
+
+[mZd=5] step | here: chi2/ndf rms kept cells | mass_point_spread.py: chi2 rms kept cells
+  sing none                               |     257.5/2 0.0070 1.000     1 |     257.5 0.0070 1.000     1
+      f per point: 500/5:0.0707 800/5:0.0837 1000/5:0.0868
+  sing fine decay length (5 cm)           |     502.6/2 0.0091 1.000    18 |     502.6 0.0091 1.000    18
+  sing leading-pair kind                  |     513.2/2 0.0088 1.000     3 |     513.2 0.0088 1.000     3
+  sing fine dR (0.0025)                   |       3.0/2 0.0032 1.000    12 |       3.0 0.0032 1.000    12
+  sing soft gen muon pT                   |      50.9/2 0.0059 1.000    10 |      50.9 0.0059 1.000    10
+  sing DSA+DSA angle x crossing           |     308.9/2 0.0069 1.000    19 |     308.9 0.0069 1.000    19
+  sing barrel/overlap/endcap              |     266.6/2 0.0071 1.000     3 |     266.6 0.0071 1.000     3
+  cumu + fine decay length (5 cm)         |     502.6/2 0.0091 1.000    18 |     502.6 0.0091 1.000    18
+  cumu + leading-pair kind                |     501.1/2 0.0088 1.000    54 |     501.1 0.0088 1.000    54
+  cumu + fine dR (0.0025)                 |      10.5/2 0.0026 0.979   499 |      10.5 0.0026 0.979   499
+  cumu + soft gen muon pT                 |       1.8/2 0.0008 0.889  1546 |       1.8 0.0008 0.889  1546
+  cumu + DSA+DSA angle x crossing         |       0.6/2 0.0009 0.847  2047 |       0.6 0.0009 0.847  2047
+  cumu + barrel/overlap/endcap            |       2.3/2 0.0008 0.753  3017 |       2.3 0.0008 0.753  3017
+  cumu + muons in LJ (2, 3+)              |       3.1/2 0.0010 0.729  3299 |       3.1 0.0010 0.729  3299
+      f per point: 500/5:0.0485 800/5:0.0508 1000/5:0.0488
+
+[mZd=1.2 M>=200] step | here: chi2/ndf rms kept cells | mass_point_spread.py: chi2 rms kept cells
+  sing none                               |     155.0/3 0.0151 1.000     1 |     155.0 0.0151 1.000     1
+      f per point: 200/1.2:0.1501 500/1.2:0.1352 800/1.2:0.1174 1000/1.2:0.1120
+  sing fine decay length (5 cm)           |      13.7/3 0.0058 1.000    18 |      13.7 0.0058 1.000    18
+  sing leading-pair kind                  |      11.9/3 0.0040 1.000     3 |      11.9 0.0040 1.000     3
+  sing fine dR (0.0025)                   |     587.5/3 0.0242 1.000    12 |     587.5 0.0242 1.000    12
+  sing soft gen muon pT                   |      21.4/3 0.0090 1.000     7 |      21.4 0.0090 1.000     7
+  sing DSA+DSA angle x crossing           |      18.6/3 0.0073 0.998    14 |      18.6 0.0073 0.998    14
+  sing barrel/overlap/endcap              |      60.3/3 0.0125 1.000     3 |      60.3 0.0125 1.000     3
+  cumu + fine decay length (5 cm)         |      13.7/3 0.0058 1.000    18 |      13.7 0.0058 1.000    18
+  cumu + leading-pair kind                |      17.1/3 0.0053 0.998    48 |      17.1 0.0053 0.998    48
+  cumu + fine dR (0.0025)                 |      30.3/3 0.0073 0.838   223 |      30.3 0.0073 0.838   223
+  cumu + soft gen muon pT                 |       0.6/3 0.0024 0.422   409 |       0.6 0.0024 0.422   409
+  cumu + DSA+DSA angle x crossing         |       0.2/3 0.0016 0.411   370 |       0.2 0.0016 0.411   370
+  cumu + barrel/overlap/endcap            |       2.1/3 0.0054 0.175   359 |       2.1 0.0054 0.175   359
+  cumu + muons in LJ (2, 3+)              |       2.2/3 0.0054 0.167   342 |       2.2 0.0054 0.167   342
+      f per point: 200/1.2:0.0530 500/1.2:0.0556 800/1.2:0.0529 1000/1.2:0.0661
+
+largest relative chi2 difference or absolute kept difference vs mass_point_spread.py: 4.40e-06
