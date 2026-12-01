@@ -50,8 +50,9 @@ B_MASS = 500.0
 B_SLICES = [("[1, 10)", ["[1, 3)", "[3, 10)"]), ("[10, 100)", ["[10, 30)", "[30, 100)"]),
             ("[100, 300)", ["[100, 300)"])]
 FONT = 18          # 15-in-wide figures: prints at ~9 pt
-EFF_TITLES = (r"$\varepsilon_{\mathrm{LJ}}$: $Z_d\rightarrow\mu\mu$ matched to a $\mu$-type LJ",
-              r"$\varepsilon_{\mathrm{vtx}}$: matched LJs with a vertex of $\chi^2/\mathrm{ndf} < 5$")
+# Legend titles carry the subscripts Z_d and L_xy. A mathtext subscript is 0.7 of the font size,
+# so at the print scale of 7.5 / 15.1 it prints at >= 7 pt from a title font of 20.1 up.
+TITLE_FONT = 21
 
 
 def clopper_pearson(k, n, cl=0.6827):
@@ -73,6 +74,13 @@ def draw(ax, k, n, x, mzd, dx):
                 label=f"{mzd:g}")
 
 
+def drawable(t, key, bins):
+    """The bins in which some m_Zd has >= MIN_N in either efficiency's denominator."""
+    s = t.groupby(["m_Zd_GeV", key])[["n_genA", "n_lj"]].sum()
+    ok = s[(s.n_genA >= MIN_N) | (s.n_lj >= MIN_N)].index.get_level_values(key)
+    return [b for b in bins if b in set(ok)]
+
+
 def panels(axes_row, t, key, bins):
     x = np.arange(len(bins))
     for mzd, dx in zip(MZDS, (-0.15, 0.0, 0.15)):
@@ -84,10 +92,14 @@ def panels(axes_row, t, key, bins):
         ax.set_xticks(x, bins, rotation=35, ha="right", rotation_mode="anchor")
         ax.tick_params(axis="x", which="minor", bottom=False, top=False)
         ax.set_xlim(-0.6, len(bins) - 0.4)
-        ax.set_ylim(0, 1.3)
+        ax.set_ylim(0, 1.5)
+        ax.set_yticks(np.linspace(0, 1, 6))
 
 
 def figure(t, rows, key, bins, xtitle, row_title):
+    # categories with no point in any panel are left off the axis
+    used = set().union(*(drawable(sub, key, bins) for _, sub in rows))
+    bins = [b for b in bins if b in used]
     fig, axes = plt.subplots(len(rows), 2, figsize=(15, 17), layout="constrained", sharex=True)
     fig.get_layout_engine().set(h_pad=0.25, hspace=0.04)   # room for each row's CMS label
     for r, (label, sub) in enumerate(rows):
@@ -96,9 +108,9 @@ def figure(t, rows, key, bins, xtitle, row_title):
         axes[r, 1].set_ylabel(r"$\varepsilon_{\mathrm{vtx}}$")
         for c in range(2):
             # one row in the empty band above 1: the efficiencies stay below it
-            axes[r, c].legend(loc="upper left", ncol=3, fontsize=FONT - 2,
-                              title=f"{row_title}{label};  " + r"$m_{Z_d}$ [GeV]:",
-                              title_fontsize=FONT - 2, handlelength=1.2, columnspacing=1.0,
+            axes[r, c].legend(loc="upper left", ncol=3, fontsize=TITLE_FONT,
+                              title=f"{row_title}{label}\n" + r"$m_{Z_d}$ [GeV]:",
+                              title_fontsize=TITLE_FONT, handlelength=1.2, columnspacing=1.0,
                               borderaxespad=0.3, alignment="left")
     for ax in axes[-1]:
         ax.set_xlabel(xtitle)
@@ -136,16 +148,16 @@ def main():
     an_style.set_style()
     an_style.FIG_DIR = a.outdir
     t = load(a.counts, a.final_state, a.lxy_tail)
-    fs = "2Mu2E + 4Mu" if a.final_state == "pooled" else a.final_state
+    fs = {"pooled": r"$2\mu 2e$ + $4\mu$", "4Mu": r"$4\mu$", "2Mu2E": r"$2\mu 2e$"}[a.final_state]
     figs = {
         "lj_vtx_eff_vs_lxy": figure(
             t, [(f"{m:g} GeV, {fs}", t[t.m_med_GeV == m]) for m in MASSES], "lxy_bin",
-            LXY_BINS, r"Generated $Z_d$ $L_{xy}$ [cm]", "$m_{B_s}$ = "),
+            LXY_BINS, r"Generated $Z_d$ $L_{xy}$ [cm]", "M = "),
         "lj_vtx_eff_vs_gen_dr": figure(
             t, [(f"{lab} cm", t[(t.m_med_GeV == B_MASS) & t.lxy_bin.isin(b)])
                 for lab, b in B_SLICES], "gen_dr_bin", DR_BINS,
             r"Generated $\Delta R$ of the $Z_d$ daughter muons",
-            f"$m_{{B_s}}$ = {B_MASS:g} GeV, {fs}, $L_{{xy}}$ "),
+            f"M = {B_MASS:g} GeV, {fs}, $L_{{xy}}$ "),
     }
     for name, fig in figs.items():
         name += a.tag
