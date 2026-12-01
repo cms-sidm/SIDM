@@ -1,0 +1,159 @@
+"""AN figures: LJ efficiency and vertex efficiency against the generated Lxy and dR.
+
+    python sidm/studies/vertexChi2/lj_vtx_eff/lj_vtx_eff_figures.py COUNTS OUTDIR \
+        [--final-state pooled|4Mu|2Mu2E] [--lxy-tail Q] [--tag TAG]
+
+COUNTS is counts.csv.gz of lj_vtx_eff_tables.py. Selection baseNoLj_noTrigger, both daughter
+muons within |eta| < 2.4, lifetimes summed per (M, m_Zd). Left column: eps_LJ, the fraction of
+generated dark photons to muons with a mu-type LJ within dR < 0.4. Right column: eps_vtx, the
+fraction of the matched mu-type LJs with >= 2 muons whose stored vertex has chi2/ndf < 5.
+Clopper-Pearson 68% intervals; a bin is drawn only when its denominator holds >= 20.
+
+--final-state: "pooled" sums 2Mu2E and 4Mu, "4Mu" draws 4Mu only (2Mu2E stays in the tables).
+--lxy-tail Q: drop, per lifetime sample, the generated-Lxy bins beyond the bin where the
+sample's cumulative share of dark photons first reaches Q, so that no sample enters deep in
+its exponential tail (lj_vtx_eff_common.keep_bulk; default: keep every bin).
+--tag: appended to the output names.
+
+Writes, as vector PDF with PNG previews at 100 dpi:
+  lj_vtx_eff_vs_lxy      Figure A: x = generated Lxy, curves m_Zd = 0.25, 1.2, 5 GeV, rows
+                         M = 200, 500, 1000 GeV.
+  lj_vtx_eff_vs_gen_dr   Figure B: x = generated daughter dR, M = 500 GeV, curves per m_Zd,
+                         rows generated Lxy [1, 10), [10, 100), [100, 300) cm.
+and figure_b_soft_pt.csv: per Figure B row, m_Zd and dR bin, the dark photons by softer-muon pT
+bin and the bin holding the median, for the caption.
+"""
+import argparse
+import os
+import pathlib
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[3]))   # repository root
+from sidm.studies.truth_kinematics_forAN import an_style  # pylint: disable=wrong-import-position
+from sidm.studies.vertexChi2.lj_vtx_eff.lj_vtx_eff_common import (  # pylint: disable=wrong-import-position
+    LXY_BINS, MIN_N, load)
+
+DR_BINS = ["[0, 0.002)", "[0.002, 0.005)", "[0.005, 0.01)", "[0.01, 0.02)", "[0.02, 0.05)",
+           "[0.05, 0.1)", "[0.1, 0.2)", "[0.2, 0.5)"]
+PT_BINS = ["[0, 10)", "[10, 20)", "[20, 50)", "[50, 100)", "[100, 200)", "[200, 500)", ">= 500"]
+MASSES = [200.0, 500.0, 1000.0]
+MZDS = [0.25, 1.2, 5.0]
+COLORS = {0.25: "#5790fc", 1.2: "#f89c20", 5.0: "#964a8b"}
+MARKERS = {0.25: "o", 1.2: "s", 5.0: "^"}
+B_MASS = 500.0
+B_SLICES = [("[1, 10)", ["[1, 3)", "[3, 10)"]), ("[10, 100)", ["[10, 30)", "[30, 100)"]),
+            ("[100, 300)", ["[100, 300)"])]
+FONT = 18          # 15-in-wide figures: prints at ~9 pt
+EFF_TITLES = (r"$\varepsilon_{\mathrm{LJ}}$: $Z_d\rightarrow\mu\mu$ matched to a $\mu$-type LJ",
+              r"$\varepsilon_{\mathrm{vtx}}$: matched LJs with a vertex of $\chi^2/\mathrm{ndf} < 5$")
+
+
+def clopper_pearson(k, n, cl=0.6827):
+    a = (1 - cl) / 2
+    lo = np.where(k > 0, stats.beta.ppf(a, k, n - k + 1), 0.0)
+    hi = np.where(k < n, stats.beta.ppf(1 - a, k + 1, n - k), 1.0)
+    return lo, hi
+
+
+def draw(ax, k, n, x, mzd, dx):
+    k, n = np.asarray(k, float), np.asarray(n, float)
+    ok = n >= MIN_N
+    if not ok.any():
+        return
+    e = k[ok] / n[ok]
+    lo, hi = clopper_pearson(k[ok], n[ok])
+    ax.errorbar(x[ok] + dx, e, yerr=[e - lo, hi - e], color=COLORS[mzd], marker=MARKERS[mzd],
+                markersize=9, linewidth=1.8, elinewidth=1.6, capsize=0,
+                label=f"{mzd:g}")
+
+
+def panels(axes_row, t, key, bins):
+    x = np.arange(len(bins))
+    for mzd, dx in zip(MZDS, (-0.15, 0.0, 0.15)):
+        s = t[t.m_Zd_GeV == mzd].groupby(key)[["n_genA_matched", "n_genA", "n_lj_pass",
+                                              "n_lj"]].sum().reindex(bins, fill_value=0)
+        draw(axes_row[0], s.n_genA_matched, s.n_genA, x, mzd, dx)
+        draw(axes_row[1], s.n_lj_pass, s.n_lj, x, mzd, dx)
+    for ax in axes_row:
+        ax.set_xticks(x, bins, rotation=35, ha="right", rotation_mode="anchor")
+        ax.tick_params(axis="x", which="minor", bottom=False, top=False)
+        ax.set_xlim(-0.6, len(bins) - 0.4)
+        ax.set_ylim(0, 1.3)
+
+
+def figure(t, rows, key, bins, xtitle, row_title):
+    fig, axes = plt.subplots(len(rows), 2, figsize=(15, 17), layout="constrained", sharex=True)
+    fig.get_layout_engine().set(h_pad=0.25, hspace=0.04)   # room for each row's CMS label
+    for r, (label, sub) in enumerate(rows):
+        panels(axes[r], sub, key, bins)
+        axes[r, 0].set_ylabel(r"$\varepsilon_{\mathrm{LJ}}$")
+        axes[r, 1].set_ylabel(r"$\varepsilon_{\mathrm{vtx}}$")
+        for c in range(2):
+            # one row in the empty band above 1: the efficiencies stay below it
+            axes[r, c].legend(loc="upper left", ncol=3, fontsize=FONT - 2,
+                              title=f"{row_title}{label};  " + r"$m_{Z_d}$ [GeV]:",
+                              title_fontsize=FONT - 2, handlelength=1.2, columnspacing=1.0,
+                              borderaxespad=0.3, alignment="left")
+    for ax in axes[-1]:
+        ax.set_xlabel(xtitle)
+    an_style.cms_sim_labels(axes.ravel())
+    return fig
+
+
+def soft_pt_table(t):
+    rows = []
+    s = t[t.m_med_GeV == B_MASS]
+    for label, bins in B_SLICES:
+        x = s[s.lxy_bin.isin(bins)]
+        for mzd in MZDS:
+            for dr in DR_BINS:
+                c = (x[(x.m_Zd_GeV == mzd) & (x.gen_dr_bin == dr)].groupby("soft_pt_bin").n_genA
+                     .sum().reindex(PT_BINS, fill_value=0))
+                if c.sum() == 0:
+                    continue
+                med = PT_BINS[int(np.searchsorted(c.cumsum().to_numpy(), c.sum() / 2))]
+                rows.append(dict(lxy_slice=label, m_Zd_GeV=mzd, gen_dr_bin=dr,
+                                 n_genA=int(c.sum()), median_soft_pt_bin=med,
+                                 **{f"n_pt_{b}": int(v) for b, v in c.items()}))
+    return pd.DataFrame(rows)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("counts")
+    p.add_argument("outdir")
+    p.add_argument("--final-state", default="pooled", choices=["pooled", "4Mu", "2Mu2E"])
+    p.add_argument("--lxy-tail", type=float, default=None)
+    p.add_argument("--tag", default="", help="appended to the output names")
+    a = p.parse_args()
+    os.makedirs(a.outdir, exist_ok=True)
+    an_style.set_style()
+    an_style.FIG_DIR = a.outdir
+    t = load(a.counts, a.final_state, a.lxy_tail)
+    fs = "2Mu2E + 4Mu" if a.final_state == "pooled" else a.final_state
+    figs = {
+        "lj_vtx_eff_vs_lxy": figure(
+            t, [(f"{m:g} GeV, {fs}", t[t.m_med_GeV == m]) for m in MASSES], "lxy_bin",
+            LXY_BINS, r"Generated $Z_d$ $L_{xy}$ [cm]", "$m_{B_s}$ = "),
+        "lj_vtx_eff_vs_gen_dr": figure(
+            t, [(f"{lab} cm", t[(t.m_med_GeV == B_MASS) & t.lxy_bin.isin(b)])
+                for lab, b in B_SLICES], "gen_dr_bin", DR_BINS,
+            r"Generated $\Delta R$ of the $Z_d$ daughter muons",
+            f"$m_{{B_s}}$ = {B_MASS:g} GeV, {fs}, $L_{{xy}}$ "),
+    }
+    for name, fig in figs.items():
+        name += a.tag
+        an_style.save(fig, name)
+        fig.savefig(os.path.join(a.outdir, f"{name}.png"), dpi=100)
+        plt.close(fig)
+    soft_pt_table(t).to_csv(os.path.join(a.outdir, f"figure_b_soft_pt{a.tag}.csv"), index=False)
+
+
+if __name__ == "__main__":
+    main()
