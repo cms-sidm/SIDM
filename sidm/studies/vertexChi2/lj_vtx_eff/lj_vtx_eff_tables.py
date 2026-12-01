@@ -17,7 +17,13 @@ file in this repository), the reference of the closure check. Writes to OUT:
   checks.txt     closure (base_ljDisplacementIso_cosAlpha against counts_lxy.csv, and the input
                  events against outcome_by_sample.csv next to it), denominator
                  (generated dark photons against events passing baseNoLj_noTrigger) and
-                 subset (numerator <= denominator in every bin).
+                 nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell of counts.csv.gz:
+                 the dark photons of base_ljDisplacementIso_cosAlpha and of baseNoLj, all and
+                 matched, within those of baseNoLj_noTrigger (raises otherwise); the LJs within
+                 the matched dark photons of the same selection (exceptions listed); and,
+                 reported only, the cells where the full selection holds more dark photons
+                 than baseNoLj (not nested: the full selection has no "DT + CSC hits > 3" on
+                 the PF muons).
   checks_closure.csv, checks_closure_gen_dr.csv, checks_denominator.csv  the per-sample numbers
                  of the closures (the second against vtxGenDr_signal_2018, counts_gen_dr.csv.gz,
                  which ran with the corrected dR_outer as this production did) and of the
@@ -44,8 +50,16 @@ H_GEN = "genA_toMu_muLjMatch_lxy_dR_softPt_acc"
 H_NCH = "genA_toMu_nChildren"
 H_LJ = "mu_lj_vtxOutcome_muonN_genA_lxy_dR_softPt_acc"
 # vtx_chi2 axis [-1.5, -0.5, 0, 5], flow view: underflow, two no-vertex bins, pass, overflow
+VTX_EDGES = [-1.5, -0.5, 0, 5]
 OUTCOMES = {"n_lj_other": [0], "n_lj_no_vertex": [1, 2], "n_lj_pass": [3], "n_lj_chi2_ge5": [4]}
-MU_GE2 = [2, 3, 4]      # muonN axis [1, 2, 3, 11], flow view
+MUON_N_EDGES = [1, 2, 3, 11]
+MU_GE2 = [2, 3, 4]      # muonN axis, flow view
+# axis order after the channel is selected, and the edges of the axes without flow bins
+GEN_AXES = ("matched_mu_lj", "genA_lxy", "genA_mumu_dR", "genA_soft_mu_pt", "genA_mu_in_acc")
+LJ_AXES = ("vtx_chi2", "mu_lj_muonN", "genA_lxy", "genA_mumu_dR", "genA_soft_mu_pt",
+           "genA_mu_in_acc")
+NOFLOW_EDGES = {(H_GEN, "matched_mu_lj"): [0, 1, 2], (H_GEN, "genA_mu_in_acc"): [0, 1, 2],
+                (H_LJ, "genA_mu_in_acc"): [-1, 0, 1, 2]}
 N_DAUGHTER_A = {"4Mu": 2, "2Mu2E": 1}
 
 
@@ -73,6 +87,27 @@ def as_int(a, what):
     return r.astype(np.int64)
 
 
+def check_axes(H, what):
+    """The flow indices used below assume: the axes in the order of GEN_AXES and LJ_AXES, the
+    same Lxy, dR and softer-pT edges in both histograms (the LJ rows of a cell are those of the
+    dark-photon rows), the vtx_chi2 and muon-count edges of OUTCOMES and MU_GE2, and the
+    acceptance and match axes without flow bins."""
+    for hn, names in ((H_GEN, GEN_AXES), (H_LJ, LJ_AXES)):
+        got = tuple(a.name for a in H[hn].axes if a.name != "channel")
+        if got != names:
+            raise ValueError(f"{what} {hn}: axes {got}, expected {names}")
+    for a in ("genA_lxy", "genA_mumu_dR", "genA_soft_mu_pt"):
+        if not np.array_equal(H[H_GEN].axes[a].edges, H[H_LJ].axes[a].edges):
+            raise ValueError(f"{what}: {a} edges differ between {H_GEN} and {H_LJ}")
+    for hn, a, edges, flow in ([(H_LJ, "vtx_chi2", VTX_EDGES, True),
+                                (H_LJ, "mu_lj_muonN", MUON_N_EDGES, True)]
+                               + [(hn, a, e, False) for (hn, a), e in NOFLOW_EDGES.items()]):
+        ax = H[hn].axes[a]
+        if not np.array_equal(ax.edges, edges) or (ax.extent > ax.size) != flow:
+            raise ValueError(f"{what} {hn} {a}: edges {ax.edges.tolist()}, flow bins "
+                             f"{ax.extent - ax.size}; expected {edges}, flow {flow}")
+
+
 def channel_values(h, ch, what):
     return as_int(h[{"channel": ch}].values(flow=True), what)
 
@@ -82,7 +117,7 @@ def events_passing(cutflows, ch):
     return int(list(cutflows[ch].rows.values())[-1]["raw"])
 
 
-rows, closure, denom, subset_bad = [], [], [], []
+rows, closure, denom = [], [], []
 ref = pd.read_csv(COUNTS_LXY)
 ref = ref[ref.selection == REF].set_index(["sample", "lxy_bin"])
 ref_bs = pd.read_csv(Path(COUNTS_LXY).parent / "outcome_by_sample.csv")
@@ -93,6 +128,7 @@ for f in files:
     o = coffea.util.load(f)["out"][n]
     H = o["hists"]
     fs, m, ma, ct = parse(n)
+    check_axes(H, n)
     ax = H[H_GEN].axes
     lab = {"lxy": flow_labels(ax["genA_lxy"].edges), "dr": flow_labels(ax["genA_mumu_dR"].edges),
            "pt": flow_labels(ax["genA_soft_mu_pt"].edges)}
@@ -102,8 +138,6 @@ for f in files:
         lj2 = lj[:, MU_GE2].sum(axis=1)                           # (vtx, lxy, dr, pt, acc)
         oc = {k: lj2[idx].sum(axis=0) for k, idx in OUTCOMES.items()}
         n_all, n_m = g.sum(axis=0), g[1]
-        bad = np.argwhere(n_m > n_all)
-        subset_bad += [(n, ch, tuple(b)) for b in bad]
         # acceptance axes: gen histogram (0, 1); LJ histogram (-1 = no match, 0, 1)
         for ia, acc in ((0, "0"), (1, "1")):
             ja = ia + 1
@@ -199,8 +233,46 @@ for fs, g in D.groupby("final_state"):
                  f"{int(g.expected.sum())}, ratio {g.n_genA_toMu.sum() / g.expected.sum():.6f}, "
                  f"per-sample ratio min {g.ratio.min():.6f} max {g.ratio.max():.6f}; with two children "
                  f"{int(g.n_genA_toMu_2children.sum())} (histogram total {int(g.n_genA_hist.sum())})")
-lines += ["",
-          f"Subset: bins with matched > all: {len(subset_bad)}"
-          + ("" if not subset_bad else "  " + "; ".join(map(str, subset_bad[:20])))]
+
+# Nesting of the selections, per (sample, acceptance, Lxy, dR, softer-pT) cell of counts.csv.gz
+DEN, MID = "baseNoLj_noTrigger", "baseNoLj"
+T["n_lj"] = T[list(OUTCOMES)].sum(axis=1)
+P = T[T.in_acc != "no match"].pivot_table(
+    index=["sample", "in_acc", "lxy_bin", "gen_dr_bin", "soft_pt_bin"], columns="selection",
+    values=["n_genA", "n_genA_matched", "n_lj"], aggfunc="sum", fill_value=0)
+
+
+def excess(q1, s1, q2, s2):
+    """Cells where q1 of selection s1 exceeds q2 of selection s2, and the summed excess."""
+    d = P[(q1, s1)] - P[(q2, s2)]
+    return d[d > 0]
+
+
+lines += ["", f"Nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell ({len(P)} cells):"]
+for sub in (REF, MID):
+    for q in ("n_genA", "n_genA_matched"):
+        x = excess(q, sub, q, DEN)
+        lines.append(f"  {q} of {sub} <= that of {DEN}: cells exceeding {len(x)}")
+        if len(x):
+            raise ValueError(f"{q} of {sub} exceeds {DEN} in {len(x)} cells:\n{x.head(20)}")
+lines.append("  mu-type LJs with >= 2 muons (all outcomes) <= matched dark photons, same selection "
+             "and cell:")
+for sel in SELS:
+    x = excess("n_lj", sel, "n_genA_matched", sel)
+    lines.append(f"    {sel}: cells exceeding {len(x)}, excess {int(x.sum())} LJs")
+    lines += [f"      {' '.join(map(str, k))}: n_lj {int(P.loc[k, ('n_lj', sel)])}, matched dark "
+              f"photons {int(P.loc[k, ('n_genA_matched', sel)])}" for k in x.index]
+lines.append("    (an LJ excess is a dark photon matched by two LJs: each LJ takes its nearest "
+             "dark photon within dR < 0.4)")
+lines.append(f"  {REF} against {MID}, reported only: not nested, {REF} has no \"DT + CSC hits > 3\" "
+             "on the PF muons:")
+for q in ("n_genA", "n_genA_matched"):
+    x = excess(q, REF, q, MID)
+    tot = int(P[(q, MID)].sum())
+    lines.append(f"    {q}: cells where {REF} exceeds {len(x)}, excess {int(x.sum())} "
+                 f"({100 * x.sum() / tot:+.3g} % of {MID}'s {tot}); totals {int(P[(q, REF)].sum())} against {tot}")
+lines += ["", "Vertex outcome: a NaN vtx_chi2 would fill the overflow of the vtx_chi2 axis (hist puts NaN "
+          "there), so n_lj_chi2_ge5 holds",
+          "chi2 >= 5 and any NaN together; the merged outputs cannot separate them."]
 Path(f"{OUT}/checks.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

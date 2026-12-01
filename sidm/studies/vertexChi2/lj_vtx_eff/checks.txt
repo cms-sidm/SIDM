@@ -88,4 +88,23 @@ times 2 (4Mu) or 1 (2Mu2E):
   2Mu2E: samples 90, sum genA 11635395, sum expected 11635395, ratio 1.000000, per-sample ratio min 1.000000 max 1.000000; with two children 11635395 (histogram total 11635395)
   4Mu: samples 90, sum genA 28120366, sum expected 28120366, ratio 1.000000, per-sample ratio min 1.000000 max 1.000000; with two children 28120366 (histogram total 28120366)
 
-Subset: bins with matched > all: 0
+Nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell (18987 cells):
+  n_genA of base_ljDisplacementIso_cosAlpha <= that of baseNoLj_noTrigger: cells exceeding 0
+  n_genA_matched of base_ljDisplacementIso_cosAlpha <= that of baseNoLj_noTrigger: cells exceeding 0
+  n_genA of baseNoLj <= that of baseNoLj_noTrigger: cells exceeding 0
+  n_genA_matched of baseNoLj <= that of baseNoLj_noTrigger: cells exceeding 0
+  mu-type LJs with >= 2 muons (all outcomes) <= matched dark photons, same selection and cell:
+    baseNoLj_noTrigger: cells exceeding 0, excess 0 LJs
+    baseNoLj: cells exceeding 0, excess 0 LJs
+    base_ljDisplacementIso_cosAlpha: cells exceeding 4, excess 5 LJs
+      2Mu2E_500GeV_5p0GeV_8p0mm 1 [10, 30) [0.05, 0.1) [20, 50): n_lj 7236, matched dark photons 7235
+      4Mu_100GeV_5p0GeV_200mm 1 [100, 300) [0.2, 0.5) [10, 20): n_lj 2044, matched dark photons 2042
+      4Mu_100GeV_5p0GeV_400mm 1 [100, 300) [0.2, 0.5) [0, 10): n_lj 433, matched dark photons 432
+      4Mu_800GeV_5p0GeV_50p0mm 1 [10, 30) [0.05, 0.1) [20, 50): n_lj 1665, matched dark photons 1664
+    (an LJ excess is a dark photon matched by two LJs: each LJ takes its nearest dark photon within dR < 0.4)
+  base_ljDisplacementIso_cosAlpha against baseNoLj, reported only: not nested, base_ljDisplacementIso_cosAlpha has no "DT + CSC hits > 3" on the PF muons:
+    n_genA: cells where base_ljDisplacementIso_cosAlpha exceeds 7193, excess 366355 (+1.8 % of baseNoLj's 20373234); totals 20737970 against 20373234
+    n_genA_matched: cells where base_ljDisplacementIso_cosAlpha exceeds 89, excess 631 (+0.00322 % of baseNoLj's 19603187); totals 5761623 against 19603187
+
+Vertex outcome: a NaN vtx_chi2 would fill the overflow of the vtx_chi2 axis (hist puts NaN there), so n_lj_chi2_ge5 holds
+chi2 >= 5 and any NaN together; the merged outputs cannot separate them.
