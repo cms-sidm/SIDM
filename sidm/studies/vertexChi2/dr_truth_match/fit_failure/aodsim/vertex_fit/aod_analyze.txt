@@ -1,0 +1,45 @@
+AOD pairs (all DSA-DSA pairs of 16,565 events): 111567; population Q = opposite charge, dR(ref) < 0.4, TTMD <= 15 cm or failed: 9907; invalid fits in Q 4258
+reasons in Q (full covariance): valid 5649, update invalid 1, out of bounds 1, step limit 4256
+reasons in all pairs with TTMD <= 15 cm: valid 38481, update invalid 22, out of bounds 99, step limit 5162
+update sub-codes of the last step (update invalid): {'1': 1}
+Q by region and angle at the crossing point (counts and fraction of all pairs in the cell):
+reason                    out of bounds  step limit  update invalid  valid     n  step limit frac  out of bounds frac  update invalid frac
+region  ab                                                                                                                                
+barrel  [0.0, 0.0001)                 0          42               0     20    62            0.677                0.00                 0.00
+        [0.0001, 0.0003)              0         109               0     31   140            0.779                0.00                 0.00
+        [0.0003, 0.001)               0         366               0     76   442            0.828                0.00                 0.00
+        [0.001, 0.003)                0         677               0    148   825            0.821                0.00                 0.00
+        [0.003, 0.01)                 0         963               0    363  1326            0.726                0.00                 0.00
+        [0.01, 0.03)                  0         840               0   1051  1891            0.444                0.00                 0.00
+        [0.03, 0.1)                   0         198               0   1121  1319            0.150                0.00                 0.00
+        [0.1, 0.3)                    0           3               0    254   257            0.012                0.00                 0.00
+        [0.3, 1.0)                    0           8               0     40    48            0.167                0.00                 0.00
+        [1.0, inf)                    0           2               1      1     4            0.500                0.00                 0.25
+endcap  [0.0, 0.0001)                 0           3               0     14    17            0.176                0.00                 0.00
+        [0.0001, 0.0003)              0          17               0     26    43            0.395                0.00                 0.00
+        [0.0003, 0.001)               0          37               0     64   101            0.366                0.00                 0.00
+        [0.001, 0.003)                0         111               0    160   271            0.410                0.00                 0.00
+        [0.003, 0.01)                 0         227               0    470   697            0.326                0.00                 0.00
+        [0.01, 0.03)                  0         134               0    663   797            0.168                0.00                 0.00
+        [0.03, 0.1)                   0           3               0    287   290            0.010                0.00                 0.00
+        [0.1, 0.3)                    1           3               0     46    50            0.060                0.02                 0.00
+        [0.3, 1.0)                    0           1               0      6     7            0.143                0.00                 0.00
+overlap [0.0, 0.0001)                 0           2               0      2     4            0.500                0.00                 0.00
+        [0.0001, 0.0003)              0           6               0      4    10            0.600                0.00                 0.00
+        [0.0003, 0.001)               0          30               0     15    45            0.667                0.00                 0.00
+        [0.001, 0.003)                0          85               0     47   132            0.644                0.00                 0.00
+        [0.003, 0.01)                 0         202               0    128   330            0.612                0.00                 0.00
+        [0.01, 0.03)                  0         176               0    332   508            0.346                0.00                 0.00
+        [0.03, 0.1)                   0          10               0    239   249            0.040                0.00                 0.00
+        [0.1, 0.3)                    0           1               0     39    40            0.025                0.00                 0.00
+        [0.3, 1.0)                    0           0               0      2     2            0.000                0.00                 0.00
+step-limit pairs 4256: last transverse shift median 42.4 cm, quantiles 10/90% 0.0443/114; shift < 0.01 cm at the 10th step: 135
+valid fits in Q by number of steps: {1: 137, 2: 1833, 3: 1296, 4: 851, 5: 507, 6: 366, 7: 265, 8: 220, 9: 174}
+full (rows) vs diag (columns) reason in Q:
+d_reason        step limit  update invalid  valid
+reason                                           
+out of bounds            1               0      0
+step limit             803               0   3453
+update invalid           0               1      0
+valid                   34               0   5615
+diag reproduces the full validity for 6420 of 9907

@@ -1,0 +1,22 @@
+files 99, LJs 1286659, samples 180, largest Lxy 10.00 cm
+LJs and no-vertex fraction by content
+                  size    sum    mean
+content                              
+DSA+DSA           5392   2420  0.4488
+PF+DSA          190131  86604  0.4555
+PF+PF          1069733  64194  0.0600
+three or more    21403    984  0.0460
+share of each content per mediator mass (GeV)
+M               100    150    200    500    800    1000
+content                                                
+DSA+DSA        0.004  0.004  0.004  0.004  0.005  0.004
+PF+DSA         0.052  0.074  0.088  0.148  0.192  0.186
+PF+PF          0.920  0.898  0.886  0.832  0.790  0.798
+three or more  0.024  0.025  0.022  0.016  0.014  0.013
+no-vertex fraction per content and mediator mass
+M               100    150    200    500    800    1000
+content                                                
+DSA+DSA        0.270  0.395  0.383  0.476  0.469  0.471
+PF+DSA         0.324  0.381  0.400  0.457  0.473  0.470
+PF+PF          0.033  0.042  0.043  0.062  0.081  0.062
+three or more  0.043  0.040  0.046  0.047  0.050  0.046

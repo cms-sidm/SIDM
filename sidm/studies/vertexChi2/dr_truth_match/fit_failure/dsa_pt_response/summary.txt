@@ -1,0 +1,98 @@
+matched 5698465 S1 4308136 S2 1359066
+== A: selection x region x gen pT
+S0 barrel [30,50)                                            n   481804 below 0.576 +- 0.001 med 0.950 flip 0.171
+S0 barrel [100,200)                                          n   703877 below 0.611 +- 0.001 med 0.891 flip 0.269
+S0 barrel [200,500)                                          n   577117 below 0.662 +- 0.001 med 0.794 flip 0.277
+S0 endcap [30,50)                                            n   282523 below 0.551 +- 0.001 med 0.961 flip 0.200
+S0 endcap [100,200)                                          n   302226 below 0.648 +- 0.001 med 0.824 flip 0.299
+S0 endcap [200,500)                                          n   186928 below 0.713 +- 0.001 med 0.644 flip 0.328
+S1 barrel [30,50)                                            n   413771 below 0.589 +- 0.001 med 0.944 flip 0.161
+S1 barrel [100,200)                                          n   549444 below 0.645 +- 0.001 med 0.875 flip 0.255
+S1 barrel [200,500)                                          n   414981 below 0.714 +- 0.001 med 0.770 flip 0.253
+S1 endcap [30,50)                                            n   234625 below 0.569 +- 0.001 med 0.953 flip 0.172
+S1 endcap [100,200)                                          n   215307 below 0.683 +- 0.001 med 0.821 flip 0.271
+S1 endcap [200,500)                                          n   118389 below 0.783 +- 0.001 med 0.626 flip 0.304
+S2 barrel [30,50)                                            n   133999 below 0.583 +- 0.001 med 0.948 flip 0.081
+S2 barrel [100,200)                                          n   180151 below 0.642 +- 0.001 med 0.877 flip 0.179
+S2 barrel [200,500)                                          n   138532 below 0.709 +- 0.001 med 0.771 flip 0.201
+S2 endcap [30,50)                                            n    64979 below 0.567 +- 0.002 med 0.954 flip 0.106
+S2 endcap [100,200)                                          n    59320 below 0.680 +- 0.002 med 0.815 flip 0.215
+S2 endcap [200,500)                                          n    33291 below 0.797 +- 0.002 med 0.592 flip 0.264
+== B: flip rates. all matched 0.2192  gen dR>=0.05 0.059 n 1449397
+S1 barrel 100-200, gen dR>=0.05: n 60630 P(krel>0) 0.5736 P(krel<-2) 0.0484 P(-2<=krel<=-1) 0.0055 median krel 0.0654 below 0.622
+   same charge only: n 57359 below 0.6063 median r 0.9177
+   pull: median 0.252 IQR width 1.413 half 68 1.517 frac |pull|>3 0.0946
+== D: stations (S1, gen pT 100-500)
+   n all regions 1492815
+   all stations 1                                            n     2727 below 0.656 +- 0.009 med 0.831 flip 0.260
+   all stations 2                                            n   158525 below 0.733 +- 0.001 med 0.740 flip 0.284
+   all stations 3                                            n   422652 below 0.697 +- 0.001 med 0.800 flip 0.266
+   all stations 4                                            n   908911 below 0.678 +- 0.000 med 0.831 flip 0.259
+   barrel stations 2                                         n    29562 below 0.838 +- 0.002 med 0.583 flip 0.319
+   barrel stations 3                                         n   329142 below 0.686 +- 0.001 med 0.817 flip 0.259
+   barrel stations 4                                         n   605719 below 0.660 +- 0.001 med 0.855 flip 0.248
+   endcap stations 3                                         n    35152 below 0.791 +- 0.002 med 0.583 flip 0.316
+   endcap stations 4                                         n   298438 below 0.710 +- 0.001 med 0.778 flip 0.279
+== E: m_Zd alone (S1 barrel 100-200)
+   mzd 0.25                                                  n   226142 below 0.678 +- 0.001 med 0.845 flip 0.363
+   mzd 0.25 gen dR>=0.05                                     n 0
+   mzd 1.2                                                   n   166130 below 0.635 +- 0.001 med 0.882 flip 0.264
+   mzd 1.2 gen dR>=0.05                                      n      144 below 0.556 +- 0.041 med 0.954 flip 0.000
+   mzd 5                                                     n   157172 below 0.608 +- 0.001 med 0.911 flip 0.089
+   mzd 5 gen dR>=0.05                                        n    60486 below 0.622 +- 0.002 med 0.902 flip 0.054
+== F: decay radius (S1 barrel 100-200, gen dR>=0.05)
+   Lxy [0,1)                                                 n    18916 below 0.615 +- 0.004 med 0.908 flip 0.045
+   Lxy [1,30)                                                n    22475 below 0.624 +- 0.003 med 0.902 flip 0.049
+   Lxy [30,110)                                              n    10822 below 0.626 +- 0.005 med 0.898 flip 0.064
+   Lxy [110,180)                                             n     3574 below 0.636 +- 0.008 med 0.880 flip 0.097
+   Lxy [180,300)                                             n     3119 below 0.611 +- 0.009 med 0.911 flip 0.066
+   Lxy [300,400)                                             n     1098 below 0.609 +- 0.015 med 0.922 flip 0.031
+   Lxy [400,100000)                                          n      626 below 0.682 +- 0.019 med 0.825 flip 0.073
+== G: bound-state mass and channel (S1 barrel 100-200, gen dR>=0.05)
+   M 100                                                     n       65 below 0.600 +- 0.061 med 0.962 flip 0.046
+   M 200                                                     n     3398 below 0.609 +- 0.008 med 0.921 flip 0.020
+   M 500                                                     n    56120 below 0.622 +- 0.002 med 0.901 flip 0.056
+   M 1000                                                    n     1047 below 0.641 +- 0.015 med 0.883 flip 0.047
+   ch4 0                                                     n    21740 below 0.625 +- 0.003 med 0.900 flip 0.055
+   ch4 1                                                     n    38890 below 0.620 +- 0.002 med 0.904 flip 0.054
+== G2: fine gen pT, S1 barrel, gen dR>=0.05, same charge and all
+   pT [10,20)                                                n   110245 below 0.541 +- 0.002 med 0.983 flip 0.035
+   pT [20,30)                                                n    97279 below 0.602 +- 0.002 med 0.946 flip 0.029
+   pT [30,50)                                                n   138496 below 0.605 +- 0.001 med 0.939 flip 0.021
+   pT [50,100)                                               n   106998 below 0.602 +- 0.001 med 0.931 flip 0.020
+   pT [100,200)                                              n    60630 below 0.622 +- 0.002 med 0.902 flip 0.054
+   pT [200,500)                                              n    55685 below 0.640 +- 0.002 med 0.861 flip 0.068
+== H: Z_d level
+Z_d 4151080 both muons S2 227849
+   LJ pT reco/gen M 100: n 48811 median 0.982 half68 0.177 below 0.541
+   LJ pT reco/gen M 200: n 72778 median 0.968 half68 0.212 below 0.564
+   LJ pT reco/gen M 500: n 72846 median 0.944 half68 0.282 below 0.583
+   LJ pT reco/gen M 1000: n 33414 median 0.867 half68 0.365 below 0.651
+   4Mu m(4 DSA)/m(gen) M 100: n 2443 median 0.993 half68 0.126
+   4Mu m(4 DSA)/m(gen) M 200: n 4753 median 0.980 half68 0.159
+   4Mu m(4 DSA)/m(gen) M 500: n 2483 median 0.957 half68 0.220
+   4Mu m(4 DSA)/m(gen) M 1000: n 576 median 0.838 half68 0.263
+== I: Run 3
+   2022 S1 barrel [30,50)                                    n    32521 below 0.601 +- 0.003 med 0.940 flip 0.118
+   2022 S1 barrel [100,200)                                  n    30761 below 0.649 +- 0.003 med 0.877 flip 0.212
+   2022 S1 barrel [200,500)                                  n    22864 below 0.718 +- 0.003 med 0.775 flip 0.221
+   2022 S1 endcap [30,50)                                    n    19974 below 0.591 +- 0.003 med 0.942 flip 0.116
+   2022 S1 endcap [100,200)                                  n    12122 below 0.685 +- 0.004 med 0.822 flip 0.235
+   2022 S1 endcap [200,500)                                  n     6673 below 0.769 +- 0.005 med 0.622 flip 0.272
+   2024 S1 barrel [30,50)                                    n    32425 below 0.602 +- 0.003 med 0.937 flip 0.115
+   2024 S1 barrel [100,200)                                  n    30401 below 0.654 +- 0.003 med 0.872 flip 0.220
+   2024 S1 barrel [200,500)                                  n    22486 below 0.713 +- 0.003 med 0.769 flip 0.227
+   2024 S1 endcap [30,50)                                    n    19955 below 0.592 +- 0.003 med 0.941 flip 0.119
+   2024 S1 endcap [100,200)                                  n    11968 below 0.694 +- 0.004 med 0.815 flip 0.223
+   2024 S1 endcap [200,500)                                  n     6532 below 0.782 +- 0.005 med 0.626 flip 0.267
+== J: re-reconstruction with other seeds
+   common n 3006 {'dsa': np.float64(0.874), 're': np.float64(0.874), 'std': np.float64(1.059), 'srf': np.float64(0.874)} below {'dsa': np.float64(0.632), 're': np.float64(0.632), 'std': np.float64(0.435)}
+   identical re vs stored dsa pt (|diff|<1e-6 rel): 0.8729
+   barrel n 2010 DSA-seed one hit 0.841 median seed p/gen p 0.062 seed charge wrong 0.544 | std seed one hit 0.001 median p/gen 1.106 charge wrong 0.204
+      medians r: dsa 0.884 std 1.090
+   endcap n 600 DSA-seed one hit 1.000 median seed p/gen p 0.066 seed charge wrong 0.508 | std seed one hit 0.000 median p/gen 0.912 charge wrong 0.255
+      medians r: dsa 0.806 std 1.009
+== K: AOD collections
+   barrel 100-200 common5 n 6421 {'dsa': np.float64(0.901), 'sa': np.float64(1.06), 'sav': np.float64(1.116), 'rsa': np.float64(0.913), 'rsav': np.float64(1.116)}
+   Lxy<30, 100-500, dsa&glb&trk n 2145 {'dsa': np.float64(0.84), 'glb': np.float64(1.001), 'trk': np.float64(0.999)}
+   barrel 100-200 dsa innermost-hit pT / gen pT median 0.867 n 7998

@@ -1,0 +1,83 @@
+decays with Lxy < 10 cm: 1317
+tracks found per decay: {0: 4, 1: 168, 2: 1145}
+PF muons on the found tracks per decay: {0: 9, 1: 209, 2: 1099}
+
+cross table ntrk x npfmu:
+ npfmu  0    1     2
+ntrk               
+0      4    0     0
+1      5  163     0
+2      0   46  1099
+
+P(exactly one track) vs soft generated pT:
+                   n  one  f_one_track    err
+soft                                        
+[0.0, 20.0)     334   16        0.048  0.012
+[20.0, 40.0)    336   41        0.122  0.018
+[40.0, 70.0)    372   51        0.137  0.018
+[70.0, 100.0)   181   39        0.215  0.031
+[100.0, 150.0)   94   21        0.223  0.043
+
+P(exactly one track) vs generated dR:
+                   n  one  f_one_track    err
+gdr                                         
+[0.005, 0.01)    89   18        0.202  0.043
+[0.01, 0.03)   1112  147        0.132  0.010
+[0.03, 1.0)     116    3        0.026  0.015
+
+P(exactly one track) vs Lxy:
+                n  one  f_one_track    err
+lxy                                      
+[0.0, 1.0)   133    6        0.045  0.018
+[1.0, 2.9)   256   13        0.051  0.014
+[2.9, 4.5)   206   18        0.087  0.020
+[4.5, 6.8)   318   47        0.148  0.020
+[6.8, 8.5)   199   42        0.211  0.029
+[8.5, 10.0)  205   42        0.205  0.028
+
+one-track decays: lost daughter tracks of any charge within dR 0.02 and pT > 0.3 pT_gen: {0: 48, 1: 117, 2: 3}
+lost daughter is the softer one: 77 of 168
+lost daughter: standalone-only reco::Muon (same charge, dR<0.3): {0: 102, 1: 66}  DSA of the same charge within 0.3: 129 of 168
+kept track: valid pixel hits {0.0: 4, 1.0: 21, 2.0: 81, 3.0: 42, 4.0: 12, 5.0: 7, 6.0: 1}  pixel layers {0.0: 4, 1.0: 23, 2.0: 87, 3.0: 45, 4.0: 9}
+kept track: missing inner hits {0.0: 89, 1.0: 45, 2.0: 33, 3.0: 1}
+kept track: originalAlgo {9.0: 42, 10.0: 36, 8.0: 26, 22.0: 20, 14.0: 17, 6.0: 15, 4.0: 7, 23.0: 3, 24.0: 1, 7.0: 1}  algo {14.0: 76, 13.0: 45, 9.0: 13, 8.0: 11, 10.0: 9, 22.0: 8, 6.0: 3, 7.0: 2, 4.0: 1}
+kept track pT / its generated pT quantiles: {0.1: 0.95, 0.5: 1.001, 0.9: 1.039}
+
+two-track decays: valid pixel hits per track {0.0: 40, 1.0: 114, 2.0: 632, 3.0: 758, 4.0: 504, 5.0: 140, 6.0: 72, 7.0: 20, 8.0: 8, 9.0: 2}
+two-track decays: originalAlgo {22.0: 716, 4.0: 401, 9.0: 297, 8.0: 235, 10.0: 206, 6.0: 192, 14.0: 116, 7.0: 62, 5.0: 35, 23.0: 28, 24.0: 1, 11.0: 1}
+two-track decays with both tracks <= 2 pixel hits: 342 of 1145
+one-track decays with the kept track <= 2 pixel hits: 106 of 168
+
+P(exactly one track) vs rphi separation (um) at the first barrel pixel layer outside the vertex, |eta|<1.2:
+                       n  one  f_one_track    err
+rphi_first                                       
+[0.0, 50.0)          157   16        0.102  0.024
+[50.0, 100.0)        129   26        0.202  0.035
+[100.0, 200.0)       218   34        0.156  0.025
+[200.0, 400.0)       224   26        0.116  0.021
+[400.0, 1000.0)      119    9        0.076  0.024
+[1000.0, 1000000.0)    6    0        0.000  0.000
+
+same at TIB layer 1 (r = 25.5 cm), |eta|<1.2:
+                       n  one  f_one_track    err
+rphi_25.5                                        
+[0.0, 100.0)          23    3        0.130  0.070
+[100.0, 200.0)        20    9        0.450  0.111
+[200.0, 400.0)        32   10        0.312  0.082
+[400.0, 1000.0)      116   31        0.267  0.041
+[1000.0, 3000.0)     457   46        0.101  0.014
+[3000.0, 1000000.0)  205   12        0.059  0.016
+
+soft pT dependence at fixed rphi separation at the first pixel layer (|eta|<1.2):
+sb                 [0.0, 50.0) [50.0, 100.0) [100.0, 10000.0)
+xb                                                           
+[0.0, 100.0)            12/153         22/97             8/36
+[100.0, 300.0)          18/185        28/143             4/27
+[300.0, 1000000.0)      15/162          4/44              0/6
+
+soft pT dependence at fixed rphi separation at TIB L1 (|eta|<1.2):
+sb                 [0.0, 50.0) [50.0, 100.0) [100.0, 10000.0)
+xb                                                           
+[0.0, 200.0)              6/24          4/13              2/6
+[200.0, 600.0)            5/37         13/26              2/7
+[600.0, 1000000.0)      34/439        37/245             8/56
