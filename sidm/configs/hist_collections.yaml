@@ -1209,6 +1209,11 @@ lj_vtx_eff_lxy_dr: &lj_vtx_eff_lxy_dr
   - "genA_toMu_nChildren"
   - "mu_lj_vtxOutcome_muonN_genA_lxy_dR_softPt_acc"
 
+# vertexChi2 study: the LJ efficiency histogram of lj_vtx_eff_lxy_dr with the dark photon's own
+# generated pT and |eta| added (pt_eta_pilot). Signal MC only.
+lj_vtx_eff_pt_eta: &lj_vtx_eff_pt_eta
+  - "genA_toMu_muLjMatch_lxy_dR_softPt_acc_pt_absEta"
+
 cosmic_veto: &cosmic_veto ##final set of histograms for slides and AN
   - *cosAlpha
   - "egm_lj_pt"

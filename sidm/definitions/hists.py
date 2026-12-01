@@ -347,7 +347,8 @@ def gen_a_in_acc(gen_a):
 def gen_a_to_mu_lj_eff_axis(objs, mask, quantity, r=0.4):
     """Per genAs_toMu with at least two children (the population of daughters_dR): whether a
     mu-type LJ lies within r (the match of derived_objs["genAs_toMu_matched_muLj"]), its Lxy,
-    the softer daughter's pT, or the daughters' acceptance flag."""
+    the softer daughter's pT, the daughters' acceptance flag, or the dark photon's own pT or
+    |eta|."""
     gen_a = decayed_daughter_pairs(objs, mask, "genAs_toMu")
     if quantity == "matched":
         return ak.values_astype(dR(gen_a, objs["mu_ljs"][mask]) < r, np.int32)
@@ -357,6 +358,10 @@ def gen_a_to_mu_lj_eff_axis(objs, mask, quantity, r=0.4):
         return gen_a_soft_pt(gen_a)
     if quantity == "in_acc":
         return gen_a_in_acc(gen_a)
+    if quantity == "pt":
+        return gen_a.pt
+    if quantity == "abs_eta":
+        return abs(gen_a.eta)
     raise ValueError(quantity)
 
 def mu_lj_gen_a_soft_pt(objs, r=0.4):
@@ -5999,7 +6004,37 @@ hist_defs = {
                    lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "in_acc")),
         ],
     ),
-    # Children per genAs_toMu, so that dark photons the histogram above leaves out (fewer than
+    # The histogram above with the dark photon's own generated pT and |eta| added, same entries:
+    # does the dark photon's boost explain the mass dependence of the LJ efficiency at fixed
+    # daughter dR and softer-daughter pT?
+    "genA_toMu_muLjMatch_lxy_dR_softPt_acc_pt_absEta": h.Histogram(
+        [
+            h.Axis(hist.axis.Integer(0, 2, underflow=False, overflow=False,
+                                     name="matched_mu_lj",
+                                     label=r"Matched to a $\mu$-type LJ within $\Delta R < 0.4$"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "matched")),
+            h.Axis(hist.axis.Variable([0, 0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000],
+                                      name="genA_lxy", label=r"$Z_d\rightarrow\mu\mu$ $L_{xy}$ (cm)"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "lxy")),
+            h.Axis(hist.axis.Variable([0, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5],
+                                      name="genA_mumu_dR",
+                                      label=r"Generated $\Delta R$ of the $Z_d$'s two muons"),
+                   lambda objs, mask: daughters_dR(objs, mask, "genAs_toMu")),
+            h.Axis(hist.axis.Variable([0, 10, 20, 50, 100, 200, 500], name="genA_soft_mu_pt",
+                                      label=r"Generated pT of the softer $Z_d$ muon (GeV)"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "soft_pt")),
+            h.Axis(hist.axis.Integer(0, 2, underflow=False, overflow=False, name="genA_mu_in_acc",
+                                     label=r"Both $Z_d$ muons within $|\eta| < 2.4$"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "in_acc")),
+            h.Axis(hist.axis.Variable([0, 50, 100, 200, 300, 500, 1000], name="genA_pt",
+                                      label=r"Generated $Z_d\rightarrow\mu\mu$ pT (GeV)"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "pt")),
+            h.Axis(hist.axis.Variable([0, 0.9, 1.2, 2.4], name="genA_abs_eta",
+                                      label=r"Generated $Z_d\rightarrow\mu\mu$ $|\eta|$"),
+                   lambda objs, mask: gen_a_to_mu_lj_eff_axis(objs, mask, "abs_eta")),
+        ],
+    ),
+    # Children per genAs_toMu, so that dark photons the two histograms above leave out (fewer than
     # two children) are counted.
     "genA_toMu_nChildren": h.Histogram(
         [
