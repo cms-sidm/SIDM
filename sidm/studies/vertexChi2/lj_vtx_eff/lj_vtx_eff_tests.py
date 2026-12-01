@@ -24,11 +24,12 @@ the cells and ndf the rule drops. Writes to OUT:
                         lj_vtx_eff_common.keep_bulk), the cut Figure A uses; kept_genA_share is
                         the share of the (final state, M, m_Zd) group's dark photons the cut keeps.
                         test_lifetime_cells.csv holds the cells "lxy".
-  test_fixed_dr_pt.csv  the m_Zd values against each other at fixed (M, Lxy slice, generated
-                        dR bin, softer-muon pT bin), final states and lifetimes summed; per (M,
-                        Lxy slice) the chi2/ndf and the dark photons in cells that enter the test
-                        (share_in_overlap; _minN: cells where at least two m_Zd values have
-                        >= MIN_N entries).
+  test_fixed_dr_pt.csv  the m_Zd values against each other at fixed (final state, M,
+                        generated-Lxy bin, generated dR bin, softer-muon pT bin), lifetimes summed
+                        inside a cell (the ctau grids differ between m_Zd values); per (M, Lxy
+                        slice) the chi2/ndf and the dark photons (eps_LJ) or LJs (eps_vtx) in
+                        cells that enter the test (share_in_overlap; _minN: cells where at least
+                        two m_Zd values have >= MIN_N entries).
   tests.txt             the summaries.
 """
 import os
@@ -135,13 +136,13 @@ for tail in (None, LXY_TAIL):
 pd.concat(lt_cells).to_csv(f"{OUT}/test_lifetime_cells.csv", index=False, float_format="%.6g")
 pd.concat(lt).to_csv(f"{OUT}/test_lifetime.csv", index=False, float_format="%.6g")
 
-# m_Zd at fixed (dR, pT)
+# m_Zd at fixed (final state, Lxy bin, dR, pT); the Lxy slices only group the summary
 out, mz_cells = [], []
 for sl, bins in LXY_SLICES.items():
     s = T[T.lxy_bin.isin(bins)].assign(lxy_slice=sl)
     for e, (num, den) in EFFS.items():
-        c = test(s, ["m_med_GeV", "lxy_slice", "gen_dr_bin", "soft_pt_bin"], "m_Zd_GeV", num,
-                 den).assign(eff=e)
+        c = test(s, ["final_state", "m_med_GeV", "lxy_slice", "lxy_bin", "gen_dr_bin",
+                     "soft_pt_bin"], "m_Zd_GeV", num, den).assign(eff=e)
         if len(c):
             mz_cells.append(c)
             sm = summary(c, ["m_med_GeV", "lxy_slice", "eff"])
@@ -151,9 +152,9 @@ for sl, bins in LXY_SLICES.items():
             out.append(sm)
 DR = pd.concat(out) if out else pd.DataFrame()
 DR.to_csv(f"{OUT}/test_fixed_dr_pt.csv", index=False, float_format="%.6g")
-lines += ["", "m_Zd values against each other at fixed (M, Lxy slice, generated dR bin, softer-muon "
-          "pT bin), final states and lifetimes summed; share = dark photons (eps_LJ) or LJs (eps_vtx) "
-          "in the cells of the test over all in that (M, slice):"]
+lines += ["", "m_Zd values against each other at fixed (final state, M, generated-Lxy bin, generated dR "
+          "bin, softer-muon pT bin), lifetimes summed, summarised per Lxy slice; share = dark "
+          "photons (eps_LJ) or LJs (eps_vtx) in the cells of the test over all in that (M, slice):"]
 lines += ["  " + l for l in totals(pd.concat(mz_cells))]
 lines += table(DR, ["m_med_GeV", "lxy_slice"])
 lines += ["  " + l for l in DR[["m_med_GeV", "lxy_slice", "eff", "share_in_overlap_minN",

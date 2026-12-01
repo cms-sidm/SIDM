@@ -20,7 +20,8 @@ file in this repository), the reference of the closure check. Writes to OUT:
                  nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell of counts.csv.gz:
                  the dark photons of base_ljDisplacementIso_cosAlpha and of baseNoLj, all and
                  matched, within those of baseNoLj_noTrigger (raises otherwise); the LJs within
-                 the matched dark photons of the same selection (exceptions listed); and,
+                 the matched dark photons of the same selection (raises in baseNoLj_noTrigger
+                 and baseNoLj; the full selection's exceptions are listed); and,
                  reported only, the cells where the full selection holds more dark photons
                  than baseNoLj (not nested: the full selection has no "DT + CSC hits > 3" on
                  the PF muons).
@@ -256,12 +257,14 @@ for sub in (REF, MID):
         if len(x):
             raise ValueError(f"{q} of {sub} exceeds {DEN} in {len(x)} cells:\n{x.head(20)}")
 lines.append("  mu-type LJs with >= 2 muons (all outcomes) <= matched dark photons, same selection "
-             "and cell:")
+             f"and cell (raises in {DEN} and {MID}):")
 for sel in SELS:
     x = excess("n_lj", sel, "n_genA_matched", sel)
     lines.append(f"    {sel}: cells exceeding {len(x)}, excess {int(x.sum())} LJs")
     lines += [f"      {' '.join(map(str, k))}: n_lj {int(P.loc[k, ('n_lj', sel)])}, matched dark "
               f"photons {int(P.loc[k, ('n_genA_matched', sel)])}" for k in x.index]
+    if len(x) and sel != REF:
+        raise ValueError(f"{sel}: LJs exceed the matched dark photons in {len(x)} cells:\n{x.head(20)}")
 lines.append("    (an LJ excess is a dark photon matched by two LJs: each LJ takes its nearest "
              "dark photon within dR < 0.4)")
 lines.append(f"  {REF} against {MID}, reported only: not nested, {REF} has no \"DT + CSC hits > 3\" "

@@ -93,7 +93,7 @@ Nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell (18987 cells):
   n_genA_matched of base_ljDisplacementIso_cosAlpha <= that of baseNoLj_noTrigger: cells exceeding 0
   n_genA of baseNoLj <= that of baseNoLj_noTrigger: cells exceeding 0
   n_genA_matched of baseNoLj <= that of baseNoLj_noTrigger: cells exceeding 0
-  mu-type LJs with >= 2 muons (all outcomes) <= matched dark photons, same selection and cell:
+  mu-type LJs with >= 2 muons (all outcomes) <= matched dark photons, same selection and cell (raises in baseNoLj_noTrigger and baseNoLj):
     baseNoLj_noTrigger: cells exceeding 0, excess 0 LJs
     baseNoLj: cells exceeding 0, excess 0 LJs
     base_ljDisplacementIso_cosAlpha: cells exceeding 4, excess 5 LJs

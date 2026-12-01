@@ -29,6 +29,10 @@ COUNTS is lj_vtx_eff/counts.csv.gz. Writes to OUT:
   pt_eta.txt       the summary: the tables, the tests, the share of dark photons in cells that
                    M 200 and M 1000 share, eps_LJ against pT at fixed M, and M 1000's eps_LJ
                    predicted from M 200's efficiency map in the shared cells.
+
+Fixing the dark photon's pT and |eta| leaves the M dependence at 30-100 cm in place (pt_eta.txt).
+Still free at fixed (pT, |eta|), and not tested here: the harder muon's pT inside the wide dR and
+softer-pT bins, the decay's longitudinal position, and the other dark photon of the event.
 """
 import os
 import pathlib
