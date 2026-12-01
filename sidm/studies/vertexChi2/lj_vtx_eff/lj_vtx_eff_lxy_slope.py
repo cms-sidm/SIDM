@@ -9,7 +9,7 @@ unweighted). r = eps[30, 100) / eps[10, 30), the two booked Lxy bins of the 10-1
 daughters within |eta| < 2.4.
 
 Prints, per mediator mass M:
-- eps and r for baseNoLj_noTrigger (LJ reconstruction), baseNoLj (with the trigger) and
+- eps and r for baseNoLj_noTrigger (LJ reconstruction), baseNoLj (trigger and event cuts) and
   base_ljDisplacementIso_cosAlpha (the full selection), final states summed and separately.
   Each is against all dark photons, but the three are not successive stages: the full
   selection, as vtxLxyDr_signal_2018 ran it, has no "DT + CSC hits > 3" on PF muons, so its
@@ -34,7 +34,7 @@ COUNTS, R_CSV = sys.argv[1:3]
 MZD = float(sys.argv[3]) if len(sys.argv) > 3 else 1.2
 DR = sys.argv[4] if len(sys.argv) > 4 else "[0.02, 0.05)"
 NEAR, FAR = "[10, 30)", "[30, 100)"
-SELS = {"baseNoLj_noTrigger": "LJ reconstruction", "baseNoLj": "with the trigger",
+SELS = {"baseNoLj_noTrigger": "LJ reconstruction", "baseNoLj": "trigger and event cuts",
         "base_ljDisplacementIso_cosAlpha": "full selection"}
 FULL = "base_ljDisplacementIso_cosAlpha"
 

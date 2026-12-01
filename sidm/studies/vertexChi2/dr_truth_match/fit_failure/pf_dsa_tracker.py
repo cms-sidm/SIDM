@@ -11,7 +11,7 @@ IN_DIR is the group-area directory vertexChi2_fit_failure_inputs/pf_dsa_tracker/
   constituent (S_nm_P: segments shared with the PF muon, S_qB: it has gB's charge), P_drA the dR
   of the PF muon to gA;
 - aod_decays.parquet: the generated decays within 10 cm of the one AODSIM sample
-  (4Mu_500GeV_1p2GeV_19mm) with ntrk, the number of its two daughters with a generalTracks track
+  (4Mu_500GeV_1p2GeV_19p0mm) with ntrk, the number of its two daughters with a generalTracks track
   assigned (same charge, dR < 0.05, 0.5 < pT/pT_gen < 2), soft (softer daughter pT), lxy, gdr
   (generated dR), absetamax and rphi_25.5 (transverse separation of the two daughters at r = 25.5
   cm, as stored);

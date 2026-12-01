@@ -4,8 +4,8 @@
 usage: python radius_and_mass.py IN_DIR OUT_DIR
 
 IN_DIR is the group-area directory vertexChi2_fit_failure_inputs/dsa_pair_fit/, holding
-t12_pairs.parquet (the 25,368 DSA-DSA mu-type LJs of the sixteen 2Mu2E samples whose two DSA
-tracks come within 15 cm of each other; rowid, no_vtx, lxy, region, ab = opening-angle bin,
+t12_pairs.parquet (the 25,368 DSA-DSA mu-type LJs of the sixteen 2Mu2E samples (opposite charge)
+whose emulated TTMD distance (lj_distance.py) is at most 15 cm; rowid, no_vtx, lxy, region, ab = opening-angle bin,
 cross = whether the transverse circles of the two tracks cross, zg = the signed distance of the
 two circles over its error, positive when they do not cross) and P_2mu2e_annot.parquet (rowid, mass,
 mzd). zg is cut at -10, -5, -3, -2, -1, -0.5, 0, 0.5, 1, 2, 3, 5, 10.

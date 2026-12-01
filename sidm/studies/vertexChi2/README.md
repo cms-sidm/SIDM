@@ -33,7 +33,9 @@ records in `transfer_factor/`; it runs no processor of its own.
 
 ## Selections used in this study
 
-Every channel of this study is defined in
+Apart from the halo counts (`selections_vertexChi2_halo.yaml`) and `vtxLjEff_signal_2018` with its
+pT and |eta| pilot (`selections_vtxLjEff.yaml`), which have their own files described in their
+sections, every channel of this study is defined in
 [`sidm/configs/selections_vertexChi2_as_run.yaml`](../../configs/selections_vertexChi2_as_run.yaml),
 with each cut list written out in full; the write-up renders it as a table in its section
 "Selections used in this study".
@@ -123,8 +125,8 @@ copies both to `root://cmseos.fnal.gov//store/group/lpcmetx/SIDM/coffea_outputs/
 `sidm_path` is derived from the working directory, so run them from this directory. Per-sample
 outputs already on disk are skipped, so an interrupted run can be resumed.
 
-Every stored histogram output except `vtxGenDr_signal_2018` predates the correction of `dR_outer`
-in `sidm/tools/utilities.py` (PR #65,
+Every stored histogram output except `vtxGenDr_signal_2018` and `vtxLjEff_signal_2018` predates the
+correction of `dR_outer` in `sidm/tools/utilities.py` (PR #65,
 merged 2026-11-02: the outer-track phi difference is wrapped across +-pi, and the (-5, -5)
 coordinates of a missing outer track count as missing). `dR_outer` enters the DSA cross-cleaning
 cut `all` of every channel here and the segment-matched control of the write-up's section 10.
@@ -147,15 +149,18 @@ over the samples, 82 fewer LJs pass, 7 more have no vertex and 7 more have chi2 
 fewer of 5,581,391 in the Spread-veto channel (`base_ljDisplacementIso_cosAlpha_ljSpread`, 53
 samples). These differences were not traced LJ by LJ. The per-LJ records of `dr_truth_match/`
 (below) were also produced with the correction: their LJ counts equal those of
-`vtxGenDr_signal_2018` in each of their 16 samples.
+`vtxGenDr_signal_2018` in each of their 16 samples. `vtxLjEff_signal_2018` was produced with it as
+well: it closes exactly on `vtxGenDr_signal_2018` in all 180 samples (`lj_vtx_eff/checks.txt`).
 
-Every stored output but `vtxGenDr_signal_2018` also predates the standard corrections (PR #58,
+Every stored output but `vtxGenDr_signal_2018` and `vtxLjEff_signal_2018` also predates the
+standard corrections (PR #58,
 merged 2026-11-12), which
 `SidmProcessor` applies to simulation unless it is given `corrections=None`. The run notebooks do
 not set that argument, so a simulation notebook rerun on main weights its cutflows and weighted
 histograms with the corrections; `corrections=None` gives the weights of the stored outputs. Data
 are not affected. The condor submission of `vtxGenDr_signal_2018` passes `none` for the
-corrections and books unweighted histograms, as that of `vtxLxyDr_signal_2018` does.
+corrections and books unweighted histograms, as those of `vtxLxyDr_signal_2018` and
+`vtxLjEff_signal_2018` do.
 
 Every run notebook passes `selections_cfg="configs/selections_vertexChi2_as_run.yaml"` to
 `SidmProcessor` and to `write_run_metadata`. That argument was added after the notebooks were
@@ -256,6 +261,48 @@ python sidm/scripts/merge_coffea_chunks_eos.py \
   --selections base_ljDisplacementIso_cosAlpha,base_ljDisplacementIso_cosAlpha_ljSpread \
   --hist-collections mu_lj_vtx_outcome_gen_dr \
   --selections-cfg configs/selections_vertexChi2_as_run.yaml --chunksize 50000 --unweighted-hist
+```
+
+### Condor production of `vtxLjEff_signal_2018`
+
+`vtxLjEff_signal_2018` books the LJ and vertex efficiencies against the generated decay, for the
+AN figures of `lj_vtx_eff/`. Its hist collection `lj_vtx_eff_lxy_dr` holds three histograms:
+
+- `genA_toMu_muLjMatch_lxy_dR_softPt_acc`: one entry per generated dark photon to muons with two
+  children, matched or not to a mu-type LJ within dR < 0.4, against its generated Lxy, its
+  daughters' dR, the softer daughter's generated pT and whether both daughters have |eta| < 2.4.
+  The matched entries are the numerator of the LJ efficiency and all entries its denominator,
+  so the numerator is a subset of the denominator dark photon by dark photon.
+- `genA_toMu_nChildren`: children per dark photon, to count the ones the first histogram leaves
+  out (none: every dark photon to muons in the 180 samples has two children).
+- `mu_lj_vtxOutcome_muonN_genA_lxy_dR_softPt_acc`: the vertex outcome (no vertex, chi2/ndf >= 5,
+  pass) of every mu-type LJ, its muon count, and the matched dark photon's bins as above.
+
+It runs three channels, written out in full in `configs/selections_vtxLjEff.yaml`:
+`baseNoLj_noTrigger`, the denominator of every efficiency in `lj_vtx_eff/`, and `baseNoLj`, both
+as in `selections.yaml` (LJ-source PF muons with `DT + CSC hits > 3`); and
+`base_ljDisplacementIso_cosAlpha` as in `selections_vertexChi2_as_run.yaml` (no hit
+requirement), the definition `vtxLxyDr_signal_2018` ran with, so that the two close. Samples,
+census skip list and job layout are those of `vtxLxyDr_signal_2018`:
+`condor/submit_vtxljeff_signal.sub` over `condor/job_args_vtxljeff.txt`, 964 jobs of 10 files,
+unweighted, no standard corrections. The job list and the filelists are regenerated with the
+recipe above, with `vtxljeff` for `vtxlxydr` in `--outdir` and in the job-list names (the sample
+lists `condor/samples_vtxlxydr_*.txt` serve all three productions). Seven jobs failed on an
+xrootd read and were resubmitted once; all seven read their files the second time, so no input
+file is missing: the closure against `vtxGenDr_signal_2018` is exact in all 180 samples
+(`lj_vtx_eff/checks.txt`).
+The code is 9f6f6989, which the sidecars of 173 samples record. The other seven samples, merged
+after the resubmission, record e2b6ca36, which adds only the files of `lj_vtx_eff/`. The chunks
+are merged with
+
+```bash
+python sidm/scripts/merge_coffea_chunks_eos.py \
+  --input-eos-dir /store/user/$USER/sidm_condor/vtxLjEff_signal_2018 \
+  --output-eos-dir /store/group/lpcmetx/SIDM/coffea_outputs/$USER/vtxLjEff_signal_2018 \
+  --workdir <scratch>/merge_vtxljeff --keep-local --filelists-dir condor/filelists_vtxljeff \
+  --selections baseNoLj_noTrigger,baseNoLj,base_ljDisplacementIso_cosAlpha \
+  --hist-collections lj_vtx_eff_lxy_dr \
+  --selections-cfg configs/selections_vtxLjEff.yaml --chunksize 50000 --unweighted-hist
 ```
 
 ### Vertex outcome vs Lxy and dR, and the halo fractions (`vtx_outcome_lxy_dr/`)
@@ -394,8 +441,12 @@ Numbers, reference channel. The first, second and fourth items are from `vtxGenD
   8,938) and in 0.014 to 0.044 at 5 GeV, against 0.13 to 0.23 in [100, 300) cm. A 4Mu event
   passes in 0.20 to 0.34 with both pairs beyond 300 cm and in 0.52 to 0.75 with the other pair
   within 100 cm. The 2Mu2E LJs beyond 300 cm are therefore a small, trigger-selected part of
-  the decays there. Whether that selection makes their no-vertex fraction lower, and what
-  makes the fraction fall beyond 300 cm in 4Mu, is not established.
+  the decays there. With 4Mu given the 2Mu2E mix of mass point and DSA coverage (how many of the
+  two daughters have a DSA muon on them), the two final states agree beyond 300 cm (0.0593 +-
+  0.0059 in 2Mu2E, 0.0645 +- 0.0020 in 4Mu), and with the LJ muons above the trigger threshold
+  fixed as well they are 0.012 +- 0.007 apart (`fit_failure/` below): most of the difference of
+  the raw fractions is that mix. What makes the fraction fall beyond 300 cm in 4Mu is not
+  established.
 - **The widest generated dR.** In `outcome_vs_gen_dR.csv` the no-vertex fraction (mean over the
   samples) falls from 0.315 +- 0.010 below 0.002 to 0.046 +- 0.004 in [0.1, 0.2) and is
   0.124 +- 0.017 in [0.2, 0.5). The 82,405 LJs of the last bin are from m_Zd = 5 GeV at 100 to
@@ -730,7 +781,9 @@ the three mediator masses (eight mass points) pooled unless a table is per mass.
   In the barrel it is 0.588 (97 of 165), 0.447, 0.292, 0.045 and 0.020 in those slices, and in
   the endcap 0.341 (28 of 82), 0.242, 0.158 and 0.042 (2 of 48) in the first four; the barrel is
   above the endcap out to 200 cm (table 20). Neither the fall with the radius nor the
-  difference between barrel and endcap is explained here.
+  difference between barrel and endcap is explained here; `fit_failure/` below finds the
+  barrel-endcap difference in the fit's start-point constraint, and the fall with the radius
+  in the opening angle and the geometry of the two circles.
 - In cells of (Lxy, gen dR) the mass points do not share one no-vertex fraction (table 21).
   With the Lxy slices of table 16, the dR bins of table 18 and mass points of at least 100 LJs,
   chi2 = 167.3 for 33 degrees of freedom (97.8 for 41 with the content as a third cell
@@ -1126,7 +1179,8 @@ in both. The sample files do not record the LLPNanoAOD commit, but they cannot h
 with the stock bounds: in the direct NanoAOD read (not in this repository; six samples, 1800
 files) the median transverse position of the stored DSA-DSA vertices with stored dca below 0.1
 cm is 151 cm (12,753 vertices), above the stock 112 cm. Which of the conditions above makes the
-fit invalid for a given pair is not established here: the fit is not emulated.
+fit invalid for a given pair is not established here: the fit is not emulated. `fit_failure/`
+below refits the pairs: every refit without a vertex stops at the iteration limit.
 
 **The emulation and its validation.** `lj_distance.py` ports TTMD (FastMode, CMSSW_10_6_29) to
 numpy: Newton steps on the two helix phases from the two starting states, each helix in the
@@ -1432,19 +1486,23 @@ inside the endcap it would rise with sin(theta_pair) at fixed angle.
 - (b) is explained by the angle and the distance: at fixed angle bin and coarse distance the
   outer-inner difference is +0.013 (z 1.02) against -0.195 on the same LJs, on 0.794 of the LJs;
   at fixed angle alone it falls from -0.226 to -0.049 (z -4.09) on 0.979.
-- (a) is reduced, and whether anything remains is not established. At fixed angle it falls
-  from +0.041 to +0.009 (z 1.13) on 0.803 of the LJs (at least 5 per group in a cell); with at
-  least 30 per group it is +0.023 (z 2.65) against +0.030 on 0.337, and at fixed angle and
-  coarse distance +0.040 (z 2.36) against +0.064 on 0.232. The two results above 2 sigma are
-  on a third and a quarter of the LJs, among 164 test rows. Between the 8 mass points
-  the spread at fixed angle is 0.043.
+- (a) is reduced, and whether anything remains is not established. At fixed angle it falls from
+  +0.041 to +0.009 (z 1.13) on 0.803 of the LJs (at least 5 per group in a cell); with at least 30
+  per group it is +0.023 (z 2.65) against +0.030 on 0.337, and at fixed angle and coarse distance
+  +0.040 (z 2.36) against +0.064 on 0.232. The two results above 2 sigma are on a third and a
+  quarter of the LJs, among 164 test rows. Between the 8 mass points the spread at fixed angle is
+  0.043. In `fit_failure/` below, the (1000, 5) against (500, 5) difference at fixed angle and
+  signed distance of the two circles is +0.005 +- 0.006 on 0.969 of the pairs (also on 0.861 with at
+  least 30 pairs of each mass per cell); +0.020 +- 0.006 appears only with a coarse Lxy class added
+  and 30 pairs of each mass per cell, on 0.456 (+0.008 +- 0.006 on 0.837 with the Lxy class alone).
 - (c) is not explained by the angle, the distance or any track-quality variable: at fixed angle
   the endcap is below the barrel by 0.244 (z -31.2; -0.230 without the angle on the same LJs,
   kept 0.982), and the endcap has more cut pairs as well (larger s15 in every Lxy slice).
   angle_eff, derived from the fitter's loop condition, reduces it (-0.138, z -19.6) but does
   not reconcile barrel and endcap. f_inv rises with sin(theta_pair) inside the barrel; inside
   the endcap the test has too few LJs to show or to exclude the same rise. (c) stays
-  unexplained, and the failing branch is not observed.
+  unexplained by these variables, and the failing branch is not observed here; `fit_failure/`
+  below observes it (the iteration limit) and finds (c) in the fit's start-point constraint.
 - (d): in class A the wide bin's extra no-vertex LJs are cut pairs (term_s15). The lower f_inv
   of the wide bin is mostly the angle: class A -0.002 (z -2.10) at fixed angle against -0.011
   on 0.989 of the LJs, class D (both charges) -0.036 (z -4.77) against -0.098 on 0.912; not
@@ -1471,7 +1529,8 @@ inside the endcap it would rise with sin(theta_pair) at fixed angle.
 - The Kalman fit is not emulated: "invalid fit" means a pair without a stored vertex whose
   emulated TTMD distance is at most 15 cm. Which condition of the fitter (update step, NaN,
   bounds, iteration count) fails is not established; the angle and L are descriptions of where
-  it fails, not of why.
+  it fails, not of why. `fit_failure/` below refits the pairs and observes it: the iteration
+  limit, mostly for pairs whose circles in the transverse plane do not cross.
 - The angle is taken at the TTMD crossing point, a proxy whose distance from the stored vertex
   was measured only by the direct NanoAOD read, not in this repository (median 2.50 cm, 37.0 cm
   on the path that keeps the transverse points). The fitter's linearization point is the
@@ -1513,6 +1572,435 @@ inside the endcap it would rise with sin(theta_pair) at fixed angle.
 | `T7_global_minimum_cut_pairs.csv`, `T7_stored_dca_vs_global_minimum.csv`, `T7_minimiser_stability.csv` | Global minimum distance of the cut pairs; stored dca against it; stability of the minimiser. |
 | `T7_global_minimum_location.csv` | Radius of the global-minimum midpoint and of the TTMD crossing point against the generated Lxy, for the cut pairs (all, global minimum below and above 15 cm) and for the pairs with a stored vertex. |
 | `summary.txt` | The checks and the main rows of every table. |
+
+#### What makes the DSA vertex fit fail (`fit_failure/`)
+
+The sections above describe where the producer stores no vertex. `fit_failure/` follows the open
+items into the fit itself, with the producer run on AODSIM, refits of stored track parameters and
+the DSA reconstruction. Its scripts read tables kept in the group area,
+`/store/group/lpcmetx/SIDM/coffea_outputs/murtazas/vertexChi2_fit_failure_inputs/` (451 files,
+2.2 GB: per-pair and per-LJ tables made from the v10 NanoAOD of the 2018 grid and from one AODSIM
+sample, `4Mu_500GeV_1p2GeV_19p0mm`), so none of them needs a production. The AODSIM tables come from
+`aodsim/` (below), apart from the step that wrote its intermediate `aod_pairs_full_annot.parquet`.
+That step, the scripts that made the NanoAOD tables of `final_state/`, `decays_10cm/`,
+`pf_dsa_tracker/` and `dsa_pt_response/` (with its Run 3 rows), those that made the LJ tables
+`t12_pairs.parquet` and `P_2mu2e_annot.parquet` of `dsa_pair_fit/`, and the step that wrote the
+`m16_in_0*` pair lines that `aodsim/vertex_fit/harness/hlib.py` reads are not in this repository
+yet.
+With `IN` a local copy
+(`xrdcp -r root://cmseos.fnal.gov//store/group/lpcmetx/SIDM/coffea_outputs/murtazas/vertexChi2_fit_failure_inputs/<subdir> $IN/`)
+and from the repository root:
+
+```bash
+D=sidm/studies/vertexChi2/dr_truth_match/fit_failure
+python $D/fit_failure_mechanism.py $IN/dsa_pair_fit $D/fit_failure_mechanism
+python $D/fit_constraint.py $IN/dsa_pair_fit $D/fit_constraint
+python $D/radius_and_mass.py $IN/dsa_pair_fit $D/radius_and_mass
+python $D/final_state_threshold.py $IN/final_state $D/final_state_threshold
+python $D/decays_within_10cm.py $IN/decays_10cm $D/decays_within_10cm
+python $D/pf_dsa_tracker.py $IN/pf_dsa_tracker > $D/pf_dsa_tracker/summary.txt
+python $D/dsa_pt_response.py $IN/dsa_pt_response > $D/dsa_pt_response/summary.txt
+```
+
+Each script writes `summary.txt` (and small CSVs) into the folder of its name, and its docstring
+says what its input tables hold. A rerun from a fresh copy of the inputs reproduces every committed
+output byte for byte. `aodsim/` holds the step that made the AODSIM tables: `aodsim/vertex_fit/` the
+instrumentation of `SequentialVertexFitter` and `KalmanVertexUpdator` (`SVFDebug.h/.cc`,
+`patch_fitter.py`), the analyzer `DsaVtxDebug.cc` with `dsavtx_cfg.py`, `build.sh` (CMSSW_10_6_29
+with the LLPNanoAOD `RecoVertex` changes) and `run_cms.sh`, the pair and covariance makers, the
+crossing intervention (`intervene.py`), the refit variants (`harness/`); `aodsim/dsa_seed/` the DSA
+re-reconstruction with other seeds and the AOD-collection dump; `aodsim/tracker/` the tracker dump;
+and `aodsim/aod_files.txt` the AODSIM file list. Only their path handling differs from the code as
+run (directories are arguments, or the variables `PAIR_FIT_DIR` and `HARNESS_DIR`); the C++ and the
+cmsRun scripts were not rebuilt after that change.
+
+**Why the fit fails** (`fit_failure_mechanism.py`)
+
+- The instrumented producer gives the stored outcome for 111,561 of the 111,567 DSA-DSA pairs of the
+  AODSIM sample, and the same vertex position within 0.01 cm for 38,478 of the 38,479 stored in
+  both. Refitting the 25,368 DSA-DSA LJs of P(2Mu2E) (`lj_distance` above) whose emulated TTMD
+  distance is at most 15 cm, from their NanoAOD track parameters, gives the stored outcome for
+  25,021 of them, and all 8,489 refits without a vertex stop at the iteration limit of the fit.
+- Of those 25,368, the stored vertex is missing (an invalid fit, since their TTMD distance is at
+  most 15 cm) for 0.075 of the pairs whose two circles in the transverse plane cross (1137 of
+  15,119) and for 0.72 of the others (7405 of 10,249), at every opening angle up to 0.1 rad (above
+  it only 3 pairs do not cross): 0.50 against 0.78 below 0.003 rad, 0.05 against 0.64 at 0.01 to
+  0.03 rad.
+- Not crossing causes most of the failures in the AODSIM sample, tested by moving one track 0.5 cm
+  transversely.
+  For pairs whose circles do not cross, the move that makes them cross takes the share of invalid
+  fits from 0.740 to 0.033 (1939 and 86 of 2619 pairs), while the same move perpendicular to it
+  leaves 0.748. For crossing pairs the move that separates them raises it from 0.068 to 0.305 (of
+  2240), against 0.080 for the perpendicular move. Counting no stored vertex instead (an invalid
+  fit, or two tracks more than 15 cm apart), the first move goes from 0.740 to 0.036 (control
+  0.756).
+- Circles that do not cross go with a curvature overestimated in magnitude. Of the 14,837 pairs
+  whose two muons match distinct generated daughters within dR 0.1, in the barrel 0.767 of those
+  with both muons reconstructed below their generated pT do not cross (2620 pairs), against 0.047
+  of those with both above it (1841); `dsa_pt_response.py` below shows that DSA
+  muons are mostly reconstructed below their generated pT.
+
+**Barrel against endcap, pattern (c)** (`fit_constraint.py`)
+
+The fitter starts every iteration from the linearisation point with an isotropic error of 100 cm,
+which acts as a constraint, and tests convergence on the transverse shift of the vertex (0.01 cm, at
+most 10 iterations). For a pair at polar angle theta that constraint is 100 sin(theta) cm in
+transverse units, so it is tighter for the endcap pairs: the median sin(theta) is 0.914 for the
+barrel pairs and 0.473 for the endcap pairs (0.916 and 0.417 in the AODSIM sample). Scaling every
+track error of a pair by f is the same fit as a constraint tightened by f, and a tighter constraint
+fails less: with every error times 10 (a constraint of 10 cm) 6 of the 25,368 pairs fail, against
+0.335 as produced and 0.395 with every error times 0.1. Endcap minus barrel, at fixed opening angle
+and crossing:
+
+| refit | sixteen 2Mu2E samples (the 25,368 pairs above; NanoAOD tracks, correlations from AOD DSA tracks) | AODSIM sample (the 9,907 opposite-charge DSA-DSA pairs within dR < 0.4; full covariances) |
+|---|---|---|
+| as produced | -0.140 +- 0.006 | -0.214 +- 0.009 |
+| every error times sin(theta): the same constraint in transverse units | -0.039 +- 0.005 | -0.020 +- 0.008 |
+| each region given the other's median sin(theta) | +0.094 +- 0.005 | +0.220 +- 0.008 |
+| barrel pairs moved to the endcap polar angle, transverse quantities kept | -0.017 +- 0.006 | -0.003 +- 0.009 |
+| endcap pairs moved to the barrel polar angle | -0.043 +- 0.005 | +0.002 +- 0.008 |
+
+The difference goes with the strength of the constraint: equalised it falls to about a quarter
+(2Mu2E, -0.039 from -0.140) and a tenth (AODSIM, -0.020 from -0.214), and exchanged it changes sign.
+0.02 to 0.04 is left in the 2Mu2E rows and is not attributed. The constraint itself was not changed
+inside the producer, which would need a rebuilt fitter.
+
+**Decay radius and mass point, patterns (b) and (a)** (`radius_and_mass.py`)
+
+- (b) DSA-DSA pairs of the sixteen 2Mu2E samples at 200 to 250 cm against 60 to 110 cm (1479
+  and 11,828 pairs): -0.139 +- 0.010
+  at fixed m_Zd, -0.022 +- 0.006 at fixed opening angle and crossing (0.923 of the pairs), and
+  -0.009 +- 0.005 with the crossing replaced by the signed distance of the two circles over its
+  error (0.603). So the fall with the radius goes with the angle and the geometry of the circles.
+  Cells of angle and signed circle distance alone leave endcap minus barrel at -0.120 +- 0.005
+  (0.942 of the pairs), so they do not remove every difference.
+- (a) (1000, 5) against (500, 5) GeV (3621 and 6223 pairs): +0.005 +- 0.006 at fixed angle and
+  signed circle distance (0.969 of the pairs; also +0.005 +- 0.006 on 0.861 when every cell needs
+  30 pairs of each mass), +0.008 +- 0.006 with a coarse Lxy class added (0.837), and +0.020 +-
+  0.006 with the Lxy class and 30 pairs of each mass per cell (0.456). Whether
+  anything remains is still not established.
+
+**2Mu2E against 4Mu** (`final_state_threshold.py`)
+
+At 100 to 300 cm and m_Zd = 5 GeV, 4Mu LJs lose the vertex more often than 2Mu2E LJs by 0.0065 +-
+0.0022, with 4Mu given the 2Mu2E mix of mediator mass and DSA coverage (how many of the two
+generated daughters have a DSA muon on them). With the number of LJ muons above the trigger
+threshold fixed as well (reconstructed pT > 23 GeV and, for a DSA muon, at least two segments: an
+offline stand-in for the trigger's L2 muon, trigger bits are not read), the fractions are 0.1423 +-
+0.0011 in 4Mu and 0.1437 +- 0.0019 in 2Mu2E, on 0.990 of the 4Mu LJs. Two such muons are in 0.999 of
+the 2Mu2E LJs and in 0.694 of the 4Mu LJs: in 4Mu the other dark photon can fire the trigger, so the
+selection keeps LJs with a soft muon. Beyond 300 cm the two agree at fixed coverage and mass (0.0593
++- 0.0059 in 2Mu2E, 0.0645 +- 0.0020 in 4Mu, where the raw fractions are 0.059 and 0.108; "Largest
+radii" above); with the muons above the threshold fixed as well, 4Mu is 0.0717 +- 0.0027 (on 0.814
+of its LJs), 0.012 +- 0.007 above 2Mu2E.
+
+**PF+DSA LJs within 10 cm** (`decays_within_10cm.py`, `pf_dsa_tracker.py`)
+
+- Of the 1,286,659 mu-type LJs whose dark photon decays within 10 cm (180 samples, full selection;
+  "Collimated pairs" above counts 1,288,870 in `vtxGenDr_signal_2018`, and the 2,211 difference was
+  not traced), 1,069,733 are PF+PF with no vertex in 0.060, 190,131 PF+DSA with 0.455 (86,604),
+  5,392 DSA+DSA with 0.449, and 21,403 have three or more muons (0.046). The PF+DSA share rises with
+  the mediator mass up to 800 GeV: 0.052, 0.074, 0.088, 0.148, 0.192 and 0.186 at 100 to 1000 GeV.
+- In 0.934 of the PF+DSA LJs (177,614) the second generated muon has no Muon entry with a tracker
+  track within dR < 0.05 (0.914 to 0.943 per mass); in 0.057 it has one that fails the loose ID. In
+  the AODSIM sample, 168 of the 1317 decays within 10 cm have a generalTracks track for one daughter
+  only, more often for harder pairs (0.048 with the softer daughter below 20 GeV, 0.223 at 100 to
+  150 GeV) and later decays (0.045 within 1 cm, 0.205 at 8.5 to 10 cm).
+- This is consistent with the tracker not separating the two muons. With the transverse separation
+  of the two generated muons at r = 34 cm (the second TIB layer) fixed, the PF+DSA share left over
+  per mass, against the other masses, has an rms of 0.0055 over the six masses, the smallest of the
+  12 radii scanned but no better than with generated dR and softer-muon pT fixed (0.0052). With the
+  separation at the pixel radii it is 0.045 to 0.054, with the generated dR alone 0.035, and with
+  nothing fixed 0.068.
+
+**DSA pT response** (`dsa_pt_response.py`)
+
+- DSA muons are reconstructed below their generated pT. In the barrel at generated pT 100 to 200 GeV
+  (displaced ID, pT > 10 GeV, |eta| < 2.4, eta-phi veto) the median of reconstructed over generated
+  pT is 0.875, and 0.645 of the 549,444 muons are below 1; at 200 to 500 GeV, 0.770 and 0.714. For
+  barrel muons with generated dR >= 0.05, where a swapped match is rarer (charge flips 0.059 against
+  0.219 over all matched muons), the median falls from 0.983 at 10 to 20 GeV to 0.902 at 100 to 200
+  GeV and 0.861 at 200 to 500 GeV.
+- It changes little with the decay radius up to 400 cm (0.880 to 0.922; 0.825 beyond, 626
+  muons), it is the same in Run 3 (0.877 in 2022 and 0.872 in 2024, barrel, 100 to 200 GeV), and
+  it is worse with fewer stations (0.583, 0.817 and 0.855 with 2, 3 and 4 in the barrel, at
+  generated pT 100 to 500 GeV).
+- It comes from the seed. In the AODSIM sample the DSA muons of generated pT 100 to 500 GeV
+  reconstructed again with the DSA configuration give the stored pT (median 0.874 for both, 3006
+  muons), and so does a seed refit, while the standard standalone seeds give 1.059. The DSA seed is
+  built from one segment for 0.841 of the barrel muons and all of the endcap muons, with a median
+  seed momentum of 0.062 and 0.066 times the generated one and the wrong charge in 0.544 and 0.508
+  of them (barrel, endcap). In the AOD collections (barrel, generated pT 100 to 200 GeV, 6,421
+  muons) the displaced standalone muons give 0.901, the standalone muons 1.060 (1.116 updated at the
+  vertex) and the refitted standalone muons 0.913; for decays within 30 cm the global and tracker
+  tracks give 1.001 and 0.999 against 0.840 for the DSA muon.
+- For dark photons with both muons DSA (227,849) the median reconstructed LJ pT is 0.982, 0.968,
+  0.944 and 0.867 of the generated one at M = 100, 200, 500 and 1000 GeV, and in 4Mu the four-DSA
+  mass is 0.993, 0.980, 0.957 and 0.838 of the generated mass.
+
+**Limits**
+
+- The refits of the 2Mu2E pairs use NanoAOD track parameters, which store diagonal errors only;
+  the correlations are taken from the nearest AOD tracks. The full covariances are used for one
+  AODSIM sample only (4Mu, 500 GeV, 1.2 GeV, 19 mm).
+- The fitter was instrumented and refitted, not changed: no fit with a different start-point
+  constraint was run inside the producer.
+- The scripts here start from the input tables; those listed above as not made in this repository
+  cannot be remade from it.
+- The 15 cm cut on the TTMD distance, which accounts for most of the DSA-DSA pairs without a vertex
+  at m_Zd = 5 GeV and M = 100 to 200 GeV in both final states (`lj_distance` above), is not
+  addressed here.
+- Signal MC of 2018 (and the Run 3 rows of the pT response); nothing here is a statement about
+  data.
+
+#### Spread of the no-vertex fraction between mass points at 10 to 100 cm (`mass_point_spread/`)
+
+At generated Lxy 10 to 100 cm and generated dR 0.02 to 0.05 the no-vertex fraction of the mu-type
+LJs runs from 0.071 to 0.150 over nine mass points ("Mass points inside a cell" above): m_Zd = 1.2
+GeV at M = 100, 150, 200, 500, 800 and 1000 GeV, and 5 GeV at 500, 800 and 1000 GeV.
+`mass_point_spread/` asks how much of the spread a standardisation to a common mix of decay length,
+pair content, fine dR and softer-muon pT removes. Unlike the sixteen-sample test above, where
+cutting the Lxy slices finer left the spread unchanged, these points take every lifetime of the grid
+into one 90 cm wide bin, and there the decay length matters (below). The per-LJ records come from
+the v10 NanoAOD of the 90 samples of these points (71 of them have LJs in the window):
+`make_jobs.py` groups their 10-file chunks into the 55 jobs of `manifests/` (`jobs.txt`), and
+`submit.sub` runs `run.sh` (`extract_mid.py`, then `slim_mid.py`) on each. The records are kept in
+the group area
+(`/store/group/lpcmetx/SIDM/coffea_outputs/murtazas/vertexChi2_fit_failure_inputs/question_b/records/`,
+with the count table `question_b/counts_gen_dr.csv.gz` there that they are checked against). With
+`QB` a local copy of `question_b/` and `LJ` a path outside the repository for the per-LJ table:
+
+```bash
+S=sidm/studies/vertexChi2/dr_truth_match/mass_point_spread
+python $S/mass_point_spread.py $QB/records $QB/counts_gen_dr.csv.gz $S/out $LJ
+python $S/independent_check.py $LJ $S/out/steps.csv > $S/out/independent_check.txt
+python $S/decay_length_control.py $LJ > $S/out/decay_length_control.txt
+python $S/efficiency_step_control.py $LJ sidm/studies/vertexChi2/lj_vtx_eff/lxy_slope_r.csv > $S/out/efficiency_step_control.txt
+```
+
+- **Closure.** The records close exactly against the count table in 67 of the 71 samples with LJs
+  in the window. Seven input files failed to read in their chunk and were left out on the retry of
+  `run.sh`; four of them hold LJs of the window, 1,913 of 891,217 (`out/excluded_files.csv`,
+  compiled from the job logs, not by a script). The rate of each point changes by at most 0.15 of
+  its binomial error. `independent_check.py` redoes the standardisation with no code shared:
+  0 mismatches in 889,304 LJs.
+- **Method.** Each point's fraction is standardised to the mix of the cell variables pooled over
+  the points of a group, on the cells populated at every point ("kept" is their share), and the
+  chi2 of one common fraction is taken over the points (definitions in the docstring). As positive
+  controls, one point at a time is reweighted in one variable: its fraction moves by -0.049
+  (decay length, 200 GeV and 1.2 GeV), +0.050 (decay length, 500 GeV and 5 GeV), +0.069 (pair
+  content, 200 GeV and 1.2 GeV) and -0.006 (fine dR, 800 GeV and 5 GeV) against the other points,
+  and by -0.002, -0.003, +0.003 and +0.002 with that variable fixed (`out/controls.csv`).
+- **m_Zd = 5 GeV (500 to 1000 GeV): the dR inside the bin.** chi2 = 257.5 for 2 degrees of freedom;
+  with dR fixed in steps of 0.0025 it is 3.0, with every LJ kept. Fixing the decay length makes it
+  worse (502.6).
+- **m_Zd = 1.2 GeV, 200 to 1000 GeV: the decay length.** chi2 = 155.0 for 3; with the decay length
+  in 5 cm steps it is 13.7 (every LJ kept), and with the pair content, dR and softer-muon pT fixed
+  as well 0.6, on 0.42 of the LJs. The fraction rises from 0.047 to 0.065 at 10 to 20 cm to 0.270
+  to 0.390 at 70 to 100 cm, and 0.430 of the LJs lie at 10 to 20 cm at 1000 GeV against 0.291 at
+  200 GeV.
+- **Why the decay lengths differ** (`decay_length_control.py`). The grid's lifetimes fall as 1/M:
+  the samples that supply the largest share of these LJs have ctau of 4.8, 1.9, 1.2 and 0.96 mm at
+  200, 500, 800 and 1000 GeV, while at fixed dR the median pT of the selected dark photons rises
+  only from 93 to 162, 179 and 202 GeV. Their transverse decay length lambda_T = (pT / m_Zd) ctau
+  falls from 37 to 27, 20 and 17 cm (medians of those samples). An exponential decay with each LJ's
+  lambda_T predicts 0.255, 0.292, 0.282 and 0.341 of the LJs at 10 to 20 cm, where 0.291, 0.350,
+  0.359 and 0.430 are observed: about 0.6 of the 200-to-1000 difference.
+- **The rest is the efficiency, which falls faster with the decay length at large M**
+  (`efficiency_step_control.py`). The ratio r of the selected-LJ efficiency at 30 to 100 cm to the
+  one at 10 to 30 cm (dark photons with an LJ in `base_ljDisplacementIso_cosAlpha` over all dark
+  photons; the last row of the r table in `lj_vtx_eff/`, per mass point and lifetime, final
+  states pooled) enters the decay model as a step: P(10-20) = (e10 - e20) / ((e10 - e30) +
+  r (e30 - e100)) with eX = exp(-X cm / lambda_T). 134 LJs of two samples without r (800 GeV
+  0.12 mm, 1000 GeV 0.096 mm: no dark photon at 30 to 100 cm) are left out, which makes the
+  observed shares at 10 to 20 cm 0.291, 0.350, 0.349 and 0.426. r is measured on the same two Lxy
+  bins, so the 10 to 30 cm shares are reproduced by construction (to within 0.007, a check of the
+  decay model), and with them most of the excess over a flat efficiency at 10 to 20 cm (0.924,
+  0.912, 0.942 and 0.782 of it). The test is how the 10 to 30 cm share splits at 20 cm: the
+  predicted 10 to 20 cm shares, 0.288, 0.345, 0.345 and 0.406, are within 0.006 of the observed
+  ones at 200 to 800 GeV, and at 1000 GeV 0.0195 +- 0.0083 is left (the binomial error of the
+  observed share; the statistical error of r is not propagated). If that is not a fluctuation,
+  the efficiency also falls within 10 to 30 cm.
+- **m_Zd = 1.2 GeV, all six points.** chi2 = 279.1 for 5; agreement (1.1) is reached only on the
+  0.19 of the LJs in cells shared by all six points.
+- **All nine points.** chi2 = 8323 for 8; the cells of decay length, content, dR and softer-muon pT
+  shared by all nine hold 0.005 of the LJs (chi2 = 37). Most of the spread is between m_Zd = 1.2 and
+  5 GeV, which this grid cannot resolve: at the same M and dR the 5 GeV dark photons have 1.5 to 2.2
+  times the pT (medians 243, 366 and 446 against 162, 179 and 202 GeV) and decay far more
+  symmetrically (median softer muon 84 to 87 GeV against 11 to 14 GeV at the same masses, 10th
+  percentile 35.5 to 56.6 GeV against 5.9 to 7.1 GeV), so the opening angle cannot be separated from
+  the muon momentum. The fraction is lower at 5 GeV for each pair content (DSA+DSA 0.203 to 0.267
+  against 0.307 to 0.404, PF+DSA 0.159 to 0.211 against 0.217 to 0.296).
+
+`out/` holds `closure.csv` (per sample, count table against records), `steps.csv` (chi2, rms,
+spread and kept per group and step), `points.csv` (standardised fraction and remainder per point),
+`controls.csv`, `composition.csv` (share and rate per point and cell), `log.txt`, the outputs of
+the three control scripts, and `excluded_files.csv`.
+
+### LJ and vertex efficiency against the generated decay (`lj_vtx_eff/`)
+
+The AN figures of the LJ efficiency and the vertex efficiency against the generated Lxy and the
+generated dR of the dark photon's two muons, from `vtxLjEff_signal_2018` (180 samples,
+unweighted). Every efficiency here is in `baseNoLj_noTrigger`, before trigger and LJ selection,
+and for dark photons with both daughters within |eta| < 2.4, unless said otherwise:
+
+- eps_LJ = generated dark photons to muons with a mu-type LJ within dR < 0.4, over all of them;
+- eps_vtx = matched mu-type LJs with >= 2 muons whose stored vertex has chi2/ndf < 5, over all
+  matched mu-type LJs with >= 2 muons ("no vertex" and "chi2/ndf >= 5" are the other outcomes).
+
+`baseNoLj_noTrigger` is the PV filter with the object cuts of `selections.yaml` (PF muons with
+`DT + CSC hits > 3`); `baseNoLj` adds the trigger, two muons (PF or DSA) with pT > 26 GeV and
+`all cosAlpha(mu, mu) > -0.99`; `base_ljDisplacementIso_cosAlpha` (the full selection) has the
+same event cuts, no hit cut on PF muons, and the LJ cuts (pT > 30 GeV, |eta| < 2.4; muon LJs
+with >= 2 muons, isolation < 0.1, displaced). eps_LJ counts a matched mu-type LJ with any number
+of muons and eps_vtx only those with two or more, so their product is not the share of dark
+photons with an LJ that passes the vertex cut.
+
+From the repository root, with `LJEFF_DIR` a local copy of the merged outputs
+(`root://cmseos.fnal.gov//store/group/lpcmetx/SIDM/coffea_outputs/murtazas/vtxLjEff_signal_2018/`)
+and `OUTDIR` any directory for the figures:
+
+```bash
+L=sidm/studies/vertexChi2/lj_vtx_eff
+python $L/lj_vtx_eff_tables.py $LJEFF_DIR $L      # counts.csv.gz, checks.txt, checks_*.csv
+python $L/lj_vtx_eff_tests.py $L/counts.csv.gz $L      # tests.txt, test_*.csv
+python $L/lj_vtx_eff_figures.py $L/counts.csv.gz $OUTDIR --final-state 4Mu --lxy-tail 0.5
+python $L/lj_vtx_eff_figures.py $L/counts.csv.gz $OUTDIR --final-state 4Mu --tag _all_ctau
+python $L/lj_vtx_eff_lxy_slope.py $L/counts.csv.gz $L/lxy_slope_r.csv > $L/lxy_slope.txt
+python $L/lj_vtx_eff_vtx_dr.py $L/counts.csv.gz > $L/vtx_dr.txt
+```
+
+`counts.csv.gz` has one row per (sample, selection, acceptance flag, generated Lxy bin, generated
+dR bin, softer-muon pT bin) with the dark photons with and without a matched LJ and the vertex
+outcomes of the matched LJs; every table and figure below is computed from it. The figure script
+also writes every drawn point (numerator, denominator, efficiency and interval) to
+`<figure>_values.csv`; those of both runs above are committed here, the figures themselves are not.
+
+**Checks** (`checks.txt`)
+
+- Closure of `base_ljDisplacementIso_cosAlpha` against `vtx_outcome_lxy_dr/counts_lxy.csv`
+  (`vtxLxyDr_signal_2018`): exact in 122 of 180 samples; in the other 58 the counts per (Lxy bin,
+  outcome) differ by 142 in absolute sum, of 5,764,154 LJs (37 more, 105 fewer, net -68; 136 of
+  the 142 at 10 to 300 cm, 5 at 3 to 10 cm, 1 beyond 300 cm). Against `counts_gen_dr.csv.gz`
+  (`vtxGenDr_signal_2018`, which ran with `dR_outer` as corrected in PR #65, as this production
+  did) it is exact in all 180 samples, so the differences are consistent with that correction.
+- Denominator: the generated dark photons to muons equal the events passing
+  `baseNoLj_noTrigger` times 2 (4Mu) or 1 (2Mu2E) in every sample, all with two children.
+- Nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell: no cell of `baseNoLj` or of the
+  full selection has more dark photons, or more matched ones, than `baseNoLj_noTrigger`, and in
+  `baseNoLj_noTrigger` and `baseNoLj` no cell has more LJs than matched dark photons (the script
+  raises otherwise). The full selection has 4 such cells, 5 LJs in all, where a dark photon is
+  matched by more than one LJ. The full selection as run is not a subset of `baseNoLj`: it has no
+  "DT + CSC hits > 3" on PF muons, and it holds more dark photons than `baseNoLj` in 7,193 cells,
+  366,355 in all (1.8 %). So the three selections are not successive stages.
+- A NaN `vtx_chi2` would be filled into the chi2 >= 5 overflow and cannot be counted from the
+  merged outputs.
+
+**Tests** (`tests.txt`; chi2 of one common efficiency across the groups of a cell, cells with at
+least 20 entries per group and, with the expected-count rule, at least 5 passes and 5 failures
+expected per group; both versions are in the file)
+
+- 2Mu2E against 4Mu at fixed (ctau, Lxy bin): eps_LJ differs at 7 of the 18 (M, m_Zd) points
+  (p < 0.05, chi2/ndf up to 3.08; 8 of 18 and 3.17 with the expected-count rule), eps_vtx at 3
+  (up to 1.91). Figure A draws 4Mu; 2Mu2E stays in the tables.
+- Lifetimes against each other at fixed (final state, M, m_Zd, Lxy bin): chi2/ndf 31.0 for eps_LJ
+  and 6.1 for eps_vtx. Two things make it. The Lxy bins are wide, and inside one bin a longer
+  lifetime puts more decays at its far edge: keeping each lifetime sample to the Lxy bins up to
+  the one that holds its median decay (`lj_vtx_eff_common.keep_bulk`, the `--lxy-tail 0.5` of
+  Figure A, 0.605 to 0.700 of the dark photons per group) gives 3.0 and 1.6. And at a fixed Lxy
+  a shorter lifetime selects faster dark photons: with that cut and the dR and softer-muon pT bins
+  in the cells as well it is 1.35 and 1.08 (1.96 and 1.10 with the expected-count rule; 5.2 and
+  1.7 with the finer cells but no cut). Lifetimes still differ at that level, so a curve that
+  pools them is a mix, and Figure A cuts each one at its median decay.
+- m_Zd values against each other at fixed (final state, M, Lxy bin, dR bin, softer-muon pT bin),
+  lifetimes summed, summarised per mediator mass and Lxy slice (1-10, 10-100, 100-300 cm): they
+  differ in most of the 18 (p < 0.05 in 17 for eps_LJ, chi2/ndf 1.3 to 73; in 15 for eps_vtx,
+  0.5 to 21), but the cells shared by at least two m_Zd values hold only 0.075 to 0.204 of the
+  dark photons (0.004 to 0.150 with the expected-count rule). At fixed dR and softer-muon pT the
+  harder muon's pT still scales with m_Zd^2 (m^2 ~ pT1 pT2 dR^2), so opening angle and momentum
+  cannot be separated with this grid.
+
+**Figures** (`lj_vtx_eff_figures.py`; Clopper-Pearson 68 % intervals, a bin drawn only when its
+denominator holds at least 20)
+
+- Figure A (`lj_vtx_eff_vs_lxy`): eps_LJ (left) and eps_vtx (right) against the generated Lxy,
+  rows M = 200, 500 and 1000 GeV, one curve per m_Zd, 4Mu, every lifetime sample cut at its
+  median decay. The [300, 1000) cm bin has no point after that cut and is left off;
+  `lj_vtx_eff_vs_lxy_all_ctau` keeps every bin.
+- Figure B (`lj_vtx_eff_vs_gen_dr`): the same against the generated dR at M = 500 GeV, rows
+  Lxy [1, 10), [10, 100) and [100, 300) cm. At fixed m_Zd a larger dR is a slower dark photon;
+  `figure_b_soft_pt.csv` gives the softer-muon pT in each point.
+
+How to read Figure A (numbers from `lj_vtx_eff_vs_lxy_values.csv`):
+
+- eps_LJ is above 0.93 up to 30 cm at every mass point and falls beyond: at 30 to 100 cm it is
+  0.896 to 0.904 at 200 GeV, 0.828 to 0.862 at 500 GeV and 0.705 to 0.799 at 1000 GeV, at 100 to
+  300 cm 0.735 to 0.811, 0.605 to 0.724 and 0.482 to 0.615. A lighter dark photon loses more at
+  500 and 1000 GeV, and at 200 GeV beyond 100 cm.
+- eps_vtx is lower for lighter dark photons and for heavier mediators up to 30 cm (below 1 cm, 0.834
+  to 0.910 at 200 GeV and 0.618 to 0.767 at 1000 GeV). At 1.2 GeV that is mostly the opening angle
+  (`vtx_dr.txt`, all lifetimes, in the dR cells with at least 20 LJs at each of the six masses):
+  with every mediator mass given the pooled distribution of generated dR, the spread (largest minus
+  smallest eps_vtx over the six masses) goes from 0.1126 to 0.0343 below 10 cm and from 0.1380 to
+  0.0095 at 10 to 100 cm, on 0.74 and 0.78 of the LJs (over all LJs the spread is 0.1803 and
+  0.1550). At 0.25 GeV the same standardisation removes 0.62 of the spread at 10 to 100 cm (0.1225
+  to 0.0460) but only 0.41 below 10 cm (0.2584 to 0.1523). At 5 GeV the dR bins are too wide for
+  this; `dr_truth_match/mass_point_spread/` needs steps of 0.0025 there.
+- eps_vtx falls beyond 3 cm, by 0.080 to 0.156 from 3-10 to 10-30 cm, and for M = 200 GeV at 0.25
+  and 1.2 GeV by as much again or more to 30-100 cm, as more of the LJ muons are DSA (table 17 of
+  `dr_truth_match/`). Beyond 30 cm it no longer falls with M at 0.25 GeV (0.437 to 0.489). At 5 GeV
+  it rises again from 30-100 to 100-300 cm (0.747 to 0.794 at 200 GeV, 0.700 to 0.730 at 500 GeV,
+  0.635 to 0.642 at 1000 GeV). In the sixteen 2Mu2E samples, which include m_Zd = 5 GeV at 500 and
+  1000 GeV, the no-vertex fraction of DSA-DSA pairs falls with the radius (table 19 there, pattern
+  (b) in `fit_failure/`). At 5 GeV and M = 100 to 200 GeV, though, most DSA-DSA pairs without a
+  vertex are cut at 15 cm in both final states (0.741 in 4Mu and 0.686 in the wide-pair 2Mu2E set,
+  of the opposite-charge DSA-DSA LJs without a vertex; `lj_distance` above), so the rise in this 4Mu
+  figure is not explained here.
+
+**Why eps_LJ falls faster beyond 30 cm at large M** (`lj_vtx_eff_lxy_slope.py`, `lxy_slope.txt`;
+`pt_eta_pilot/`)
+
+For m_Zd = 1.2 GeV and generated dR 0.02 to 0.05 (the population of `mass_point_spread/`), with
+eps the dark photons with an LJ in a selection over all dark photons in `baseNoLj_noTrigger`, and
+r = eps[30, 100) / eps[10, 30), at M = 200, 500, 800 and 1000 GeV:
+
+| | 200 | 500 | 800 | 1000 |
+|---|---|---|---|---|
+| eps_LJ at 10-30 cm | 0.972 | 0.969 | 0.970 | 0.966 |
+| eps_LJ at 30-100 cm | 0.911 | 0.853 | 0.787 | 0.759 |
+| r, `baseNoLj_noTrigger` | 0.938 | 0.881 | 0.812 | 0.786 |
+| r, `baseNoLj` (trigger and event cuts) | 0.879 | 0.769 | 0.712 | 0.637 |
+| r, `base_ljDisplacementIso_cosAlpha` | 0.723 | 0.581 | 0.500 | 0.440 |
+
+The three rows of r are each against all dark photons, not successive stages (Checks above).
+The fall gets steeper with M already in the LJ reconstruction. It is not the pooling of
+lifetimes: the longest lifetime alone gives 0.904, 0.829, 0.753 and 0.727 at 30-100 cm, and its
+decays sit nearer 30 cm at 1000 GeV than at 200 GeV, which with an efficiency falling in Lxy
+raises the 1000 GeV value, not lowers it. It is not mainly the softer muon's pT: inside
+the 20-50 GeV bin r is still 0.941, 0.871, 0.757 and 0.712, and standardised to one softer-muon
+pT mix the 200-to-1000 spread of r is 0.166 against 0.152 before (in the full selection 0.204
+against 0.283). And it is not
+the dark photon's pT: `pt_eta_pilot/` adds the dark photon's generated pT and |eta| to the
+histogram for six 4Mu samples (M = 200, 500 and 1000 GeV, the two longest lifetimes each, run
+locally; summed over the new axes they close exactly on `counts.csv.gz`). There eps_LJ at 30 to
+100 cm is 0.905, 0.837 and 0.739 at 200, 500 and 1000 GeV; at pT 100 to 200 GeV it is still
+0.906, 0.844 and 0.727, and at fixed M it does not fall with pT (at 1000 GeV it rises from 0.617
+at 50-100 GeV to 0.769 at 200-300 GeV). Nor is it the direction: in the cells of pT and |eta|
+that 200 and 1000 GeV share (0.55 of the 1000 GeV dark photons), the 200 GeV efficiencies
+applied to the 1000 GeV dark photons give 0.860, against 0.719 +- 0.008 observed, so the pT and
+|eta| mix accounts for 0.013 of the 0.153 difference in those cells. What fixing pT and |eta|
+leaves free is the harder muon's pT inside the wide bins, the decay's
+longitudinal position and the other dark photon of the event. The pilot's script holds its run
+command; `pt_eta.txt` has its tables.
+
+**Limits**
+
+- Signal MC of 2018 only, unweighted counts; nothing here is a statement about data.
+- The match is geometric (dR < 0.4 between the dark photon and the LJ), not a match of the LJ's
+  muons to the daughters; `dr_truth_match/` does that for sixteen 2Mu2E samples.
+- The Lxy, dR and pT bins are wide; inside a bin the shape depends on the lifetime and the mass
+  point (the lifetime test).
+- The binomial errors treat the two dark photons of a 4Mu event as independent.
 
 ### Slides (`slides/`)
 

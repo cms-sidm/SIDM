@@ -33,7 +33,7 @@ m_med_GeV
 1000.0        7224      7725    0.96456     0.76065 0.78859 0.00534
   chi2 of one common r over M >= 200 GeV: 2791.8/3
 
-baseNoLj (with the trigger), final states summed:
+baseNoLj (trigger and event cuts), final states summed:
            n_10_30  n_30_100  eps_10_30  eps_30_100       r   r_err
 m_med_GeV                                                          
 100.0        24314     33105    0.31829     0.26911 0.84549 0.01103
@@ -44,7 +44,7 @@ m_med_GeV
 1000.0       10127     11312    0.35499     0.22604 0.63676 0.01398
   chi2 of one common r over M >= 200 GeV: 950.5/3
 
-baseNoLj (with the trigger), final states 2Mu2E:
+baseNoLj (trigger and event cuts), final states 2Mu2E:
            n_10_30  n_30_100  eps_10_30  eps_30_100       r   r_err
 m_med_GeV                                                          
 100.0         9273     13170    0.07473     0.07251 0.97030 0.04660
@@ -55,7 +55,7 @@ m_med_GeV
 1000.0        2903      3587    0.03755     0.02007 0.53459 0.08008
   chi2 of one common r over M >= 200 GeV: 64.6/3
 
-baseNoLj (with the trigger), final states 4Mu:
+baseNoLj (trigger and event cuts), final states 4Mu:
            n_10_30  n_30_100  eps_10_30  eps_30_100       r   r_err
 m_med_GeV                                                          
 100.0        15041     19935    0.46845     0.39900 0.85173 0.01047

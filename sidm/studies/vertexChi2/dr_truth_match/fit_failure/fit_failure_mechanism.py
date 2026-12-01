@@ -4,7 +4,7 @@ transverse circles of the two tracks cross.
 usage: python fit_failure_mechanism.py IN_DIR OUT_DIR
 
 IN_DIR is the group-area directory vertexChi2_fit_failure_inputs/dsa_pair_fit/, holding
-- aodsim/oracle1.parquet: every DSA-DSA pair of the one AODSIM sample (4Mu_500GeV_1p2GeV_19mm,
+- aodsim/oracle1.parquet: every DSA-DSA pair of the one AODSIM sample (4Mu_500GeV_1p2GeV_19p0mm,
   16,565 events) refitted by the instrumented producer (aodsim/ next to this script): emu_stored
   (its outcome), nano_stored (the outcome stored in the NanoAOD of the same events), the two
   vertex positions (x, y, z and nx, ny, nz);
@@ -14,7 +14,8 @@ IN_DIR is the group-area directory vertexChi2_fit_failure_inputs/dsa_pair_fit/, 
   perpendicular to that; touncross_* the reverse for crossing pairs;
 - harness/base_pairs.tsv: the refit, as produced, of the 2Mu2E pairs below;
 - t12_pairs.parquet and P_2mu2e_annot.parquet: the 25,368 DSA-DSA mu-type LJs of the sixteen
-  2Mu2E samples whose two DSA tracks come within 15 cm (no_vtx, region, ang = opening angle,
+  2Mu2E samples (opposite charge) whose emulated TTMD distance (lj_distance.py) is at most
+  15 cm (no_vtx, region, ang = opening angle,
   nocross = the transverse circles do not cross), with the generated daughters (d1_*, d2_*) and
   the two leading reconstructed muons (m0_*, m1_*).
 

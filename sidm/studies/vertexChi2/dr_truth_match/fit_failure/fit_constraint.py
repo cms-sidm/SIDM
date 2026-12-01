@@ -5,14 +5,14 @@ usage: python fit_constraint.py IN_DIR OUT_DIR
 The dimuon-vertex producer fits a pair with KalmanVertexFitter, whose SequentialVertexFitter
 (CMSSW_10_6_29) starts every iteration from the linearisation point with an isotropic error of
 100 cm (a constraint), and tests convergence on the transverse shift of the vertex (0.01 cm, at
-most 10 iterations). In transverse units a constraint along a pair of polar angle theta is
-weaker by sin(theta), and scaling every track error of a pair by f is the same fit as the
+most 10 iterations). In transverse units that constraint is 100 sin(theta) cm for a pair at
+polar angle theta, tighter for the endcap pairs, and scaling every track error of a pair by f is the same fit as the
 constraint tightened by f. The refits below (fit_harness/: the fitter run on stored track
 parameters) change those strengths and compare the failing fraction of endcap and barrel pairs.
 
 IN_DIR is the group-area directory vertexChi2_fit_failure_inputs/dsa_pair_fit/, holding
-- t12_pairs.parquet: the 25,368 DSA-DSA mu-type LJs of the sixteen 2Mu2E samples with Lxy <= 15 cm
-  of ... the pair distance (rowid, region barrel / endcap / overlap, ab = opening-angle bin,
+- t12_pairs.parquet: the 25,368 DSA-DSA mu-type LJs of the sixteen 2Mu2E samples (opposite charge) whose emulated TTMD distance
+  (lj_distance.py) is at most 15 cm (rowid, region barrel / endcap / overlap, ab = opening-angle bin,
   cross = whether the transverse circles of the two tracks cross, no_vtx = stored outcome);
 - m16_all_dd.parquet: per LJ (rowid) sth, sin of the polar angle of the pair's summed momentum
   (aod_Q.parquet holds the same for the AODSIM pairs);
@@ -24,7 +24,7 @@ IN_DIR is the group-area directory vertexChi2_fit_failure_inputs/dsa_pair_fit/, 
   error times f);
 - aodsim/aod_Q.parquet and aodsim/aod_<variant>_pairs.tsv: the same refits of the 9,907
   opposite-charge DSA-DSA pairs within dR < 0.4 of the one AODSIM sample
-  (4Mu_500GeV_1p2GeV_19mm), with the full covariances.
+  (4Mu_500GeV_1p2GeV_19p0mm), with the full covariances.
 A pair fails when its refit stores no vertex (stored == 0).
 
 Endcap minus barrel is taken at fixed opening angle and crossing flag: cell differences weighted

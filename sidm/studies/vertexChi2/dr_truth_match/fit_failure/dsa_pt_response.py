@@ -13,7 +13,7 @@ IN_DIR is the group-area directory vertexChi2_fit_failure_inputs/dsa_pt_response
   LJ pT and, in 4Mu, the four-muon mass;
 - run3_2022/*.parquet, run3_2024/*.parquet: the same per-muon rows for the Run 3 samples (d_sel =
   S1);
-- redsa_a.tsv: the DSA muons of the one AODSIM sample (4Mu_500GeV_1p2GeV_19mm), generated pT
+- redsa_a.tsv: the DSA muons of the one AODSIM sample (4Mu_500GeV_1p2GeV_19p0mm), generated pT
   100 to 500 GeV, reconstructed again: dsa_* stored, re_* re-run with the DSA configuration,
   std_* with the standard standalone seeds, srf_* with seed refit; *_seed* the seed's momentum,
   charge and hit count;

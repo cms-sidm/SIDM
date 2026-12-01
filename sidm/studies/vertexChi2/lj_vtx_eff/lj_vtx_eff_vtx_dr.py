@@ -3,7 +3,8 @@
 usage: python lj_vtx_eff_vtx_dr.py COUNTS_CSV > vtx_dr.txt
 
 COUNTS_CSV is counts.csv.gz of this folder. As in Figure A: 4Mu, baseNoLj_noTrigger, dark photons
-with both daughters in |eta| < 2.4, every lifetime sample, and
+with both daughters in |eta| < 2.4, but every lifetime sample in full (Figure A keeps each lifetime
+only up to the Lxy bin of its median decay, --lxy-tail 0.5), and
 eps_vtx = n_lj_pass / (n_lj_no_vertex + n_lj_pass + n_lj_chi2_ge5), the matched mu-type LJs with
 two or more muons whose stored vertex has chi2/ndf < 5.
 
