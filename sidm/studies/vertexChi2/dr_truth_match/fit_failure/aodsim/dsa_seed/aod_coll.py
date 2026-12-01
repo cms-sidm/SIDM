@@ -10,6 +10,7 @@ chi2/ndof, and for track collections with a TrackExtra in AOD the momentum and p
 innermost and outermost hit. Plus the reco::Muon whose outer track is the matched standAloneMuons
 or whose inner track is the matched generalTrack (types and track pts).
 """
+# pylint: disable=import-error  # CMSSW_10_6_29 (FWLite, cmsRun) modules
 import sys, math
 import ROOT
 ROOT.gROOT.SetBatch(True)

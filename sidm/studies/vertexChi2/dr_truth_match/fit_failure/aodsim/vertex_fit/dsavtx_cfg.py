@@ -1,3 +1,4 @@
+# pylint: disable=import-error  # CMSSW_10_6_29 (FWLite, cmsRun) modules
 import FWCore.ParameterSet.Config as cms
 from FWCore.ParameterSet.VarParsing import VarParsing
 opts = VarParsing('analysis')

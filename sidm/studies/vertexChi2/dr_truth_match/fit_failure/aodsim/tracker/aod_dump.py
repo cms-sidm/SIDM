@@ -10,6 +10,7 @@ innerTrack index, numberOfMatches, station count, segment matches as (rawId, x, 
 standAloneMuons; dsa = displacedStandAloneMuons with their valid DT/CSC hits (rawId, local x, y);
 pf = PF candidates with |pdgId| 13, or charged with a track index among the dumped tracks.
 """
+# pylint: disable=import-error  # CMSSW_10_6_29 (FWLite, cmsRun) modules
 import json
 import math
 import sys

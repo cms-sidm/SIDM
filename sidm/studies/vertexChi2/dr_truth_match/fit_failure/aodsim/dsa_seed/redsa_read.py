@@ -6,6 +6,7 @@ sign, and number of hits; the momentum at the innermost hit (TrackExtra).
 
 usage: python redsa_read.py OUT.tsv FILE [FILE ...]
 """
+# pylint: disable=import-error  # CMSSW_10_6_29 (FWLite, cmsRun) modules
 import sys, math
 import ROOT
 ROOT.gROOT.SetBatch(True)

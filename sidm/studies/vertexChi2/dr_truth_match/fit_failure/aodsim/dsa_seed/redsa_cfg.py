@@ -8,6 +8,7 @@ Producers (all from the stock 10_6 configuration, RecoMuon/Configuration/python/
   reDsaSeedRefit = displacedStandAloneMuons with DoSeedRefit = True on reDsaSeeds     -- second variant
 usage: cmsRun redsa_cfg.py inputFiles=... outputFile=... maxEvents=N
 """
+# pylint: disable=import-error  # CMSSW_10_6_29 (FWLite, cmsRun) modules
 import FWCore.ParameterSet.Config as cms
 from FWCore.ParameterSet.VarParsing import VarParsing
 from Configuration.Eras.Era_Run2_2018_cff import Run2_2018
