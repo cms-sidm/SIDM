@@ -1,0 +1,114 @@
+{
+  "two_mu": {
+    "query_count": 214,
+    "query_sha256": "990cfe5aef2225cd48d480549e47e54145ae92ceb60ac0cd1ab72d099fc3d113",
+    "count_sha256": "8dd9279accf47759a8b1d811a067fcb35bdc437e0e2dc17260a3c291f31a4ecb",
+    "archived_cache_sha256": "c193ef6ee86b27de0af940352cdb898f7d84a4ee69d3e6eda01d3c6176c0ff1f",
+    "archived_audit_sha256": "64e64cb53f4c0312a906d2fbb0d2fb9552bf87f1b79f8913a1d2d7a835bdfc5b",
+    "prior_public_DD_controls": [
+      {
+        "isolation_boundary": 2.0,
+        "region": "C",
+        "count": 42
+      },
+      {
+        "isolation_boundary": 5.0,
+        "region": "C",
+        "count": 46
+      },
+      {
+        "isolation_boundary": 2.0,
+        "region": "D",
+        "count": 4
+      },
+      {
+        "isolation_boundary": 2.0,
+        "region": "B",
+        "count": 10
+      },
+      {
+        "isolation_boundary": 5.0,
+        "region": "D",
+        "count": 0
+      },
+      {
+        "isolation_boundary": 5.0,
+        "region": "B",
+        "count": 0
+      }
+    ]
+  },
+  "four_mu": {
+    "query_count": 327,
+    "query_sha256": "01b594c5b6402ba2fdeb2b33dcf80ca23187fd1d7d4fa65490f20413e7c7f383",
+    "count_sha256": "0762244cdb5f71b4e5dacfd1d71cae075871341d1d4daec4a433d0ea344d2370",
+    "archived_cache_sha256": "a9cd48b0f041ed43ac21e88c16ae4762d7689b55d7213987dfe571e908675b7a",
+    "archived_audit_sha256": "25a52e4fb9eef098ff557649da9a88b19a8606116a23b657c432f6ce0adaad8f"
+  },
+  "review": {
+    "query_count": 288,
+    "query_sha256": "2aab4af084c561af544debff8562fd256d8ae847014dbf426c03145de9ffd61d",
+    "count_sha256": "ca71a4d69a0f25ecf37a7800551f66dfc23f7c399f414aaac5c482bac1344e4f",
+    "archived_cache_sha256": "bdd46828a64a9eaa83c28ff27afd4f56c758d0a3d23c3e917c7f4097012e742d",
+    "archived_audit_sha256": "eb4add13d2b435221ad306053c7bdd2e34d851e9090d674f22926c2db9bed757",
+    "policy": {
+      "name": "all120_regionwise_relative_or_absolute",
+      "relative_threshold": 0.1,
+      "absolute_signal_threshold": 1.0,
+      "relative_background_epsilon": 1e-08,
+      "combination": "For each ABCD region: valid relative maxS/B<0.1 OR finite nonnegative all120 maxS<1; AND all four regions",
+      "signal_hypotheses": 120,
+      "all_lifetimes_retained": true,
+      "nominal_DD_forbidden": true,
+      "mass_window": [
+        150.0,
+        400.0
+      ]
+    },
+    "boundaries": {
+      "angular": [
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        2.2,
+        2.4,
+        2.6,
+        2.7,
+        2.8,
+        2.9,
+        3.0,
+        3.05,
+        3.1,
+        3.141592653589793
+      ],
+      "isolation": [
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.25,
+        0.3,
+        0.4,
+        0.5,
+        0.75,
+        1.0,
+        2.0
+      ]
+    }
+  },
+  "production_DATA_sha256": "a3cde2fd82e71ef47f8e97d5eba577cc44e90eabe930e1c8ba931ce21a61b231",
+  "nominal": {
+    "count_sha256": "37543fd6a6abbe6de991aedfecd82fbc46034ce893a7a4ed956be5f609fae4c7",
+    "archived_cache_sha256": "b3f740a582a04df3e2dfa72d23a7b64a39fdeb6be512f6fa5234182a9b5410a0"
+  },
+  "description": "Fingerprints of the reviewed 05 and 06 releases. Query digests cover ordered physical rectangle keys. Count digests cover every key and its exact observed count. Only the six pre-existing 2mu2e nominal controls are supplied as observations.",
+  "05_historical_documents": {
+    "manifest_sha256": "10c57945c48b69d347c4b66e84188043e98340230f8bdb0fdaa1583672d8f7af",
+    "document_sha256": {
+      "LLP_EXO_DongyubLee_SIDM_update_Nov_06_2026.pdf": "58e94fd7afc2a36a265e9a604d34bb13b518acbf08a596a43ada99c0e384fdd6",
+      "meeting_saved_closed_caption_11.04.txt": "5ac59238ac54130d23b380cfbb6f96a8a8d041eb0ee558b89bb327ec3af18ccc",
+      "uncertainty example.png": "8404326fbafab4e2d3c61dab79ab55fa8c2972f299df21f6d97cbe1fb7603619"
+    }
+  }
+}
