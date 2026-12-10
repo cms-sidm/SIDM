@@ -157,20 +157,14 @@ base: &base
     - *evt_base
     - "2mu2e"
 
-# The analysis channels of the limits (sidm/studies/limit_plotting, sidm/studies/systematics):
-# the 2mu2e and 4mu categories with the MET filters. Isolation, |dphi|, displacement and
-# m_LJLJ are axes of the abcd6d_* histograms, which shape_tools slices into regions A to D.
+# The analysis channels of the limits (sidm/studies/systematics): the 2mu2e and 4mu categories,
+# under the names of the systematics campaigns. Isolation, |dphi|, displacement and m_LJLJ are
+# axes of the abcd6d_* histograms, which shape_tools slices into regions A to D.
 SR_2mu2e:
   <<: *2mu2e
-  evt_cuts:
-    - *evt_2mu2e
-    - "pass flags"
 
 SR_4mu:
   <<: *4mu
-  evt_cuts:
-    - *evt_4mu
-    - "pass flags"
 
 # add LJ iso, displacement, and lj-lj dPhi
 base_sr: &base_sr
@@ -1568,14 +1562,12 @@ lj_cr_Z_to_mumugamma: &lj_cr_Z_to_mumugamma
   <<: *base_ljObjCut
   evt_cuts:
     - *evt_baseNoLj
-    - "pass flags"
     - ">=1 Z->mumugamma probe photon"
 
 lj_cr_JPsi_to_mumu: &lj_cr_JPsi_to_mumu
   <<: *base_ljObjCut
   evt_cuts:
     - *evt_baseNoLj
-    - "pass flags"
     - ">=1 J/psi probe dimuon"
 
 # the version a data campaign reads: only probes without another lepton jet of the signal
@@ -1584,14 +1576,12 @@ lj_cr_Z_to_mumugamma_alone: &lj_cr_Z_to_mumugamma_alone
   <<: *base_ljObjCut
   evt_cuts:
     - *evt_baseNoLj
-    - "pass flags"
     - ">=1 Z->mumugamma probe photon alone"
 
 lj_cr_JPsi_to_mumu_alone: &lj_cr_JPsi_to_mumu_alone
   <<: *base_ljObjCut
   evt_cuts:
     - *evt_baseNoLj
-    - "pass flags"
     - ">=1 J/psi probe dimuon alone"
 
 # The prompt muons of the DSA-muon reconstruction study (sidm/studies/systematics/
