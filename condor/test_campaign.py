@@ -8,8 +8,8 @@ Run from the repository root:
 Covers loading and validating the campaign configs, the condor_submit,
 make_job_args.py and merge command lines built from them, the files-per-job cap,
 the refusal of collision data unless a config allows it, which samples a full or a
-partial merge takes, and the bookkeeping of retry rounds and of input files that
-keep failing, with synthetic fixtures.
+partial merge takes, the bookkeeping of retry rounds and of input files that
+keep failing, and which failed chunks retry takes, with synthetic fixtures.
 """
 
 import copy
@@ -307,6 +307,37 @@ def test_bookkeeping():
         check("no list, no files", campaign.read_file_list(os.path.join(tmp, "absent.txt")) == set())
 
 
+def test_retry_selection():
+    """retry leaves chunks that need a human alone; --include-removed takes those removed by
+    condor_rm, but never a deterministic python error"""
+    def result(state, auto):
+        return campaign.cl.ChunkResult(sample="S", chunk=0, key="S_0", state=state, auto_retryable=auto)
+    removed = result(campaign.cl.REMOVED, False)
+    code_bug = result(campaign.cl.CODE_BUG, False)
+    timeout = result(campaign.cl.UNKNOWN, True)
+    check("removed: not retried by default", not campaign.retryable(removed))
+    check("removed: retried with --include-removed", campaign.retryable(removed, include_removed=True))
+    check("code bug: never retried", not campaign.retryable(code_bug, include_removed=True))
+    check("transient failure: retried", campaign.retryable(timeout) and campaign.retryable(timeout, True))
+    args = campaign.build_parser().parse_args(["x", "retry", "--submit", "--include-removed"])
+    check("retry takes --include-removed", args.include_removed and args.submit)
+
+
+def test_keep_files():
+    """retry drops the file a chunk failed on in every attempt, unless --keep-files (a code bug since
+    fixed, not an unreadable file)"""
+    saved = campaign.failing_file
+    campaign.failing_file = lambda result: "root://eos//store/x.root"
+    try:
+        r = campaign.cl.ChunkResult(sample="S", chunk=0, key="S_0", state=campaign.cl.UNKNOWN, auto_retryable=True)
+        check("the file failing every attempt is dropped", campaign.file_to_drop(r) == "root://eos//store/x.root")
+        check("--keep-files keeps it", campaign.file_to_drop(r, keep_files=True) is None)
+    finally:
+        campaign.failing_file = saved
+    args = campaign.build_parser().parse_args(["x", "retry", "--keep-files"])
+    check("retry takes --keep-files", args.keep_files and not args.submit)
+
+
 if __name__ == "__main__":
     test_configs_load()
     test_validation()
@@ -316,5 +347,7 @@ if __name__ == "__main__":
     test_merge()
     test_make_job_args()
     test_bookkeeping()
+    test_retry_selection()
+    test_keep_files()
     print(f"{_PASS} passed, {_FAIL} failed")
     sys.exit(1 if _FAIL else 0)
