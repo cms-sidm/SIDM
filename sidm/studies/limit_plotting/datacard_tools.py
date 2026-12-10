@@ -192,54 +192,12 @@ CAMPAIGNS = {
              "observable. No abcd_region axis at all -- the counting and ABCD "
              "helpers keyed on it do not apply; use shape_tools.collect_6d instead.",
     ),
-    "systematics_v1": Campaign(
-        name="systematics_v1",
-        # condor/campaign_configs/systematics_v1.yaml merges signal and background
-        # into one directory, so both are read from it and told apart by name
-        # (parse_signal_name); it has no data.
-        bkg_dir=f"{_EOS_SYST}/systematics_v1",
-        signal_dir=f"{_EOS_SYST}/systematics_v1",
-        data_dir=f"{_EOS_SYST}/systematics_v1_has_no_data",
-        channels=_channels("SR_2mu2e", "SR_4mu"),
-        note="6D inclusive layout made in this repository (hists.abcd6d_hist, "
-             "SR_2mu2e/SR_4mu in selections.yaml), with the default corrections and "
-             "every weight variation on a syst axis, plus the abcd6d_*_iso_up "
-             "histograms for the jet energy uncertainty (sidm/studies/systematics). "
-             "Unlike sixd_inclusive_v1 it has no HEM electron veto and no mu_veto, "
-             "which are not defined in this repository.",
-    ),
-    "systematics_v2": Campaign(
-        name="systematics_v2",
-        # as systematics_v1: signal and background in one directory; the data in the same
-        # channels come from the campaign systematics_data_v1, read for regions B, C and D
-        # only (approved 2026-11-16; region A never read)
-        bkg_dir=f"{_EOS_SYST}/systematics_v2",
-        signal_dir=f"{_EOS_SYST}/systematics_v2",
-        data_dir=f"{_EOS_SYST}/systematics_data_v1",
-        channels=_channels("SR_2mu2e", "SR_4mu"),
-        note="systematics_v1 remade with the processor that applies the generator-filter "
-             "efficiency of the v10 signal samples (lumi * xs * gen_filter_eff, recorded in "
-             "the output metadata); same channels, histograms and samples. Data in the same "
-             "channels: systematics_data_v1, signal-plane regions B, C and D only.",
-    ),
-    "systematics_v3": Campaign(
-        name="systematics_v3",
-        # as systematics_v2; the data come from systematics_data_v2, read for regions B, C
-        # and D only (the use approved 2026-11-16; region A never read)
-        bkg_dir=f"{_EOS_SYST}/systematics_v3",
-        signal_dir=f"{_EOS_SYST}/systematics_v3",
-        data_dir=f"{_EOS_SYST}/systematics_data_v2",
-        channels=_channels("SR_2mu2e", "SR_4mu"),
-        note="systematics_v2 remade with the abcd6d_* axes on the analysis pair "
-             "(candidate_ljs, PR #71) instead of the two leading lepton jets, and with the "
-             "events selected by that pair; same channels, histograms and samples. Data in "
-             "the same channels: systematics_data_v2, signal-plane regions B, C and D only.",
-    ),
     "systematics_v4": Campaign(
         name="systematics_v4",
-        # the signal of systematics_v3 remade with the scale factor per DSA muon in the default
-        # corrections; the simulated background stays that of systematics_v3, since the limits
-        # take the background from data (it enters only as a printed comparison)
+        # the limits of sidm/studies/systematics: the signal with the default corrections,
+        # including the scale factor per DSA muon; the simulated background of systematics_v3
+        # (without that factor), since the limits take the background from data (it enters only
+        # as a printed comparison); the data in the same channels, regions B, C and D only
         bkg_dir=f"{_EOS_SYST}/systematics_v3",
         signal_dir=f"{_EOS_SYST}/systematics_v4",
         data_dir=f"{_EOS_SYST}/systematics_data_v2",

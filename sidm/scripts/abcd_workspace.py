@@ -68,11 +68,6 @@ LUMI_UNC = 1.0083                    # 0.83%, 2018 (CMS-LUM-20-001; was 2.5%)
 # --------------------------------------------------------------------------- #
 # Inputs
 # --------------------------------------------------------------------------- #
-# The one approved use of data here (2026-11-04): the 2mu2e validation regions,
-# all four ABCD regions, inside these m_ljlj windows.  Never the signal plane.
-APPROVED_VR_DATA = {"VR1": 600.0, "VR2": 600.0, "VRaux": 400.0}
-
-
 # The signal-plane data mode: region A is marked like this in the payload, which
 # carries regions B, C and D only (sidm/studies/systematics, approved 2026-11-16).
 SR_BLIND = "blinded: never read"
@@ -90,27 +85,19 @@ def blinded_sr_data(payload):
             and all(set(regions) == {"B", "C", "D"} for regions in per_channel.values()))
 
 
-def load_payload(path, allow_vr_data=False, sr_data_blinded=False):
+def load_payload(path, sr_data_blinded=False):
     """Read the JSON written by ``shape_tools.export_shapes``.
 
-    Simulation only, unless ``allow_vr_data`` is given and the payload declares
-    an approved validation region (inverted displacement, window inside its
-    approved ceiling); then ``data_obs`` is observed data from that region.
-    With ``sr_data_blinded``, a payload with the blinded signal-plane data block
-    of :func:`blinded_sr_data` is accepted as well.
+    Simulation only, unless ``sr_data_blinded`` is given: then a payload with the
+    blinded signal-plane data block of :func:`blinded_sr_data` is accepted as well.
     """
     payload = json.loads(Path(path).read_text())
     if payload.get("mc_only", False):
         return payload
     if sr_data_blinded and blinded_sr_data(payload):
         return payload
-    meta = payload.get("meta", {})
-    key, window = meta.get("region_set"), meta.get("window") or [0, float("inf")]
-    if (allow_vr_data and key in APPROVED_VR_DATA and window[1] <= APPROVED_VR_DATA[key]
-            and "inverted" in meta.get("selection", "")):
-        return payload
-    raise SystemExit(f"{path}: not marked mc_only and not approved validation-region "
-                     f"data; refusing to proceed")
+    raise SystemExit(f"{path}: not marked mc_only and not the blinded signal-plane data; "
+                     f"refusing to proceed")
 
 
 def data_background(data_regions, new_edges=None):
@@ -482,8 +469,8 @@ def write_datacard(path, ws_name, channel, point, bkg, signal, tf_model,
 # Driver
 # --------------------------------------------------------------------------- #
 def build(shapes, outdir, tf_model="global_tf", rebin="", empty_floor=None,
-          channels="", signals="", all_pairings=False, allow_vr_data=False,
-          shape_sys=None, signal_systematics=None, sr_data_blinded=False):
+          channels="", signals="", all_pairings=False, shape_sys=None,
+          signal_systematics=None, sr_data_blinded=False):
     """Write one workspace per channel plus a datacard per signal point.
 
     ``signal_systematics`` is the path of a JSON file
@@ -497,10 +484,9 @@ def build(shapes, outdir, tf_model="global_tf", rebin="", empty_floor=None,
         empty_floor=empty_floor, channels=channels, signals=signals,
         all_pairings=all_pairings)
 
-    systematics = (json.loads(Path(signal_systematics).read_text())
+    systematics = (json.loads(Path(signal_systematics).read_text(encoding="utf-8"))
                    if signal_systematics else None)
-    payload = load_payload(args.shapes, allow_vr_data=allow_vr_data,
-                           sr_data_blinded=sr_data_blinded)
+    payload = load_payload(args.shapes, sr_data_blinded=sr_data_blinded)
     from_data = sr_data_blinded and blinded_sr_data(payload)
     if sr_data_blinded and not from_data:
         raise SystemExit(f"{args.shapes}: --sr-data-blinded needs the blinded signal-plane "
@@ -620,21 +606,10 @@ def build(shapes, outdir, tf_model="global_tf", rebin="", empty_floor=None,
             note = (f"# DATA in regions B, C and D of the signal plane (approved); region A "
                     f"BLINDED, never read: its observation is the prediction B_i*sumC/sumD, "
                     f"{pred:.6g} in all. Expected limits only (--run blind)")
-            text = Path(card).read_text().replace(
+            text = Path(card).read_text(encoding="utf-8").replace(
                 "# MC ONLY: data_obs is simulation, so an unblinded run is a closure "
                 "test and not a measurement", note)
-            Path(card).write_text(text)
-    elif not payload.get("mc_only", False):
-        # observed data from an approved validation region: say so on every card
-        meta = payload["meta"]
-        note = (f"# DATA: data_obs is observed data in validation region "
-                f"{meta['region_set']}, {meta['window'][0]:g} <= m_ljlj < "
-                f"{meta['window'][1]:g} GeV (approved); not the signal region")
-        for card in written:
-            text = Path(card).read_text().replace(
-                "# MC ONLY: data_obs is simulation, so an unblinded run is a closure "
-                "test and not a measurement", note)
-            Path(card).write_text(text)
+            Path(card).write_text(text, encoding="utf-8")
     print(f"wrote {len(written)} datacards to {outdir}")
     return 0
 
@@ -650,8 +625,6 @@ def main(argv=None):
     p.add_argument("--channels", default="")
     p.add_argument("--signals", default="")
     p.add_argument("--all-pairings", action="store_true")
-    p.add_argument("--allow-vr-data", action="store_true",
-                   help="accept observed data, only from an approved validation region")
     p.add_argument("--shape-sys", type=float, default=None,
                    help="relative per-bin uncertainty on the region-A prediction, "
                         "log-normal and uncorrelated between bins (e.g. 0.2)")
@@ -663,7 +636,7 @@ def main(argv=None):
                         "only; region A's observation is the prediction (module docstring)")
     a = p.parse_args(argv)
     return build(a.shapes, a.outdir, a.tf_model, a.rebin, a.empty_floor,
-                 a.channels, a.signals, a.all_pairings, a.allow_vr_data, a.shape_sys,
+                 a.channels, a.signals, a.all_pairings, a.shape_sys,
                  a.signal_systematics, a.sr_data_blinded)
 
 
