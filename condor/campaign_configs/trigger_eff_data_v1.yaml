@@ -1,0 +1,49 @@
+# Collision data for the trigger efficiency (sidm/studies/systematics/trigger_efficiency.md, step 2):
+# the histograms of trigger_efficiency_control, i.e. a Z -> mumu tag and probe (separated muons)
+# and J/psi -> mumu pairs (collimated muons, as the dark photon of 2mu2e), with the analysis
+# triggers and the reference triggers as axes. The simulation is campaign trigger_eff_v1
+# (notebook 13); the comparison is notebook 14.
+#
+# The skimmed DoubleMuon ntuples keep only events of the analysis triggers, so they cannot measure
+# their efficiency. These are the unskimmed DoubleMuon ntuples of 2018C (llpNanoAOD_v2 in
+# data.yaml), with Mu37_TkMu27, a path of the DoubleMuon dataset, as the reference.
+#
+# Approved data use (2026-12-02, after the presentation of the simulation results, question 1 of
+# trigger_efficiency.md): the data/simulation comparison of the analysis triggers with the
+# Z -> mumu tag and probe and J/psi -> mumu pairs, against Mu37_TkMu27, on the unskimmed DoubleMuon
+# ntuples of 2018C only. The choice of the reference trigger stays open for discussion. Only the
+# _alone versions are filled, whose probes have no other lepton jet of the signal selection's
+# kinds, so no event of the signal region enters. Both histograms were judged in simulation
+# (campaign trigger_eff_v1, notebook 13, section 7, with the stricter sparse-bin rule and the
+# stress test): every region is safe. The table was first written to
+# .../trigger_eff_v1_results/safety.json; notebook 13 now writes the same table to
+# .../trigger_efficiency_results/safety.json, where notebook 14 reads it. Z -> mumu: the worst
+# signal point puts 3.3 events into the 64 million background events of the sample (binned Z 0.13).
+# J/psi -> mumu: at most 6.9 events against 10 million (binned Z 0.56), 3.8 of them against 10,800
+# pairs above a pair pT of 300 GeV (0.035%). The data step reads the outputs only through
+# systematics_study.lj_cr_data with that table.
+#
+#     python condor/campaign.py trigger_eff_data_v1 jobs
+#     python condor/campaign.py trigger_eff_data_v1 submit   # after packaging the code (condor/README.md, section 8)
+#     python condor/campaign.py trigger_eff_data_v1 status   # then retry --submit / skipped --submit until done
+#     python condor/campaign.py trigger_eff_data_v1 merge
+
+name: trigger_eff_data_v1
+chunk_dir: /store/user/$USER/sidm_condor/TriggerEffDataChunks_v1
+merged_dir: /store/user/$USER/sidm_coffea_outputs/trigger_eff_data_v1
+
+channels: [dsa_cr_Z_to_mumu_alone, dsa_cr_JPsi_to_mumu_alone]
+hist_collections: [trigger_efficiency_control]
+corrections: none
+hist_mode: weighted
+allow_data: true
+# an unskimmed file holds many more events than a skimmed one, and its chunks pass 2 GB
+request_memory: 6GB
+
+job_lists:
+  - job_args: job_args_trigger_eff_data_v1.txt
+    samples_file: samples_data_doublemuon_2018c_unskimmed.txt
+    dataset: llpNanoAOD_v2
+    location_cfg: data.yaml
+    files_per_job: 1
+    replace_xcache: true

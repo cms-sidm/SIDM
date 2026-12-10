@@ -107,6 +107,7 @@ preLj_objs["pvs"]        = lambda evts: evts.PV
 preLj_objs["bs"]         = lambda evts: evts.BS
 preLj_objs["met"]        = lambda evts: evts.MET
 preLj_objs["hlt"]        = lambda evts: evts.HLT
+preLj_objs["l1"]         = lambda evts: evts.L1
 preLj_objs["electrons"]  = lambda evts: evts.Electron
 preLj_objs["photons"]    = lambda evts: evts.Photon
 preLj_objs["muons"]      = lambda evts: evts.Muon
@@ -323,8 +324,9 @@ def dsa_probe_muons(objs, alone=False):
     charge with pT > 10 GeV, |eta| < 2.4, the same isolation, |dxy| < 0.2 cm and |dz| < 0.5 cm,
     with 71 < m(tag, probe) < 111 GeV (the Z peak, 81 to 101 GeV, and its sidebands). Nothing in
     the probe requires a standalone muon. Every tag and probe pairing counts, so a pair of two
-    tags gives two probes. The field m_tp holds m(tag, probe). With alone, only the probes
-    without another lepton jet (_alone).
+    tags gives two probes. The field m_tp holds m(tag, probe), and tag_pt and tag_eta the tag's
+    pT and eta (the trigger efficiency depends on both muons). With alone, only the probes without
+    another lepton jet (_alone).
     """
     muons = objs["muonsRaw"]
     tags = muons[muons.tightId & (muons.pt > 30) & (abs(muons.eta) < 2.4)
@@ -337,6 +339,7 @@ def dsa_probe_muons(objs, alone=False):
     keep = (pairs.t.charge != pairs.p.charge) & (m_tp > 71) & (m_tp < 111)
     probes = pairs.p[keep]
     probes["m_tp"] = m_tp[keep]
+    probes["tag_pt"], probes["tag_eta"] = pairs.t.pt[keep], pairs.t.eta[keep]
     return _alone(probes, objs) if alone else probes
 
 

@@ -1947,3 +1947,243 @@ def pixel_veto_factors(h, sf, spec=None, above=30):
         totals += (passing.sum(), per_photon, reweighted)
     out["both"] = (None, totals[1] / totals[0], totals[2] / totals[0])
     return out
+
+
+# The trigger efficiency (trigger_efficiency.md), campaign trigger_eff_v1, simulation only: the
+# signal without the trigger (channels SR_2mu2e_noTrigger and SR_4mu_noTrigger), and Z -> mumu and
+# J/psi -> mumu in the channels dsa_cr_*, whose histograms carry the analysis triggers and the
+# reference triggers as axes. The efficiency is the fraction of the signal events, or of the probes,
+# at trig_analysis = 1; for the probes, among those whose event fired the reference, Mu37_TkMu27.
+# 13_trigger_efficiency.ipynb writes its figures and the safety table to TRIGGER_RESULTS_DIR.
+TRIGGER_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v1"
+TRIGGER_RESULTS_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_efficiency_results"
+TRIGGER_SR = {"2Mu2E": "SR_2mu2e_noTrigger", "4Mu": "SR_4mu_noTrigger"}
+TRIGGER_SIGNAL_HISTS = ("trigger_sr_muons", "trigger_sr_displacement")
+TRIGGER_CR = {
+    "Z -> mumu, trigger": {**DSA_CR["Z -> mumu, DSA"], "hist": "trigger_z_probes_alone",
+                           "label": r"$Z \to \mu\mu$, analysis triggers"},
+    "J/psi -> mumu, trigger": {**DSA_CR["J/psi -> mumu, DSA"], "hist": "trigger_jpsi_probes_alone",
+                               "label": r"$J/\psi \to \mu\mu$, analysis triggers"},
+}
+TRIGGER_REFERENCE = "trig_tkmu"
+TRIGGER_PASS = ("trig_analysis", (1,))
+# the data of the trigger efficiency (campaign trigger_eff_data_v1: the histograms of TRIGGER_CR from
+# the unskimmed DoubleMuon ntuples of 2018C, read through the safety table of TRIGGER_RESULTS_DIR),
+# and where 14_trigger_corrections.ipynb writes the scale factors, their checks and its figures
+TRIGGER_DATA_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_eff_data_v1"
+TRIGGER_CORRECTIONS_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_corrections_results"
+# version 2 (campaign trigger_eff_v2, simulation only): the signal by trigger stage (the L1 seeds,
+# the paths without the L2-L1 matching) and against the dR of its two leading muons in fine bins
+TRIGGER_V2_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v2"
+TRIGGER_SIGNAL_HISTS_V2 = ("trigger_sr_dR_fine", "trigger_sr_gen_dR", "trigger_sr_levels")
+
+# EXO-21-006 (arXiv:2205.08582, section 6): the trigger efficiency of muons with a large d0, measured
+# with cosmic muons: per muon a correction of 0.99 (0.96) at d0 = 10 (100) cm, with an uncertainty of
+# about 10% (35%), correlated among its categories. Between its points, and from no correction at
+# d0 = 0, the rule here is linear in d0 and constant beyond 100 cm: one choice of a rule the paper
+# leaves open.
+EXO_D0_CM = (0.0, 10.0, 100.0)
+EXO_D0_CORRECTION = (1.0, 0.99, 0.96)
+EXO_D0_UNCERTAINTY = (0.0, 0.10, 0.35)
+
+
+def exo_d0_effect(h, edge="upper"):
+    """(yield factor, relative uncertainty) of the EXO-21-006 d0 correction on the triggered events
+    of h, the trigger_sr_displacement histogram of one signal point. Both trigger muons are taken at
+    the event's largest generated |d0| (gen_d0), at the upper (or lower) edge of its bin, and their
+    uncertainties add linearly (fully correlated): with edge "upper" an upper bound of the effect,
+    with "lower" a lower one. Events beyond the last bin take the value at its upper edge."""
+    view = h[{"trig_analysis": 1}].project("gen_d0")
+    edges = view.axes[0].edges
+    inner = edges[1:] if edge == "upper" else edges[:-1]
+    at = np.concatenate([[0.0], inner, [edges[-1]]])          # underflow, bins, overflow
+    values = view.values(flow=True)
+    correction = np.interp(at, EXO_D0_CM, EXO_D0_CORRECTION)
+    uncertainty = np.interp(at, EXO_D0_CM, EXO_D0_UNCERTAINTY)
+    total = values.sum()
+    return float((values * correction ** 2).sum() / total), float((values * 2 * uncertainty).sum() / total)
+
+
+def selection_fraction(h, selection, axis, spec=None):
+    """The fraction of the entries of h in a selection against one axis, flow bins included, in the
+    layout of probe_efficiency ({"axis", "edges", "eff", "err", "entries"}, with "selected",
+    "v_selected" and "v_entries" for total_fraction). selection is a dict of bins of other axes of
+    h, or a list of such dicts for disjoint parts (an OR of flags is the list of its combinations).
+    With spec (a TRIGGER_CR entry) after the sideband subtraction (_subtracted_view). The selected
+    entries and the others are independent, as in _passing_fraction."""
+    parts = [selection] if isinstance(selection, dict) else selection
+    view, n_all, v_all = _subtracted_view(h, spec, (axis,))
+    n_sel, v_sel = 0.0, 0.0
+    for part in parts:
+        _, n, v = _subtracted_view(h[part], spec, (axis,))
+        n_sel, v_sel = n_sel + n, v_sel + v
+    v_out = np.clip(v_all - v_sel, 0, None)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        eff = np.where(n_all != 0, n_sel / n_all, np.nan)
+        err = np.sqrt((1 - eff) ** 2 * v_sel + eff ** 2 * v_out) / np.abs(n_all)
+    return {"axis": view.axes[0], "edges": view.axes[0].edges, "eff": eff, "err": err, "entries": n_all,
+            "selected": n_sel, "v_selected": v_sel, "v_entries": v_all}
+
+
+def total_fraction(r):
+    """(fraction, uncertainty, entries) of a selection_fraction result summed over its bins"""
+    n_all, n_sel = float(np.sum(r["entries"])), float(np.sum(r["selected"]))
+    v_sel, v_all = float(np.sum(r["v_selected"])), float(np.sum(r["v_entries"]))
+    eff = n_sel / n_all
+    return eff, math.sqrt((1 - eff) ** 2 * v_sel + eff ** 2 * max(v_all - v_sel, 0.0)) / abs(n_all), n_all
+
+
+# the stages of the analysis triggers as disjoint selections of the flags of the version-2 "levels"
+# histograms (hists.TRIGGER_LEVELS), for selection_fraction
+_L1_ANY = ({"l1_dimu": 1, "l1_single": 0}, {"l1_dimu": 0, "l1_single": 1}, {"l1_dimu": 1, "l1_single": 1})
+TRIGGER_STAGES = {
+    "no L1 seed": [{"l1_dimu": 0, "l1_single": 0}],
+    "L1 seed, HLT fails": [{"trig_analysis": 0, **s} for s in _L1_ANY],
+    "L1 seed, HLT fails, passes without the L2-L1 matching": [{"trig_analysis": 0, "hlt_nol2match": 1, **s}
+                                                              for s in _L1_ANY],
+    "passes": [{"trig_analysis": 1}],
+}
+
+
+def trigger_drawable(r, max_err=0.2, min_neff=10):
+    """A copy of an efficiency result whose unreadable bins are NaN, so that they are not drawn: an
+    uncertainty above max_err, a value outside [0, 1] (possible after the sideband subtraction), or
+    fewer than min_neff effective simulated events where r gives them"""
+    eff, err = np.asarray(r["eff"], dtype=float), np.asarray(r["err"], dtype=float)
+    bad = ~np.isfinite(eff) | (err > max_err) | (eff < 0) | (eff > 1)
+    if "neff" in r:
+        bad |= np.asarray(r["neff"]) < min_neff
+    return dict(r, eff=np.where(bad, np.nan, eff), err=np.where(bad, np.nan, err))
+
+
+def trigger_categorical_ticks(ax, edges, fontsize=20):
+    """Label the bins of a categorical axis by their edges, legibly at slide size"""
+    ax.set_xticks(np.arange(len(edges)), [f"{e:g}" for e in edges], rotation=60, ha="right",
+                  rotation_mode="anchor", fontsize=fontsize)
+
+
+def trigger_map_ratio(d, s):
+    """The data/simulation ratio of two trigger_map results, in the layout of trigger_map"""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = d["eff"] / s["eff"]
+        err = np.abs(ratio) * np.hypot(d["err"] / d["eff"], s["err"] / s["eff"])
+    return dict(d, eff=ratio, err=err)
+
+
+def trigger_show_map(label, m, max_err=0.1, digits=3):
+    """Print a trigger_map result over its in-range bins, x down and y across; a bin with an
+    uncertainty above max_err prints as a dot"""
+    xs, ys = m["x"], m["y"]
+    eff, err = (np.stack([in_range(ys, row) for row in in_range(xs, m[k])]) for k in ("eff", "err"))
+    print(label, "(rows:", xs.label, "; columns:", ys.label + f"; a dot: uncertainty above {max_err:g})")
+    print(" " * 12 + "".join(f"{lo:>6g}-{hi:<5g}" for lo, hi in zip(ys.edges[:-1], ys.edges[1:])))
+    for (lo, hi), row, row_err in zip(zip(xs.edges[:-1], xs.edges[1:]), eff, err):
+        print(f"{lo:>5g}-{hi:<5g} " + "".join(f"{e:>12.{digits}f}" if u <= max_err else f"{'.':>12s}"
+                                                for e, u in zip(row, row_err)))
+
+
+def trigger_signal_inputs(directory=TRIGGER_DIR, hists=TRIGGER_SIGNAL_HISTS):
+    """{"2Mu2E" or "4Mu": {point: {name: hist}}}: the histograms hists (TRIGGER_SIGNAL_HISTS, or
+    TRIGGER_SIGNAL_HISTS_V2 for version 2) of each signal point in its channel without the trigger,
+    at the 1 fb reference (datacard_tools.read_coffea). Stops at a data sample: this reads
+    simulation."""
+    out = {final_state: {} for final_state in TRIGGER_SR}
+    for url in list_coffea(directory):
+        for sample, o in dt.read_coffea(url).items():
+            if not dt.is_simulation(sample, o):
+                raise ValueError(f"{url}: {sample} is data; the trigger study reads simulation only")
+            point = dt.parse_signal_name(sample)
+            if point is None:
+                continue
+            channel = TRIGGER_SR[point["final_state"]]
+            out[point["final_state"]][sample] = {name: o["hists"][name][{"channel": channel}]
+                                                 for name in hists}
+    return out
+
+
+def _passing_fraction(values, variances, passing):
+    """(eff, err, entries, neff) per row of flow=True arrays whose last axis is the passing axis
+    (passing: its passing bins); passing and failing entries are independent"""
+    is_pass = np.isin(np.arange(values.shape[-1]), passing)
+    n_pass, n_all = values[..., is_pass].sum(axis=-1), values.sum(axis=-1)
+    v_pass, v_fail = variances[..., is_pass].sum(axis=-1), variances[..., ~is_pass].sum(axis=-1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        eff = np.where(n_all > 0, n_pass / n_all, np.nan)
+        err = np.sqrt((1 - eff) ** 2 * v_pass + eff ** 2 * v_fail) / n_all
+        neff = np.where(v_pass + v_fail > 0, n_all ** 2 / (v_pass + v_fail), 0.0)
+    return eff, err, n_all, neff
+
+
+def trigger_efficiency(h, axis=None, passing=TRIGGER_PASS):
+    """The fraction of the entries of h that pass (passing: an axis and its passing bins, the
+    analysis triggers by default) against one axis, flow bins included, or in total (axis None):
+    {"axis", "edges", "eff", "err", "entries", "neff"}, in the layout of probe_efficiency; neff is
+    the effective number of simulated events"""
+    name, bins = passing
+    view = h.project(axis, name) if axis else h.project(name)
+    values, variances = view.values(flow=True), view.variances(flow=True)
+    eff, err, entries, neff = _passing_fraction(values, variances, bins)
+    if axis is None:
+        return {"eff": float(eff), "err": float(err), "entries": float(entries), "neff": float(neff)}
+    return {"axis": view.axes[0], "edges": view.axes[0].edges, "eff": eff, "err": err,
+            "entries": entries, "neff": neff}
+
+
+def trigger_signal_sum(inputs, final_state, name, select=None):
+    """The histogram name summed over the points of final_state (each at 1 fb), or over those
+    that select(parsed point) accepts; None if there are none"""
+    hists = [per[name] for point, per in inputs[final_state].items()
+             if select is None or select(dt.parse_signal_name(point))]
+    return functools.reduce(operator.add, hists) if hists else None
+
+
+def trigger_signal_table(inputs):
+    """One row per signal point: its grid coordinates, the selected events at 1 fb, their
+    effective number of simulated events, and the efficiency of the analysis triggers after the
+    offline selection, with its uncertainty"""
+    rows = []
+    for final_state, points in inputs.items():
+        for point, per in sorted(points.items()):
+            p = dt.parse_signal_name(point)
+            r = trigger_efficiency(per["trigger_sr_muons"])
+            rows.append({"final state": final_state, "point": point, "m_b": p["m_mediator"],
+                         "m_zd": p["m_darkphoton"], "ctau_mm": p["ctau"], "events_1fb": r["entries"],
+                         "neff": r["neff"], "eff": r["eff"], "err": r["err"]})
+    return rows
+
+
+def _subtracted_view(h, spec, axes):
+    """(view, values, variances) of h projected on axes, flow bins included: with spec (a
+    TRIGGER_CR entry) the mass peak less its sidebands scaled to the peak's width, as in
+    probe_efficiency; without, h itself"""
+    if spec is None:
+        view = h.project(*axes)
+        return view, view.values(flow=True), view.variances(flow=True)
+    (p_lo, p_hi), sidebands = spec["peak"], spec["sidebands"]
+    k = (p_hi - p_lo) / sum(hi - lo for lo, hi in sidebands)
+    peak = mass_window(h, spec["mass"], p_lo, p_hi).project(*axes)
+    side = sum(mass_window(h, spec["mass"], lo, hi).project(*axes) for lo, hi in sidebands)
+    return (peak, peak.values(flow=True) - k * side.values(flow=True),
+            peak.variances(flow=True) + k * k * side.variances(flow=True))
+
+
+def trigger_map(h, x, y, spec=None, passing=TRIGGER_PASS):
+    """The passing fraction against two axes x and y, flow bins included: {"x", "y", "eff", "err",
+    "entries"}. With spec (a TRIGGER_CR entry) h is a probe histogram and the background under the
+    mass peak is subtracted with the sidebands (_subtracted_view)."""
+    name, bins = passing
+    view, values, variances = _subtracted_view(h, spec, (x, y, name))
+    eff, err, entries, _ = _passing_fraction(values, variances, bins)
+    return {"x": view.axes[0], "y": view.axes[1], "eff": eff, "err": err, "entries": entries}
+
+
+def trigger_reference_views(h):
+    """{"no reference", "IsoMu24", "Mu37_TkMu27"}: a probe histogram with no condition on the
+    reference triggers, and with the event firing each of them, the reference axes summed. The
+    J/psi histograms carry no IsoMu24 axis, so they give the first and the last only."""
+    refs = [a for a in ("trig_isomu24", "trig_tkmu") if a in h.axes.name]
+    out = {"no reference": h[{a: sum for a in refs}]}
+    for label, axis in (("IsoMu24", "trig_isomu24"), ("Mu37_TkMu27", "trig_tkmu")):
+        if axis in refs:
+            out[label] = h[{axis: 1, **{a: sum for a in refs if a != axis}}]
+    return out

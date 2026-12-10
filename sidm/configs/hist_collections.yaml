@@ -1334,6 +1334,27 @@ dsa_prompt_probes: &dsa_prompt_probes
 dsa_prompt_probes_z:
   - "dsa_cr_z_probes_alone"
 
+# The trigger efficiency (sidm/studies/systematics/trigger_efficiency.md). The signal without the
+# trigger, against its muons and its generated displacement (channels SR_2mu2e_noTrigger and
+# SR_4mu_noTrigger): simulation only, never in a data campaign.
+trigger_efficiency_signal:
+  - "trigger_sr_muons"
+  - "trigger_sr_displacement"
+
+# Z -> mumu and J/psi -> mumu against a reference trigger (channels dsa_cr_Z_to_mumu_alone and
+# dsa_cr_JPsi_to_mumu_alone), in data and simulation
+trigger_efficiency_control:
+  - "trigger_z_probes_alone"
+  - "trigger_jpsi_probes_alone"
+
+# the trigger efficiency, version 2 (trigger_efficiency.md), simulation only: the signal by
+# trigger stage (the L1 seeds of the analysis triggers, the paths without the L2-L1 matching), and
+# against the dR of its two leading muons in fine bins below 0.1, reconstructed and generated
+trigger_efficiency_signal_v2:
+  - "trigger_sr_dR_fine"
+  - "trigger_sr_gen_dR"
+  - "trigger_sr_levels"
+
 # the probes of the control samples in simulation with the scale factors of the lepton-jet
 # constituents applied to each passing probe (an sf axis), against data in the same bins: the
 # lepton-jet reconstruction and selection with the corrections applied (lj_reco_efficiency.md,

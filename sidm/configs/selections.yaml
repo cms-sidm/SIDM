@@ -166,6 +166,27 @@ SR_2mu2e:
 SR_4mu:
   <<: *4mu
 
+# The same channels without the trigger, for the trigger efficiency of the signal
+# (sidm/studies/systematics/trigger_efficiency.md; the trigger_efficiency_signal histograms).
+# Simulation only: never run them on data.
+SR_2mu2e_noTrigger:
+  <<: *2mu2e
+  evt_cuts:
+    - &evt_base_noTrigger
+      - *evt_pv_cuts
+      - ">=2 muons (pf or dsa) pT > 26 GeV"
+      - "all cosAlpha(mu, mu) > -0.99"
+      - ">=2 LJs"
+    - "2mu2e"
+    - "pass flags"
+
+SR_4mu_noTrigger:
+  <<: *4mu
+  evt_cuts:
+    - *evt_base_noTrigger
+    - "4mu"
+    - "pass flags"
+
 # add LJ iso, displacement, and lj-lj dPhi
 base_sr: &base_sr
   obj_cuts: &obj_sr
@@ -1585,10 +1606,12 @@ lj_cr_JPsi_to_mumu_alone: &lj_cr_JPsi_to_mumu_alone
     - ">=1 J/psi probe dimuon alone"
 
 # The prompt muons of the DSA-muon reconstruction study (sidm/studies/systematics/
-# lj_reco_efficiency.md), simulation only. No trigger: the trigger axes of their histograms
-# (hists.trigger_axes) compare the analysis triggers, which need a standalone muon on both legs,
-# with IsoMu24 and Mu37_TkMu27. The lepton jets are built as in base_ljObjCut, for the condition
-# on other lepton jets (objects._alone).
+# lj_reco_efficiency.md), also the control samples of the trigger efficiency (trigger_efficiency.md).
+# Judged in simulation first; data only for the approved uses that the data campaign configs name
+# (dsa_prompt_data_v1, dsa_prompt_data_v2, trigger_eff_data_v1). No trigger: the trigger axes of
+# their histograms (hists.trigger_axes) compare the analysis triggers, which need a standalone
+# muon on both legs, with IsoMu24 and Mu37_TkMu27. The lepton jets are built as in
+# base_ljObjCut, for the condition on other lepton jets (objects._alone).
 dsa_cr_Z_to_mumu_alone: &dsa_cr_Z_to_mumu_alone
   <<: *base_ljObjCut
   evt_cuts:

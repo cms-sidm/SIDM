@@ -340,7 +340,8 @@ probe_hists = {"lj_cr_zmmg_probes", "lj_cr_jpsi_probes", "lj_cr_zmmg_probes_alon
                "dsa_cr_z_probes_alone", "dsa_cr_jpsi_probes_alone",
                "lj_cr_jpsi_probes_alone_sf", "lj_cr_jpsi_vertex_probes_alone_sf",
                "lj_cr_zmmg_fsr_probes_alone_sf", "dsa_cr_z_probes_alone_sf",
-               "dsa_cr_jpsi_probes_alone_sf", "lj_cr_zmmg_fsr_probes_alone_seed"}
+               "dsa_cr_jpsi_probes_alone_sf", "lj_cr_zmmg_fsr_probes_alone_seed",
+               "trigger_z_probes_alone", "trigger_jpsi_probes_alone"}
 
 
 def zmmg_probe_hist(alone=False, fsr=False, gen=False, sf=False):
@@ -654,6 +655,267 @@ def dsa_jpsi_probe_hist(alone=False, sf=False):
     ] + trigger_axes(probes)[:1],
         entry_factors=(DSA_SF_CATEGORIES, lambda objs, mask: dsa_pair_sf(objs, mask, probes(objs, mask)))
         if sf else None)
+
+
+# The trigger efficiency (sidm/studies/systematics/trigger_efficiency.md). The analysis triggers
+# ("pass triggers" in cuts.py) need two standalone (L2) muons, and the ntuples hold no trigger
+# object of their legs, so the efficiency is measured per event: in the signal without the trigger
+# (channels SR_2mu2e_noTrigger and SR_4mu_noTrigger, simulation only), and in Z -> mumu and
+# J/psi -> mumu events against a reference trigger (trigger_axes), in data and simulation.
+TRIGGER_ABSETA_EDGES = [0, 0.9, 1.2, 2.0, 2.4]  # 2.0: the acceptance of the 23 GeV paths
+
+
+def has_two_lj_muons(objs):
+    """Events whose muon-type lepton jets hold at least two muons, PF or DSA"""
+    return ak.num(ak.flatten(objs["mu_ljs"].muons, axis=2), axis=1) >= 2
+
+
+def trigger_lj_muons(objs, mask):
+    """The two highest-pT muons, PF or DSA, of the muon-type lepton jets of the events of mask
+    (has_two_lj_muons), the muons the analysis triggers fire on in the signal: lead and sub (the
+    two muons), dR between them, and n_mu, the number of muons in all muon-type lepton jets"""
+    muons = ak.flatten(objs["mu_ljs"][mask].muons, axis=2)
+    muons = muons[ak.argsort(muons.pt, axis=-1, ascending=False)]
+    lead, sub = muons[:, 0], muons[:, 1]
+    return {"lead": lead, "sub": sub, "dR": lead.delta_r(sub), "n_mu": ak.num(muons, axis=1)}
+
+
+def trigger_gen_displacement(objs, mask):
+    """(lxy, d0) of the events of mask in the signal: the largest transverse decay length (cm) of
+    the dark photons that decay to muons, and the largest |d0| (cm) of their muons, the transverse
+    distance of closest approach of each generated muon's direction of flight to the dark photon's
+    production point (the primary vertex). EXO-21-006 gives its displacement corrections of the
+    trigger efficiency against this d0. Simulation only."""
+    dark = decayed_daughter_pairs(objs, mask, "genAs_toMu")
+    mus = dark.children
+    d0 = abs(-(mus.vx - dark.vx) * mus.py + (mus.vy - dark.vy) * mus.px) / mus.pt
+    return ak.max(lxy(dark), axis=1), ak.max(ak.max(d0, axis=2), axis=1)
+
+
+def trigger_flag(objs, mask):
+    """The analysis triggers, 0 or 1 per event of mask"""
+    return ak.values_astype(evt_cut_defs["pass triggers"](objs)[mask], np.int32)
+
+
+def trigger_sr_muons_hist():
+    """The analysis triggers in the signal without them, against the two leading lepton-jet muons
+    (trigger_lj_muons): their |eta| (the 23 GeV paths reach |eta| = 2.0, the 25 GeV ones 2.4), the
+    pT of the softer one, their dR (the two muons of one dark photon are collimated) and the number
+    of lepton-jet muons. The efficiency is the fraction of events at trig_analysis = 1."""
+    def muons(objs, mask):
+        return trigger_lj_muons(objs, mask)
+    return h.Histogram([
+        h.Axis(hist.axis.Integer(0, 2, name="trig_analysis", underflow=False, overflow=False,
+                                 label="Analysis triggers"), trigger_flag),
+        h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="lead_abseta", label=r"Leading muon $|\eta|$"),
+               lambda objs, mask: abs(muons(objs, mask)["lead"].eta)),
+        h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="sub_abseta", label=r"Second muon $|\eta|$"),
+               lambda objs, mask: abs(muons(objs, mask)["sub"].eta)),
+        h.Axis(hist.axis.Variable([0, 23, 26, 30, 35, 40, 50, 75, 100, 200], name="sub_pt",
+                                  label=r"Second muon $p_T$ (GeV)"),
+               lambda objs, mask: muons(objs, mask)["sub"].pt),
+        h.Axis(hist.axis.Variable([0, 0.005, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.4, 1, 3], name="mumu_dR",
+                                  label=r"$\Delta R(\mu, \mu)$ of the two leading muons"),
+               lambda objs, mask: muons(objs, mask)["dR"]),
+        h.Axis(hist.axis.Integer(2, 6, name="n_mu", underflow=False, label="Muons in muon-type lepton jets"),
+               lambda objs, mask: muons(objs, mask)["n_mu"]),
+    ], evt_mask=has_two_lj_muons)
+
+
+def trigger_sr_displacement_hist():
+    """The analysis triggers in the signal without them, against the generated displacement
+    (trigger_gen_displacement): the largest L_xy of the dark photons to muons and the largest |d0|
+    of their muons, and the dR of the two leading lepton-jet muons. Simulation only."""
+    return h.Histogram([
+        h.Axis(hist.axis.Integer(0, 2, name="trig_analysis", underflow=False, overflow=False,
+                                 label="Analysis triggers"), trigger_flag),
+        h.Axis(hist.axis.Variable([0, 0.1, 1, 3, 10, 30, 60, 100, 150, 250, 400, 700], name="gen_lxy",
+                                  label=r"Largest generated $L_{xy}$ of the $Z_d \to \mu\mu$ (cm)"),
+               lambda objs, mask: trigger_gen_displacement(objs, mask)[0]),
+        h.Axis(hist.axis.Variable([0, 0.01, 0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 300], name="gen_d0",
+                                  label=r"Largest generated $|d_0|$ of their muons (cm)"),
+               lambda objs, mask: trigger_gen_displacement(objs, mask)[1]),
+        h.Axis(hist.axis.Variable([0, 0.02, 0.05, 0.1, 0.4], name="mumu_dR",
+                                  label=r"$\Delta R(\mu, \mu)$ of the two leading muons"),
+               lambda objs, mask: trigger_lj_muons(objs, mask)["dR"]),
+    ], evt_mask=lambda objs: has_two_lj_muons(objs) & (
+        ak.num(decayed_daughter_pairs(objs, slice(None), "genAs_toMu"), axis=1) >= 1))
+
+
+def trigger_z_probe_hist():
+    """The analysis triggers in Z -> mumu events (objects.dsa_probe_muons, alone), one entry per
+    tag and probe, against the probe's pT and |eta| and the tag's |eta|, with the reference
+    triggers of trigger_axes: the efficiency of both legs of prompt, well-separated muons. The
+    pairs of two tags fill both (tag, probe) orders, so the map in |eta| is symmetric."""
+    def probes(objs, mask):
+        return derived_objs["dsa_probe_muons"](objs, True)[mask]
+    return h.Histogram([
+        h.Axis(hist.axis.Variable([10, 20, 26, 30, 40, 50, 60, 80, 120, 200], name="probe_pt",
+                                  label=r"Probe muon $p_T$ (GeV)"),
+               lambda objs, mask: probes(objs, mask).pt),
+        h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="probe_abseta", label=r"Probe muon $|\eta|$"),
+               lambda objs, mask: abs(probes(objs, mask).eta)),
+        h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="tag_abseta", label=r"Tag muon $|\eta|$"),
+               lambda objs, mask: abs(probes(objs, mask).tag_eta)),
+        h.Axis(hist.axis.Variable([71, 81, 101, 111], name="m_tp", label=r"$m$(tag, probe) (GeV)"),
+               lambda objs, mask: probes(objs, mask).m_tp),
+        h.Axis(hist.axis.Integer(0, 2, name="probe_tight", underflow=False, overflow=False,
+                                 label="Probe passes the tight ID"),
+               lambda objs, mask: ak.values_astype(probes(objs, mask).tightId, np.int32)),
+    ] + trigger_axes(probes))
+
+
+def trigger_jpsi_probe_hist():
+    """The analysis triggers in J/psi -> mumu events (objects.jpsi_probe_dimuons, alone), one entry
+    per muon pair, against its pT, dR and |eta| and the pT of its softer muon, with Mu37_TkMu27 as
+    the reference (trigger_axes; IsoMu24 is left out, as its isolation fails for two collimated
+    muons): the efficiency for two collimated prompt muons, as the two muons of one dark photon"""
+    def probes(objs, mask):
+        return derived_objs["jpsi_probe_dimuons"](objs, True)[mask]
+    return h.Histogram([
+        h.Axis(hist.axis.Variable([20, 40, 50, 60, 80, 100, 150, 300], name="probe_pt",
+                                  label=r"Probe dimuon $p_T$ (GeV)"),
+               lambda objs, mask: probes(objs, mask).pt),
+        h.Axis(hist.axis.Variable(JPSI_DR_EDGES, name="probe_dR", label=r"Probe $\Delta R(\mu, \mu)$"),
+               lambda objs, mask: probes(objs, mask).dR),
+        h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="probe_abseta", label=r"Probe dimuon $|\eta|$"),
+               lambda objs, mask: abs(probes(objs, mask).eta)),
+        h.Axis(hist.axis.Variable(JPSI_WINDOW_EDGES, name="m_mumu", label=r"$m(\mu\mu)$ (GeV)"),
+               lambda objs, mask: probes(objs, mask).mass),
+        h.Axis(hist.axis.Variable([0, 20, 23, 26, 30, 40], name="probe_min_pt",
+                                  label=r"Softer probe muon $p_T$ (GeV)"),
+               lambda objs, mask: probes(objs, mask).min_pt),
+    ] + [axis for axis in trigger_axes(probes) if axis.name != "trig_isomu24"])
+
+
+# The trigger efficiency, version 2 (trigger_efficiency.md), for the signal: its stages (the L1
+# seeds of the analysis triggers and the 23 GeV paths without the L2-L1 matching) and the dR of its
+# two leading muons in fine bins, reconstructed and generated. The L1 seeds were found in
+# simulation: every event that fires one of the four analysis paths fires one of these dimuon or
+# single-muon seeds.
+TRIGGER_L1_DIMU = ("DoubleMu_12_5", "DoubleMu_15_7", "DoubleMu_15_5_SQ", "DoubleMu_15_7_SQ",
+                   "DoubleMu_15_7_Mass_Min1", "DoubleMu18er2p1")
+TRIGGER_L1_SINGLE = ("SingleMu22", "SingleMu25")
+# the variants of the 23 GeV paths without the matching of the L2 muons to the L1 candidates
+TRIGGER_NOL2MATCH = ("DoubleL2Mu23NoVtx_2Cha_NoL2Matched", "DoubleL2Mu23NoVtx_2Cha_CosmicSeed_NoL2Matched")
+TRIGGER_DR_FINE_EDGES = [round(0.005 * i, 3) for i in range(21)] + [0.15, 0.2, 0.3, 0.4, 1, 3]
+TRIGGER_SUB_PT_EDGES = [0, 26, 30, 40, 60, 100, 200]
+
+
+def bits_present(objs, record_name, names):
+    """Whether every named bit exists in objs[record_name]. The 2018 HLT and L1 menus changed between
+    runs, so a file of other runs can lack a path or a seed (the paths without the L2-L1 matching
+    are missing from part of 2018C)."""
+    fields = objs[record_name].fields
+    return all(name in fields for name in names)
+
+
+def any_bit(record_name, names):
+    """An event-level function of objs: whether the event fired any of the named bits of
+    objs[record_name] (the L1 seeds in "l1", the HLT paths in "hlt"); a bit the file lacks
+    (bits_present) counts as not fired"""
+    def get(objs):
+        record = objs[record_name]
+        bits = [record[name] for name in names if name in record.fields]
+        if not bits:
+            return np.zeros(len(record), dtype=bool)
+        return functools.reduce(lambda a, b: a | b, bits)
+    return get
+
+
+def levels_present(objs):
+    """Every event of a file whose menus hold all the bits of TRIGGER_LEVELS, none otherwise: the
+    stage histograms leave out the runs without them rather than count them as not fired"""
+    present = (bits_present(objs, "l1", TRIGGER_L1_DIMU + TRIGGER_L1_SINGLE)
+               and bits_present(objs, "hlt", TRIGGER_NOL2MATCH))
+    return np.full(len(objs["hlt"]), present)
+
+
+# (axis name, label, event-level function) of the trigger stages
+TRIGGER_LEVELS = (
+    ("l1_dimu", "L1 dimuon seeds of the analysis triggers", any_bit("l1", TRIGGER_L1_DIMU)),
+    ("l1_single", "L1 single-muon seeds of the analysis triggers", any_bit("l1", TRIGGER_L1_SINGLE)),
+    ("hlt_nol2match", "Analysis paths without the L2-L1 matching", any_bit("hlt", TRIGGER_NOL2MATCH)),
+)
+
+
+def flag_axes(spec):
+    """0/1 axes of event-level flags (spec: tuples of name, label and a function of objs), one
+    value per event"""
+    def fill(get):
+        return lambda objs, mask: ak.values_astype(get(objs)[mask], np.int32)
+    return [h.Axis(hist.axis.Integer(0, 2, name=name, underflow=False, overflow=False, label=label),
+                   fill(get)) for name, label, get in spec]
+
+
+def trigger_gen_dR(objs, mask):
+    """The dR of the two muons of the leading (highest-pT) generated dark photon that decays to
+    muons, per event of mask; -1 without one. Simulation only."""
+    dark = decayed_daughter_pairs(objs, mask, "genAs_toMu")
+    children = dark.children
+    dr = children[:, :, 0].delta_r(children[:, :, 1])
+    return ak.fill_none(ak.firsts(dr[ak.argmax(dark.pt, axis=1, keepdims=True)]), -1.0)
+
+
+def _sr_dr_axis(edges=None, name="mumu_dR", label=r"$\Delta R(\mu, \mu)$ of the two leading muons"):
+    """The dR of the two leading lepton-jet muons of the signal, in fine bins below 0.1 by default"""
+    return h.Axis(hist.axis.Variable(TRIGGER_DR_FINE_EDGES if edges is None else edges, name=name, label=label),
+                  lambda objs, mask: trigger_lj_muons(objs, mask)["dR"])
+
+
+def _sr_lead_abseta_axis():
+    """The |eta| of the leading lepton-jet muon of the signal"""
+    return h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="lead_abseta", label=r"Leading muon $|\eta|$"),
+                  lambda objs, mask: abs(trigger_lj_muons(objs, mask)["lead"].eta))
+
+
+def _sr_sub_pt_axis():
+    """The pT of the second lepton-jet muon of the signal, coarse"""
+    return h.Axis(hist.axis.Variable(TRIGGER_SUB_PT_EDGES, name="sub_pt", label=r"Second muon $p_T$ (GeV)"),
+                  lambda objs, mask: trigger_lj_muons(objs, mask)["sub"].pt)
+
+
+def _sr_trigger_axis():
+    """The analysis triggers, 0 or 1 per event"""
+    return h.Axis(hist.axis.Integer(0, 2, name="trig_analysis", underflow=False, overflow=False,
+                                    label="Analysis triggers"), trigger_flag)
+
+
+def _sr_gen_mask(objs):
+    """Signal events with two lepton-jet muons and a generated dark photon that decays to muons"""
+    return has_two_lj_muons(objs) & (ak.num(decayed_daughter_pairs(objs, slice(None), "genAs_toMu"), axis=1) >= 1)
+
+
+def trigger_sr_dR_fine_hist():
+    """The analysis triggers in the signal without them against the dR of the two leading
+    lepton-jet muons in steps of 0.005 below 0.1, with the leading muon's |eta| and the second's pT"""
+    return h.Histogram([_sr_trigger_axis(), _sr_dr_axis(), _sr_lead_abseta_axis(), _sr_sub_pt_axis()],
+                       evt_mask=has_two_lj_muons)
+
+
+def trigger_sr_gen_dR_hist():
+    """The analysis triggers in the signal against the generated dR of the muons of its leading
+    dark photon (trigger_gen_dR) and the reconstructed dR of the two leading lepton-jet muons, both
+    in fine bins. Simulation only."""
+    return h.Histogram([
+        _sr_trigger_axis(),
+        h.Axis(hist.axis.Variable(TRIGGER_DR_FINE_EDGES, name="gen_dR", label=r"Generated $\Delta R(\mu, \mu)$"),
+               trigger_gen_dR),
+        _sr_dr_axis(),
+    ], evt_mask=_sr_gen_mask)
+
+
+def _sr_levels_mask(objs):
+    """Signal events with two lepton-jet muons, in files whose menus hold all the stage bits"""
+    return has_two_lj_muons(objs) & levels_present(objs)
+
+
+def trigger_sr_levels_hist():
+    """The signal by trigger stage (TRIGGER_LEVELS) with the analysis triggers, against the dR of
+    its two leading muons and the leading muon's |eta|"""
+    return h.Histogram([_sr_trigger_axis()] + flag_axes(TRIGGER_LEVELS) + [_sr_dr_axis(), _sr_lead_abseta_axis()],
+                       evt_mask=_sr_levels_mask)
+
 
 # helpers for the corrections study (sidm/studies/corrections). The weight
 # factors, the working points of the object SFs and the year are added to objs
@@ -4671,6 +4933,16 @@ hist_defs = {
     # the FSR probes with their pixel seed and what the lepton jet that makes them pass is made
     # of, for the pixel-seed veto of the lepton-jet photons (simulation only)
     "lj_cr_zmmg_fsr_probes_alone_seed": zmmg_probe_seed_hist(),
+    # the trigger efficiency (sidm/studies/systematics/trigger_efficiency.md): the signal without
+    # the trigger (simulation only: never add these to a data campaign), and Z -> mumu and
+    # J/psi -> mumu against a reference trigger, in data and simulation
+    "trigger_sr_muons": trigger_sr_muons_hist(),
+    "trigger_sr_displacement": trigger_sr_displacement_hist(),
+    "trigger_z_probes_alone": trigger_z_probe_hist(),
+    "trigger_jpsi_probes_alone": trigger_jpsi_probe_hist(),
+    "trigger_sr_dR_fine": trigger_sr_dR_fine_hist(),
+    "trigger_sr_gen_dR": trigger_sr_gen_dR_hist(),
+    "trigger_sr_levels": trigger_sr_levels_hist(),
     "genA_toE_daughters_dR": h.Histogram(
         [
             h.Axis(hist.axis.Regular(100, 0, 1.0, name="genA_toE_daughters_dR",
