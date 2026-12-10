@@ -9,7 +9,8 @@ muons, the lepton-jet constituents) come later; they are listed under open items
 
 **Data only for approved uses.** The analysis is blinded. Data are read for the uses the group
 approved: the vertex count of the Z → μμ region, regions B, C and D of the signal channels (region
-A is never read), and the lepton-jet control samples, each region judged safe in simulation first.
+A is never read), the lepton-jet control samples, and the Z → μμ and J/ψ → μμ samples of the trigger
+efficiency, each region judged safe in simulation first.
 Other checks that need collision data are listed under [open items](#open-items) for the group.
 
 **Where things stand:** [`PROGRESS.md`](PROGRESS.md) has the current state, what is running,
@@ -76,7 +77,8 @@ runs end to end in [`03_limits.ipynb`](03_limits.ipynb):
      `systematics_v2` itself replaced `systematics_v1`, whose signal lacks the
      generator-filter efficiency of the v10 samples: they store only the events that pass the
      generator filter, and the processor now scales their yields by that efficiency (0.36 to
-     0.90 on the limit grid).
+     0.90 on the limit grid). The configs of these three earlier campaigns are not kept in the
+     repository; their outputs stay on EOS.
    - Not reproduced: the HEM electron veto and the `mu_veto` of the `sixd_inclusive_v1`
      selection, because neither is defined in this repository.
 3. **The shape cards take per-point values.** `abcd_workspace.py --signal-systematics`
@@ -107,7 +109,7 @@ methods are kept.
 ## Pileup
 
 **Assign the up and down change of each point's yield** (`CMS_pileup`, asymmetric
-`kappa_down/kappa_up`): 0.2 to 0.5% for a typical point and at most 1.6% on the limit grid
+`kappa_down/kappa_up`): 0.2 to 0.5% for a typical point and at most 1.7% on the limit grid
 (region A at the working points, `03_limits.ipynb`).
 Details in [`01_pileup.ipynb`](01_pileup.ipynb).
 
@@ -333,6 +335,14 @@ that of `systematics_v3`.
 - **Binned estimate:** limits a median 5.5 (2Mu2E) and 14 (4Mu) times lower, 14 and 17 of 48
   points expected to be excluded, best limits 0.65 and 0.28 fb; the heavier points' signal lies
   above 600 GeV, where B, C and D in data are nearly empty.
+- **What the exclusions assume:** the model cross section is the bare σ of
+  `cross_sections.yaml` (`plot_tools.theory_xs_fb`), with each forced final state taken as its
+  own benchmark (branching fraction one). Scaled by the Z_d branching factors of
+  `sidm/tools/dark_photon_br.py` (`final_state_factor`: 0.49, 0.23 and 0.048 for 2Mu2E and
+  0.18, 0.12 and 0.024 for 4Mu at $m_{Z_d}$ = 0.25, 1.2 and 5 GeV), no point is expected to be
+  excluded with the integrated estimate, and 4 per final state with the binned one, all at
+  800 GeV (5 for 4Mu without corrections and systematics). Which convention the limits quote is
+  the group's decision.
 - **4Mu against 2Mu2E:** with the integrated estimate the 4Mu limits are a median 1.36 times the
   2Mu2E ones (the 4mu prediction, 70 events, is above the 2mu2e one, 45, and the DSA-muon scale
   factor lowers the 4Mu signal more), with the binned one 0.61 times.
@@ -419,7 +429,7 @@ systematics, 4mu at most 3 pixel hits).**
   pixel veto at 150 and 300 cm (up to 0.35%), since the egamma-type lepton jets of displaced decays
   are made of photons. The statistical uncertainty of the simulated signal is 0.35 to 5.4% in
   region A, largest at 300 cm. At the shortest lifetime it is 4 to 38% for 2Mu2E, and the pileup
-  values there reach 22%.
+  values there reach 23%.
 - **Impacts:** each nuisance moves the fitted $r$ by about its own size: in 2Mu2E 4.3%
   (`CMS_ljreco_egm`) and 1.7% (`CMS_ljreco_mu`), then the DSA muons and prefiring at 1%; in 4Mu
   3.4% (`CMS_ljreco_mu`) and 2.1% (DSA muons). The statistical uncertainty of $r$ at the expected
@@ -486,9 +496,9 @@ and down; the event weight holds only pileup and prefiring.
 [`12_lj_corrected_closure.ipynb`](12_lj_corrected_closure.ipynb) compares the data already read with
 this simulation. Outputs in `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr_v4_results/`.
 
-- **Muon-type lepton jets, J/ψ above 50 GeV:** data/simulation **1.009 ± 0.006** with the scale
-  factors (0.988 ± 0.006 without), between 1.00 and 1.025 in every pT bin, and 1.017 ± 0.003 at
-  vertex displacements from 1 mm to 15 cm. The DSA factor makes the change: in a quarter of these
+- **Muon-type lepton jets, J/ψ above 50 GeV:** data/simulation **1.012 ± 0.007** with the scale
+  factors (0.992 ± 0.007 without), between 1.00 and 1.027 in every pT bin from 50 to 150 GeV
+  (1.13 ± 0.09 above), and 1.017 ± 0.003 at vertex displacements from 1 mm to 15 cm. The DSA factor makes the change: in a quarter of these
   lepton jets the second muon is a DSA muon (one PF and one DSA muon, in a check on a few simulated
   QCD files), so this sample also tests the DSA factor inside lepton jets.
 - **Two collimated DSA muons, J/ψ pairs above 40 GeV:** **1.008 ± 0.017** with the product of the
@@ -503,7 +513,7 @@ this simulation. Outputs in `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr
   uncertainty of the factor (at most 1.3% below |η| = 0.9 and 4.7% above 2.1, against 1.1 to 3.5%
   and 5.5 to 10.4%), and 2018C sits at the average, so the factor of 2018C applies to all of 2018.
 - **Egamma-type lepton jets, FSR photons above 30 GeV:** **1.044 ± 0.041** (0.991 ± 0.039
-  without): the photon pixel-seed veto factor (0.964 per barrel photon) lowers Drell-Yan by about
+  without): the photon pixel-seed veto factor (0.962 per barrel photon) lowers Drell-Yan by about
   5%. Unconverted photons 1.066 ± 0.037, converted 0.988 ± 0.105, above 60 GeV 0.894 ± 0.121.
 - **The pixel-seed veto and a second Drell-Yan generator** (notebook 12, section 3.1; campaign
   `fsr_pixel_seed_v1`, Drell-Yan only, with the pixel seed and the make-up of the lepton jet of each
@@ -518,12 +528,12 @@ this simulation. Outputs in `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr
   both generators.
 - **The additional systematic** (`CMS_ljreco_mu`, `CMS_ljreco_egm`, kind `per_lj`): max(|1 − r|,
   σ_r) over the measured range above the turn-on, unless a region nearest the signal differs from it
-  by more than two standard deviations; none does (the largest difference is 1.3). **1.7% per
-  muon-type lepton jet**, the larger of the PF-muon (0.9%) and DSA-muon (1.7%) regimes, which also
+  by more than two standard deviations; none does (the largest difference is 1.4). **1.7% per
+  muon-type lepton jet**, the larger of the PF-muon (1.2%) and DSA-muon (1.7%) regimes, which also
   covers the displaced J/ψ; **4.4% per egamma-type lepton jet**. Taken alone, the regions nearest
-  the signal would give values set by their statistics: 6.0% above 150 GeV and 3.2% for ΔR from 0.03
-  to 0.05 (PF muons), 4.7% above 100 GeV and 8.3% for ΔR from 0.03 to 0.05 (DSA pairs), and 12%
-  above 60 GeV (photons).
+  the signal would give 13% above 150 GeV and 8.3% for ΔR from 0.03 to 0.05 (PF muons, 1.131 ± 0.089
+  and 1.083 ± 0.051), 4.7% above 100 GeV and 8.3% for ΔR from 0.03 to 0.05 (DSA pairs), and 12%
+  above 60 GeV (photons), each within 1.7 standard deviations of one.
 - **In the limits** (notebooks 03 to 05 on `systematics_v4`): `CMS_ljreco_mu` is 1.7% in 2Mu2E and
   3.4% in 4Mu (two muon-type lepton jets that shift together), `CMS_ljreco_egm` 4.4% in 2Mu2E. The
   two terms raise the expected limits by about 0.5%; the corrections, most of all the DSA factor,
@@ -539,9 +549,9 @@ this simulation. Outputs in `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr
 - **Safety:** every region of both control samples is safe, with the sparse-bin rule and the
   stress test; the worst signal point puts 0.010 events into the whole Z → μμγ sample and 3.0
   events against 899 background events into the highest J/ψ bin (pair pT above 300 GeV).
-- **Muon-type (J/ψ → μμ):** passing fraction 0.75 ± 0.11 from 30 to 40 GeV and 0.94 to 1.00
-  above; flat near one for ΔR(μμ) from 0.03 to 0.12, falling to 0.87 ± 0.06 (0.02 to 0.03) and
-  0.32 ± 0.25 (0.01 to 0.02).
+- **Muon-type (J/ψ → μμ):** passing fraction 0.74 ± 0.11 from 30 to 40 GeV and 0.93 to 1.00
+  from 40 to 150 GeV (0.89 ± 0.07 above); near one for ΔR(μμ) from 0.05 to 0.12 (0.94 ± 0.04 from
+  0.03 to 0.05), falling to 0.83 ± 0.07 (0.02 to 0.03) and 0.29 ± 0.25 (0.01 to 0.02).
 - **Egamma-type (Z → μμγ):** Drell-Yan photons above 30 GeV pass in 0.86 to 0.99 of the cases;
   the estimate is independent of the background mix only for unconverted photons (R9 ≥ 0.94),
   since photons that do not come from the Z make a steeply rising background under the peak
@@ -575,7 +585,7 @@ baskets in muon-vertex branches, which only these histograms read, are left out.
 
 ### Results of step 2 in data (2026-11-17, `08_lj_reco_data.ipynb`)
 
-- **Muon-type (J/ψ → μμ):** above 50 GeV, data/simulation 0.988 ± 0.006 (endcaps 0.976 ± 0.008);
+- **Muon-type (J/ψ → μμ):** above 50 GeV, data/simulation 0.992 ± 0.006 (endcaps 0.991 ± 0.010);
   the simulation describes the prompt muon-type lepton jets to about 1%. Near the 30 GeV threshold
   the data turn on more slowly, which the different J/ψ spectra of data and simulation inside a bin
   can cause.
@@ -593,12 +603,12 @@ zero, and the comparison sets it to zero in the simulation too. Outputs in
 `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr_data_v2_results/`.
 
 - **Muon-type against the vertex displacement:** above 50 GeV the passing fraction in data is
-  0.979 to 0.985 in every bin from 0 to 15 cm. For L_xy above 1 mm, where the simulation is precise,
-  data/simulation is **0.995 ± 0.003** (0.989 to 0.998 per bin out to 5 cm, 1.02 ± 0.12 from 5 to
+  0.976 to 0.985 in every bin from 0 to 15 cm. For L_xy above 1 mm, where the simulation is precise,
+  data/simulation is **0.996 ± 0.003** (0.989 to 1.000 per bin out to 5 cm, 1.02 ± 0.12 from 5 to
   15 cm). Below 0.5 mm the simulation, whose J/ψ come almost only from b-hadron decays (1.6% of its
-  probes within 0.1 mm against 7.9% in data), gives passing fractions at or above one after the
+  probes within 0.1 mm against 8.1% in data), gives passing fractions at or above one after the
   subtraction, so the ratio there (0.98) says nothing about the data. The integrated ratio of
-  version 2 (0.988 ± 0.006) contains that region.
+  version 2 (0.992 ± 0.006) contains that region.
 - **Converted photons (FSR selection, R9 < 0.94, above 30 GeV):** 0.908 ± 0.048 in data (512 probes)
   and 0.966 ± 0.094 in Drell-Yan, a ratio of **0.94 ± 0.10** (0.95 ± 0.11 from 30 to 60 GeV; 30 data
   probes above). The simulated statistics set the precision. The sidebands remove about half of the
@@ -668,6 +678,115 @@ The table per point is in
   in $\Delta R$) has the lowest prompt muon-type efficiency, 0.87 and 0.77 in 4Mu, and no
   dimuon resonance reaches that opening angle.
 
+## Trigger efficiency
+
+The analysis triggers (two L2 muons, `DoubleL2Mu23NoVtx_2Cha` and its versions) have no correction or
+uncertainty applied yet. The plan, the reference measurement (EXO-21-006), the results and the
+questions for the group are in [`trigger_efficiency.md`](trigger_efficiency.md). Two notebooks derive
+the corrections: `13_trigger_efficiency.ipynb` (the simulation, the safety of the control samples,
+the EXO-21-006 displacement correction, where the signal is lost) and `14_trigger_corrections.ipynb`
+(the data against the simulation, the scale factors and their uncertainties, and their checks). The
+data were approved on 2026-12-02, with the reference trigger Mu37_TkMu27 still to be discussed. The
+corrections and uncertainties were proposed and adopted on 2026-12-08; they enter the limits with the
+next signal campaign.
+
+### Results in simulation (2026-12-01, `13_trigger_efficiency.ipynb`, campaigns `trigger_eff_v1` and `trigger_eff_v2`)
+
+- **The signal:** over the 96 points of the limit grid the triggers keep 0.93 to 0.99 of the 4Mu
+  signal of the offline selection (median 0.964), and 0.51 to 0.78 of the 2Mu2E signal (median
+  0.645). In 2Mu2E the efficiency falls with the bound-state mass (0.67 to 0.78 at 200 GeV, 0.51 to
+  0.61 at 1000 GeV), following the muon pT, and hardly depends on L_xy.
+- **Where 2Mu2E loses its muon pair:** 0.75 to 0.79 with the leading muon in the barrel, 0.20 to
+  0.28 in the barrel-endcap overlap (13% of the events), 0.58 to 0.62 from |η| = 1.2 to 2.0, and
+  0.21 to 0.35 above 2.0 (4%). The losses in the overlap and above 2.0 are losses of collimated
+  pairs (larger at smaller ΔR); separated muons (Z → μμ) keep 0.84 in the overlap. In 4Mu the
+  triggers can use one muon of each lepton jet: 0.89 to 0.98 in every region.
+- **Displacement:** no loss where the signal lies. The largest muon |d0| is below 10 cm for
+  98% or more of the signal, so the displacement loss that EXO-21-006 corrects concerns at most 2%
+  of it.
+- **Z → μμ (Drell-Yan):** 0.855 per event for probes above 30 GeV, on a plateau of 0.86 to 0.88
+  above 40 GeV. The reference Mu37_TkMu27 raises it to 0.881: by 1 to 4% with both muons below
+  |η| = 2.0, by up to 12% with one above.
+- **J/ψ → μμ (QCD, 5,500 effective pairs):** with both muons above 26 GeV the pairs span ΔR = 0.02
+  to 0.12 (pT 50 to 300 GeV). They show the overlap loss (0.91 at ΔR 0.08 to 0.12, 0.11 at 0.02 to
+  0.03) and a barrel loss at small ΔR, that is at high pT (0.94 to 0.52). Mu37_TkMu27 fires for 84
+  to 88% of the pairs from ΔR = 0.03 to 0.08. The simulated statistics limit the smallest
+  separations.
+- **Safety:** both samples are safe in every bin (at worst 6.9 signal events among 10 million J/ψ
+  pairs, binned Z = 0.56), so the data step may read them in full once the group approves it.
+- **Consequence:** the factor matters most for 2Mu2E and has to come from collimated pairs (J/ψ) in
+  the same |η| regions; the Z tag and probe serves the separated muons of 4Mu.
+- **The EXO-21-006 d0 correction on the signal** (notebook 13, section 8; a rule linear in d0, both
+  trigger muons at the event's largest d0): it changes the yield by at most 1.2% (2Mu2E) and 2.2%
+  (4Mu). Its uncertainty is below 0.7% at m_Zd = 0.25 GeV, at most 2.6% and 6.2% at 1.2 GeV, and up
+  to 12% and 21% at 5 GeV (long-lived points at m_B = 200 GeV), so it matters there, through the rule
+  below 10 cm that the paper does not give.
+- **Where the signal is lost** (section 9, `trigger_eff_v2`): at the HLT. In 2Mu2E an L1 seed of the
+  analysis triggers fires for 96% of the events and the HLT keeps two thirds of those; the L2-L1
+  matching is an eighth of that loss. The data cannot measure the L1 stage, since the L1 seeds of the
+  reference Mu37_TkMu27 are among those of the analysis triggers.
+
+### Results in data (2026-12-02, `14_trigger_corrections.ipynb` sections 2 and 4, campaign `trigger_eff_data_v1`)
+
+Given Mu37_TkMu27, against `trigger_eff_v1`:
+- **Z → μμ:** data/simulation 0.939 above 30 GeV (5.43 million probes; statistical uncertainty
+  0.0002), nearly flat in pT. Against the |η| of both muons from 0.971 (both in the barrel) to 0.835
+  (both above 2.0), close to a product of factors per muon: 0.986 (barrel), 0.954 (overlap), 0.967
+  (1.2 to 2.0), 0.914 (above 2.0). The scale factor of the separated muons of 4Mu.
+- **J/ψ → μμ:** data/simulation 0.75 (39,400 pairs), depending on pT (0.70 at 60 to 80 GeV, 0.80 to
+  0.83 up to 150 GeV, 1.13 above) or equivalently ΔR, and on |η| (0.82 barrel, 0.63 overlap, 0.71
+  from 1.2 to 2.0, 0.44 above). With both muons above 26 GeV the data change less with ΔR than the
+  simulation, which rises toward large ΔR: the ratio is 1.04 ± 0.05 at ΔR 0.03 to 0.05 in the
+  barrel and 0.77 at 0.08 to 0.12. The
+  background subtraction treats passing and failing pairs alike in both.
+- **For the 2Mu2E factor:** pT and ΔR are tied in a J/ψ, not in the signal. The group (after the deck
+  of 2026-12-04): the ΔR dependence of the J/ψ ratio goes into an uncertainty, so the factor follows
+  |η| only.
+
+### The corrections and uncertainties (2026-12-08, `14_trigger_corrections.ipynb` sections 3, 5 and 6)
+
+The ΔR dependence of the J/ψ ratio concerns only 2Mu2E and goes into an uncertainty (the group, after
+the deck of 2026-12-04). Proposed to the group (details, tables and questions in
+[`trigger_efficiency.md`](trigger_efficiency.md)):
+- **4Mu:** the Z data/simulation map at the |η| of the two lepton jets (0.835 to 0.971; per muon
+  0.986, 0.954, 0.967 and 0.914). It lowers the yield by 5 to 7%.
+- **2Mu2E:** the J/ψ factor at the |η| of the muon-type lepton jet, from pairs with both muons above
+  26 GeV: the middle of the ratio's range over ΔR from 0.03 to 0.12, 0.90, 0.73, 0.77 and 0.39 in the
+  |η| bins 0 to 0.9, 0.9 to 1.2, 1.2 to 2.0 and 2.0 to 2.4. It lowers the yield by 13 to 17%.
+- **Uncertainties on the yield** (over the 48 points of each final state, 2Mu2E and 4Mu): the ΔR
+  dependence (half the range) 13.5 to 14.5% and none; statistical 2.5 to 2.7% and below 0.1%; the
+  reference trigger, max(|1 − α|, σ_α), 2.8 to 4.5% and 2.8 to 3.3%; the L1 stage, which the
+  reference cannot measure, as large as the signal's L1 loss in simulation, 1.5 to 5.5% and below
+  0.2%; the displacement (EXO-21-006, upper estimate) below 0.7% at m_Zd = 0.25 GeV, up to 12% and
+  21% at 5 GeV. Without the displacement they total 14.6 to 15.6% and 2.8 to 3.3%.
+- **Run periods:** the factors measured in 2018C serve all of 2018 (decided 2026-12-08).
+- **Adopted (2026-12-08)** as proposed:
+  - below ΔR = 0.03, where the J/ψ pairs give no measurement, is a limitation we accept;
+  - the L1 uncertainty stands, to be cross-checked in EGamma data if possible (this needs EGamma
+    ntuples and the group's approval of that data campaign);
+  - the linear EXO-21-006 rule below |d0| = 10 cm stands.
+
+### Checks of the adopted factors (2026-12-08, `14_trigger_corrections.ipynb` sections 7 to 9)
+
+Details in [`trigger_efficiency.md`](trigger_efficiency.md), "Checks of the adopted factors".
+- **Flat in pT after the |η| factors?**
+  - **4Mu, yes.** After the Z map the ratio is within 1.1% of 1 from 26 GeV to above 200 GeV. Per
+    probe |η| from 30 to 200 GeV it is within 0.4% (barrel) and 1.3% (overlap), and it rises at high
+    pT in the endcaps, by up to 2.5% and 5%. On the 4Mu signal that would raise the yield by at most
+    1.1 to 2.5% (an upper estimate), below its 2.8 to 3.3% trigger uncertainty.
+  - **2Mu2E, not in the pair pT.** After the factor the J/ψ ratio rises from 0.86 to 1.26 with the
+    pair pT in the barrel. The pair pT sets the ΔR (mean 0.10 to 0.04), and at fixed ΔR the ratio
+    is flat in the softer muon's pT, so this is the ΔR dependence that the uncertainty covers. All
+    but two of 14 points lie within 1σ of their bands: the barrel's 150 to 300 GeV pairs at 1.7σ
+    above, and the 60 to 80 GeV pairs above |η| = 2.0 at 2.5σ below.
+- **The signal below ΔR = 0.03:**
+  - The simulated efficiency changes smoothly through 0.03. Below it, it is at or above its level
+    from 0.03 to 0.1 at every point but one (m_Zd = 5 GeV, m_Φ = 200 GeV, with 2% of its triggered
+    events there).
+  - In the barrel (72% of the triggered events) it stays between 0.68 and 0.82 down to ΔR = 0.
+  - It is low in the overlap and above |η| = 2.0 (5 to 8% of the triggered events) at all ΔR.
+- No change to the adopted factors and uncertainties follows.
+
 ## Open items
 
 1. The 2mu2e simulated background in regions B and C (about 1.5 effective events each,
@@ -705,6 +824,14 @@ The table per point is in
    instead of 1.044 ± 0.041, within the 4.4%; notebook 12, section 3.1); the DSA factor is stable
    against the 2018 run period within its uncertainty (notebook 10, section 7). Open: the regions
    the control samples do not reach (coverage map).
+8. The trigger efficiency (AN Sec. 7, "Trigger efficiency"):
+   [`trigger_efficiency.md`](trigger_efficiency.md) and [results](#trigger-efficiency).
+   - Done: the simulation (campaigns `trigger_eff_v1` and `trigger_eff_v2`, notebook 13), the data
+     (approved 2026-12-02, campaign `trigger_eff_data_v1`, notebook 14), and the corrections and
+     uncertainties, adopted on 2026-12-08 and checked against pT and below ΔR = 0.03 (notebook 14).
+   - Next: the correctionlib file, the entries in `systematics.yaml`, a new signal campaign, and
+     notebooks 03, 04 and 05. The reference trigger is to be discussed. The L1 uncertainty is to be
+     cross-checked in EGamma data, which needs EGamma ntuples and the group's approval.
 
 ## Notebooks
 
@@ -722,10 +849,17 @@ The table per point is in
 | [`10_dsa_prompt_data.ipynb`](10_dsa_prompt_data.ipynb) | the DSA muons of prompt muons in data against the simulation, read only through the safety table of 09: single muons (Z → μμ tag and probe, Mu37_TkMu27) and J/ψ pairs; section 6 writes the scale factor per DSA muon (`sidm/data/corrections/dsa_muon_sf_2018.json`); section 7 compares the run periods of 2018 with the analysis triggers | `dsa_prompt_data_v1` (data, unskimmed 2018C), `dsa_prompt_data_v2` (data, every period, skimmed), `lj_reco_cr_v3` | about 5 min |
 | [`11_lj_coverage_map.ipynb`](11_lj_coverage_map.ipynb) | the coverage map of the control samples: where the signal's lepton jets lie against what each measurement reaches, and per point of the limit grid the fraction outside each range | `lj_reco_eff_v1` | about 1 min |
 | [`12_lj_corrected_closure.ipynb`](12_lj_corrected_closure.ipynb) | step 3: the control samples in data against the simulation with the scale factors per constituent applied to each passing probe's lepton jet (J/ψ → μμ, J/ψ pairs with two DSA muons, FSR photons), the pixel-seed veto and a second Drell-Yan generator in the FSR closure (section 3.1), and the additional lepton-jet systematic per type | `lj_reco_cr_v4`, `fsr_pixel_seed_v1`, with the data of `lj_reco_cr_data_v1`, `lj_reco_cr_data_v2` and `dsa_prompt_data_v1` | about 5 min |
+| [`13_trigger_efficiency.ipynb`](13_trigger_efficiency.ipynb) | the trigger efficiency in simulation ([`trigger_efficiency.md`](trigger_efficiency.md)): the signal without the trigger at each point of the limit grid and against its two leading lepton-jet muons (\|η\|, pT, ΔR) and its generated displacement (L_xy, d0); Z → μμ tag and probe and J/ψ pairs with and without the reference Mu37_TkMu27; the safety check of both samples (table written to EOS); section 8, the EXO-21-006 d0 correction on each signal point; section 9, where the signal is lost (L1 seed or HLT) | `trigger_eff_v1`, `trigger_eff_v2` | about 1 min |
+| [`14_trigger_corrections.ipynb`](14_trigger_corrections.ipynb) | the trigger corrections: Z → μμ and J/ψ → μμ in data against the simulation, given Mu37_TkMu27, read through the safety table of 13 (with the purity of the J/ψ peak); the 4Mu factor from the Z map, the 2Mu2E factor from J/ψ pairs with both muons above 26 GeV with the ΔR dependence as an uncertainty, the reference-trigger, L1 and displacement uncertainties, and their size at each signal point (`trigger_sf_proposal.json`, `trigger_sf_signal.csv` on EOS); the checks of the adopted factors: the data/simulation ratio against pT after them, the residual's effect on the 4Mu yield, and the simulated 2Mu2E signal efficiency against ΔR below 0.03 (`trigger_sf_checks.json` on EOS) | `trigger_eff_data_v1` (data, unskimmed 2018C, through the safety table), `trigger_eff_v1`, `trigger_eff_v2` | about 1 min |
 
 Notebooks 01 and 02 read the merged outputs of the corrections campaign
 (`corrections_study.CAMPAIGN_DIR`) through `corrections_study.load`, which copies them once
 into `sidm/studies/corrections/outputs/` (gitignored).
+
+The campaigns `corrections_v1` (notebooks 01 and 02) and `lj_reco_eff_v1` (06 and 11) ran before
+the MET filters entered the base selection (`main`, 2026-11-23), and their channels did not apply
+them. The channels of the limits, of the control samples and of the trigger study applied them
+already.
 
 Notebook 03 keeps everything on EOS:
 - It reads the signal of `systematics_v4` and the simulated background of `systematics_v3`

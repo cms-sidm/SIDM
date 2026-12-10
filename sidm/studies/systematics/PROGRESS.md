@@ -5,7 +5,336 @@ methods and results. Update it as part of every piece of work on the study: the 
 state below, and a dated entry in the log (newest first). [`AGENTS.md`](../../../AGENTS.md)
 asks for this.
 
-## Current state (2026-11-26, 12:30): step 3 done and pushed (bab7cf0); the advisor's answers implemented
+## Current state (2026-12-10): the PR audited and consolidated, every result rerun
+
+**What exists.** Every correction and systematic of the study, each derived by the notebooks in
+the README table: pileup (01), jet energy (02), the limits with and without them (03 to 05), the
+lepton-jet reconstruction efficiency (06 to 12, with the DSA-muon scale factor in
+`sidm/data/corrections/dsa_muon_sf_2018.json`), and the trigger efficiency (13 and 14,
+[`trigger_efficiency.md`](trigger_efficiency.md); adopted 2026-12-08, not yet in the limits).
+
+**The audit of 2026-12-10.** The user asked for a lean PR that reproduces every result, with no
+code duplicated from `main`:
+- **Trigger notebooks 13 to 18 became two:** `13_trigger_efficiency.ipynb` (simulation, safety,
+  EXO-21-006, where the signal is lost) and `14_trigger_corrections.ipynb` (data against
+  simulation, the scale factors and uncertainties, their checks). Dropped, as no correction uses
+  them: where the J/ψ pairs are lost in data (version 2 of the data campaign), whether the ΔR
+  dependence is a ΔR effect, the first look with the DSA probes, the ΔR shape per signal point and
+  the per-muon EXO-21-006 estimate; with them their histograms, the collection
+  `trigger_efficiency_control_v2`, the config `trigger_eff_data_v2` and the tag fields
+  `tag_idx`/`tag_nStations`. The new notebooks write to `trigger_efficiency_results` and
+  `trigger_corrections_results` and reproduce every table of the old ones byte for byte; the old
+  result directories stay on EOS. `trigger_eff_v2.yaml` lists only what the notebooks read; its
+  outputs were made with the fuller config, as its header says.
+- **Not in the PR:** the `vr_abcd_4mu` study, the talk plots of the expected limits, the configs
+  `systematics_v1`, `systematics_v2` and `systematics_data_v1`; the limit tools keep only what
+  this study uses, the rest as in `main`. `sidm/studies/limit_plotting` (beyond those three tools),
+  `sr_mljlj` and `slides/` stay local. The earlier state, every removed file included, is on the
+  local branch `systematicsStudy_preAudit` (9b5d744); the untracked scripts in
+  `limit_plotting/slides/` need that branch.
+- **`main` merged** (4912dda): the MET filters now sit in the base selection, so the selections of
+  this study no longer list them a second time (the same cuts). `corrections_v1` and
+  `lj_reco_eff_v1` ran without them (README, "Notebooks").
+- **Fixed: the J/ψ mass windows** (`systematics_study.mass_window`). `hist.loc(2.9)` on the
+  Regular(20, 2.6, 3.6) axis is the bin from 2.85 to 2.9, so the peak was taken from 2.85 to
+  3.25 GeV and the sidebands moved with it. The edges are now found by value, with a test.
+  Notebooks 07, 08 and 12 change: the J/ψ data/simulation above 50 GeV is 0.992 ± 0.006 (was
+  0.988), 1.012 ± 0.007 with the scale factors (was 1.009); the regions nearest the signal give
+  1.131 ± 0.089 above 150 GeV and 1.083 ± 0.051 for ΔR 0.03 to 0.05 (were 1.001 and 1.010), within
+  1.4 standard deviations of the whole range. `CMS_ljreco_mu` stays 1.7% (set by the DSA pairs) and
+  `CMS_ljreco_egm` 4.4%. Their texts, the README and `lj_reco_efficiency.md` are updated. The
+  vertex panel of notebook 07 (section 6.4) sliced the peak the same way; it now uses
+  `mass_window`, and its text quotes about 2,700 probes without a valid vertex and 4,400 above
+  15 cm (were 2,000 and 4,000). Every other `hist.loc` of the study is on a Variable axis, where it
+  is exact.
+- **Smaller corrections of the text:** the pixel-veto factor per barrel photon is 0.962 (quoted as
+  0.964); after the 4mu map the barrel Z ratio is within 0.4% of 1 from 30 to 200 GeV (0.993 ±
+  0.012 above, not "above 30 GeV"); in the README, pileup is at most 1.7% on the limit grid (one
+  place said 1.6%) and reaches 23% at the shortest lifetime (was 22%); in notebook 04 the 400 to
+  600 GeV bin holds 92% (2Mu2E) and 84% (4Mu) of region A (was 91% and 82%).
+- **Rerun on 2026-12-10:** 01, 02, 06, 09, 10 and 11 give the committed outputs (kept as
+  committed); 13 and 14 reproduce the old tables exactly; 07, 08 and 12 as above; 03, 04 and 05
+  give the committed results, every limit included. Tests pass, `tests/test_lj_vertex_chi2.py`
+  left out locally (it opens the DoubleMuon fixture).
+
+**Open, for the user and the group** (nothing changed):
+- The model cross section of 03 is the bare σ with each forced final state as its own benchmark
+  (B = 1); `main` documents the Z_d branching factors in `sidm/tools/dark_photon_br.py`. With
+  them no point is expected to be excluded with the integrated estimate and 4 per final state
+  with the binned one (3 and 1, 14 and 17 with B = 1); README, "Limits with and without the
+  corrections and systematics", and the log below.
+- EXO-21-006's displacement uncertainty is taken per muon and added linearly for the two trigger
+  muons; if the paper's numbers are per dimuon, the estimate is conservative.
+- Notebook 12 compares a nearest region with the whole range that contains it through
+  hypot(σ_n, σ); with the correlation it is sqrt(σ_n² − σ²), at most 1.6 instead of 1.4 standard
+  deviations: no region crosses 2, so nothing changes.
+
+**Next:** as on 2026-12-08: the correctionlib file of the trigger factors, their entries in
+`systematics.yaml`, a new signal campaign, notebooks 03 to 05; the EGamma L1 cross-check if the
+group approves that campaign.
+
+**How to resume:** this file, then the README; the notebooks run in order (kernel
+`CMSSW_17_0_0_pre4 (SIDM)`), every input on EOS.
+
+## State of 2026-12-08: the trigger corrections and uncertainties adopted and checked (notebooks 17 and 18)
+
+Notebooks 14 to 18 named in this and the older sections were merged into notebooks 13 and 14 on
+2026-12-10 (above); the originals are on the branch `systematicsStudy_preAudit`.
+
+**The plan is [`trigger_efficiency.md`](trigger_efficiency.md).** The analysis triggers (two L2
+muons) have no correction or uncertainty in the limits yet; AN Sec. 7 has a placeholder.
+- **Latest (2026-12-08, afternoon): the answers to the proposal, and two checks.**
+  - The answers to the four questions of `slides/trigger_sf_2026-12-08.pdf` (relayed by the user):
+    1. the factors and uncertainties are adopted as proposed;
+    2. below ΔR = 0.03 is a limitation we accept, neither hidden nor emphasised in the review;
+    3. the L1 uncertainty stands, to be cross-checked with EGamma data if possible;
+    4. the linear EXO-21-006 rule below 10 cm is reasonable.
+
+    Recorded in `trigger_efficiency.md` (questions 6 to 9) and the README.
+  - Two new questions: after the |η| factors, is the data/MC ratio flat in pT? And what does the
+    signal MC trigger efficiency look like below ΔR = 0.03? Answered with
+    `18_trigger_sf_checks.ipynb`:
+    - about 40 s, existing histograms (data through the safety table);
+    - generated by a script in the scratchpad, then run;
+    - outputs `trigger_sf_checks.json` and five figures (`trigger_sf_check_*`,
+      `trigger_signal_dR_*`) in `trigger_eff_v2_results`, user area.
+  - **4mu: flat.** The Z ratio after the map is within 1.1% from 26 to above 200 GeV. In the
+    endcaps it rises at high pT, by up to 2.5% and 5%. On the 4mu yield that is at most +1.1 to
+    +2.5% (an upper estimate), below its 2.8 to 3.3% uncertainty.
+  - **2mu2e: not flat in the pair pT.** The J/ψ ratio rises with it (barrel 0.86 to 1.26), but
+    this is the ΔR dependence (ΔR ≈ 2m/pT): at fixed ΔR it is flat in the softer muon's pT. 12 of
+    the 14 points lie within 1σ of their bands. The two others are the barrel's 150 to 300 GeV
+    pairs (1.7σ above) and the 60 to 80 GeV pairs above |η| = 2.0 (2.5σ below).
+  - **Signal below ΔR = 0.03:** the efficiency is smooth through 0.03, and at or above its level
+    from 0.03 to 0.1 at all points but one. In the barrel it is 0.68 to 0.82 down to ΔR = 0.
+  - No change to the factors follows.
+  - **Deck:** `slides/trigger_sf_checks_2026-12-08.pdf` (9 slides, every slide checked; figures in
+    `slides/figures_trigger_sf_checks/`, data included, local only) and
+    `slides/trigger_sf_checks_2026-12-08_mattermost.md`. Not yet sent by the user.
+  - **EGamma:** the SIDM ntuples on EOS hold DoubleMuon data only. The L1 cross-check needs
+    EGamma ntuples, a new data campaign, which needs the group's approval first.
+  - **Next:**
+    - the correctionlib file in `corrections.yaml`: the Z map for 4mu, the J/ψ factor for 2mu2e,
+      the EXO-21-006 rule per muon;
+    - the entries in `systematics.yaml`: ΔR (2mu2e), statistical, reference trigger, L1,
+      displacement;
+    - a new signal campaign, with the trigger muons matched to generated muons within ΔR < 0.2
+      for the per-muon d0;
+    - notebooks 03, 04 and 05;
+    - the EGamma campaign, if the group approves it.
+
+    The grid proxy expires around 2026-12-09: renew it before any campaign.
+- **Before (2026-12-08, morning): the proposal.** The group's answer to the deck of 2026-12-04: the ΔR
+  dependence of the J/ψ ratio concerns only 2mu2e and gets a systematic uncertainty; leave the muon
+  stations aside for now; propose the corrections and uncertainties explicitly and send them to the
+  group. Done with `17_trigger_corrections.ipynb` (about 40 s; existing histograms of
+  `trigger_eff_v1`, `trigger_eff_data_v1` through the safety table, and `trigger_eff_v2`; outputs
+  `trigger_sf_proposal.json`, `trigger_sf_signal.csv` and figures `trigger_sf_*` in
+  `trigger_eff_v2_results` on EOS, user area):
+  - 4mu: the Z map at the |η| of the two lepton jets (0.835 to 0.971), yield −5 to −7%, uncertainty
+    2.8 to 3.3% (the reference trigger).
+  - 2mu2e: the J/ψ factor (both muons above 26 GeV) at the |η| of the muon-type lepton jet, the
+    middle of the ratio's range over ΔR 0.03 to 0.12: 0.90, 0.73, 0.77, 0.39; yield −13 to −17%,
+    uncertainty 14.6 to 15.6%, mostly the ΔR dependence (half the range, 13.5 to 14.5%).
+  - Also: statistical, reference trigger max(|1 − α|, σ_α), the L1 stage (f/(1 − f) of the signal's
+    L1 loss), the displacement (EXO-21-006 upper estimate, up to 12% and 21% at m_Zd = 5 GeV).
+  - Results in `trigger_efficiency.md` (new section, Step 3, questions 5 to 8) and the README. Deck
+    for the group: `slides/trigger_sf_2026-12-08.pdf` (10 slides, every slide checked; figures in
+    `slides/figures_trigger_sf/`, data included, local only) and
+    `slides/trigger_sf_2026-12-08_mattermost.md`. Not yet sent by the user.
+  - **Decided (the user, 2026-12-08):** the 2018C factors serve all of 2018; the question was taken
+    out of the deck and the Mattermost summary, and the method slide says so.
+  - The group's answers came the same day (above).
+- **Before (2026-12-04): the group's question on the deck of 2026-12-02** ("suspicious of the falling
+  data efficiency with increasing dR ... some correlated effect"). Answered with
+  `16_trigger_efficiency_dR.ipynb` (existing histograms of versions 1 and 2, data through the safety
+  tables; figures `dR_*` in `trigger_eff_v2_results`): the fall is the softer muon's pT (ΔR ≈
+  m/√(pT1 pT2); above 0.12 the softer muon is below 20 GeV and the reference fires on other muons),
+  the data are flat in ΔR at a fixed softer-muon pT, the simulation rises; other muons, bending and
+  the subtraction make no trend. New lead: data have more two-station muons (above |η| = 1.2: 14 to
+  16% against 1 to 2%), and the paths require two chambers (checked in the 2018 menu of
+  CMSSW_10_2_9). Results in `trigger_efficiency.md` and the README. Deck for the group:
+  `slides/trigger_dR_2026-12-04.pdf` and its Mattermost summary.
+- **Done (uncommitted):**
+  - histograms `trigger_sr_muons`, `trigger_sr_displacement`, `trigger_z_probes_alone` and
+    `trigger_jpsi_probes_alone` (collections `trigger_efficiency_signal`, simulation only, and
+    `trigger_efficiency_control`);
+  - channels `SR_2mu2e_noTrigger` and `SR_4mu_noTrigger`;
+  - `tag_pt` and `tag_eta` on the Z probes;
+  - `tests/test_trigger_efficiency.py`;
+  - campaign config `trigger_eff_v1`;
+  - notebook 13 run with its interpretations, the results in `trigger_efficiency.md` and the README
+    (section "Trigger efficiency"), and the deck for the group.
+- **Campaign `trigger_eff_v1` done and merged** (1,926 chunks, simulation only; merged at 19:35
+  into `/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v1`, 114 samples).
+  - First submitted at 16:42; removed with `condor_rm` at about 17:00 at the user's request
+    (clusters 31239187 and 31239188 on lpcschedd5, 5110246 on lpcschedd4), with 107 chunks done.
+  - The other 1,819 chunks were resubmitted at 17:11 with the new `retry --include-removed --submit`
+    (job list `job_args_trigger_eff_v1_retry1.txt`, cluster 31239737 on lpcschedd5), with the ten
+    known-slow nodes excluded and the scratch watcher `trigger_mover.py`. Every chunk finished by
+    19:30, none failed. Two jobs were moved off cmswn2209 at submit, and one WW chunk (WW_13) that
+    hung on cmswn2250 after writing its output; its requeued copy finished at 20:32 and gave the
+    same histograms (the WW chunks, combined as the merge does, equal the merged WW bin by bin).
+  - `skipped`: two signal input files were skipped, both without events; nothing to retry.
+  - The grid proxy (`/uscms/home/scampbel/x509up_u56788`) was renewed at 17:17 and is valid until
+    2026-12-09.
+- **Results (simulation, notebook 13):**
+  - The triggers keep 0.964 of the 4Mu signal (median; 0.93 to 0.99) and 0.645 of the 2Mu2E signal
+    (0.51 to 0.78), falling with the bound-state mass, nearly flat in L_xy.
+  - 2Mu2E loses collimated pairs in the barrel-endcap overlap (0.20 to 0.28 kept, 13% of the events)
+    and above |η| = 2.0 (0.21 to 0.35, 4%); the barrel keeps 0.75 to 0.79. Separated muons (Z)
+    keep 0.84 in the overlap; J/ψ pairs show the overlap loss. So the 2Mu2E factor has to come from
+    collimated pairs.
+  - The largest muon |d0| is below 10 cm for 98% or more of the signal: the EXO-21-006 displacement
+    loss concerns at most 2%.
+  - Z (Drell-Yan): 0.855 above 30 GeV, 0.881 given Mu37_TkMu27 (1 to 4% below |η| = 2.0, up to
+    12% above). J/ψ (QCD): 5,500 effective pairs; with both muons above 26 GeV, ΔR 0.02 to 0.12.
+  - Safety: both control samples safe in every bin (worst 6.9 signal events among 10 million J/ψ
+    pairs, binned Z = 0.56); the table is in `trigger_eff_v1_results` on EOS.
+- **Shown to the group:** `slides/trigger_efficiency_2026-12-01.pdf` (21 slides, simulation only,
+  local) and its Mattermost summary.
+- **Answers (2026-12-02, after the presentation):** go ahead with the data/MC comparison as proposed
+  (question 1, both uses approved; recorded in `condor/campaign_configs/trigger_eff_data_v1.yaml`);
+  refer to the EXO-21-006 d0-dependent factors, used directly or argued not to matter (question 4);
+  the reference trigger Mu37_TkMu27 is not settled: proceed and discuss in upcoming meetings
+  (question 3). Question 2 (run periods) is open.
+- **First look in data** (notebook 14, section 1; the Z probes of `dsa_prompt_data_v1` against
+  Drell-Yan of `lj_reco_cr_v3`, given Mu37_TkMu27): above 30 GeV the analysis triggers fire for 0.827
+  of the 5.4 million probes in data and 0.881 in Drell-Yan, data/Drell-Yan 0.939; flat in pT (0.94 to
+  0.95), 0.962 in the barrel, 0.925 in the overlap, 0.929 from 1.2 to 2.1, 0.853 above 2.1.
+- **EXO-21-006 on our signal** (notebook 13, section 8; rule linear in d0, both trigger muons at the
+  largest d0, upper bounds): the correction changes the yield by at most 1.2% (2Mu2E) and 2.2% (4Mu);
+  its uncertainty is below 0.7% at m_Zd = 0.25 GeV, at most 2.6% and 6.2% at 1.2 GeV, and median 3.3%
+  and 6.8%, at most 12% and 21%, at 5 GeV (long-lived points at m_B = 200 GeV). So it does not matter
+  at 0.25 GeV; elsewhere it should be used, and the rule below 10 cm decides its size.
+- **Campaign `trigger_eff_data_v1` done and merged** (636 data jobs, submitted 08:56, cluster 31248642,
+  all done by 09:42, none failed or moved, no file skipped; merged into
+  `/store/user/scampbel/sidm_coffea_outputs/trigger_eff_data_v1`). The scratch watcher was
+  `data_mover.py` (`trigger_mover.py` was lost with the scratchpad at the restart).
+- **Data results** (notebook 14, sections 2 to 4; given Mu37_TkMu27, against `trigger_eff_v1`):
+  - Z: data/simulation 0.939 above 30 GeV (as the first look); against the |η| of both muons 0.971 to
+    0.835, nearly a product of per-muon factors 0.986 (barrel), 0.954 (overlap), 0.967 (1.2 to 2.0),
+    0.914 (above 2.0). The 4Mu scale factor.
+  - J/ψ: data/simulation 0.75 (39,400 pairs), rising with pT (0.70 at 60 to 80 GeV, 1.13 above
+    150 GeV) or falling with ΔR, 0.63 in the overlap and 0.44 above 2.0. Not the subtraction (same
+    background fractions for passing and failing pairs). Open before a 2Mu2E factor: pT or ΔR, the
+    small simulated sample, the reference trigger, L1 or HLT.
+- **For the group (not sent; superseded):** `slides/trigger_data_2026-12-02.pdf` (10 slides) and its
+  Mattermost summary. The user did not send it, so its results are in the combined deck below.
+- **Figures of notebook 13** were redrawn for slides (three panels for the muons, two figures of two
+  panels for J/ψ, sparse bins not drawn, the legend of the grid below the panels); the
+  `jpsi_efficiency_pt` figure is new.
+- **Feedback on the simulation deck (2026-12-02):** do not claim the efficiency is flat in ΔR; its
+  shape against ΔR, below 0.1 for single samples, is the main open question. Checked (notebook 13,
+  section 9): true. 37 of 48 2Mu2E points change significantly below ΔR = 0.1 (median 0.11, opposite
+  trends at different masses that the per-mass sums hid); 4Mu much less (13 of 47, median 0.04). The
+  "flat" wording is corrected in the notebooks, `trigger_efficiency.md`, the README and the data deck.
+  A second question (how the tag and probe works with event-level decisions only) is answered in
+  `trigger_efficiency.md` ("How the efficiency is measured from event-level decisions"); the user
+  has a Mattermost reply.
+- **Approved next step:** find where the J/ψ pairs are lost, then present a more complete study.
+  With the user's rule (now in AGENTS.md: a data campaign gets every axis the study may need):
+  - histograms of version 2 (`hists.py`: `trigger_sr_*` six, `trigger_jpsi_*_alone` and
+    `trigger_z_*_alone` four each; collections `trigger_efficiency_signal_v2` and
+    `trigger_efficiency_control_v2`; `objects.py`: the `l1` record, `tag_idx` and `tag_nStations` on
+    the Z probes; tests in `tests/test_trigger_efficiency.py`, 7 passing; checked locally on three
+    simulated files);
+  - **Done and merged (16:30):** `trigger_eff_v2` (simulation, 1,926 jobs, all DONE at 16:26; merged in
+    four passes into `/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v2`, 114 samples; `skipped`:
+    two empty files only) and `trigger_eff_data_v2` (data, 636 jobs, all DONE at 15:33, no skipped
+    file; merged at 15:35 into `.../trigger_eff_data_v2`). Clusters 5112589 and 5112590 on lpcschedd4,
+    31249662 on lpcschedd5, data 5112591 on lpcschedd4 and the retry 31250395 on lpcschedd5,
+    submitted 10:25 with the 11 slow nodes excluded. The code tarball was rebuilt at 10:22. Version-2
+    chunks take about twice as long as version 1 (signal 39 min median, Drell-Yan 26 min, data 5
+    min); at 12:03, 765 simulated and 228 data chunks were done, the end expected around 14:00 to
+    15:00 (simulation) and earlier for the data.
+  - **Watchers run detached** (since 12:04, `setsid nohup`, so they survive a logout): the script is
+    `condor/campaigns/trigger_eff_v2/data_mover.py`; logs in `condor/campaigns/trigger_eff_v2/mover.log`
+    and `condor/campaigns/trigger_eff_data_v2/mover.log` (gitignored). Each exits when its clusters
+    leave the queue. Check them with `ps -u $USER -o pid,args | grep [d]ata_mover`.
+  - **Data jobs failing on a missing path (12:33):** part of 2018C lacks
+    `HLT_DoubleL2Mu23NoVtx_2Cha_NoL2Matched` (the menu changed between runs; the one file checked
+    before the submission had it), so 31 data chunks failed with a FieldNotFoundError. Fixed in
+    `hists.py`: a missing bit counts as not fired (`any_bit`), and the stage ("levels") histograms
+    leave out files whose menus lack any of their bits (`levels_present`), rather than count those
+    runs as not fired; files with every bit fill as before, so the finished chunks stand. Tests
+    added (9 pass); checked locally on the failed chunk 252. Tarball rebuilt at 12:29. The 31 chunks
+    were resubmitted with the new `campaign.py retry --keep-files --submit` (cluster 31250395 on
+    lpcschedd5, slow nodes excluded; the data watcher covers it), since plain `retry` took their
+    files for unreadable and dropped them: my dry run had written them to
+    `condor/campaigns/trigger_eff_data_v2/bad_files.txt`, which I removed. Chunks still queued from
+    the first submission may fail the same way if they run the old tarball: then `retry --keep-files
+    --submit` again. In the data, the stage histograms therefore cover only the runs whose menu has
+    the paths without the L2-L1 matching; the other histograms cover all of 2018C.
+  - **Data jobs starved of slots (13:12 to 13:55):** no data job ran after 13:12; the jobs asked
+    for 6 GB (copied from `dsa_prompt_data_v1`, whose jobs peak at 2.8 GB) and only 2 slots in the
+    pool could take them. The finished data chunks peak at 2.4 GB (2.2 GB median), so the 368 idle
+    jobs (clusters 5112591 and 31250395) were lowered to 4 GB with `condor_qedit` at 13:55, and
+    `request_memory` in `trigger_eff_data_v2.yaml` to 4 GB, so that retries ask the same. Jobs
+    queued from the first submission read the tarball when they start, so they get the fixed code:
+    no chunk that started after 12:29 failed. At 13:55: data 268 of 636 DONE, the rest idle;
+    simulation 1,701 of 1,926 DONE, 101 of 114 samples complete, `skipped` clean (two empty
+    files). The 101 complete simulated samples were being merged from 14:00 (`merge`, log in
+    `condor/campaigns/trigger_eff_v2/merge_1.log`); a second `merge` adds the other 13.
+    The 101 merged at 13:58 (all signal; missing: DYJetsToLL_M10to50, the QCD bins, WW, WZ, ZZ).
+    The data jobs started at 14:03 once lowered to 4 GB.
+  - **Signal results (14:00 to 14:20, sections 3 to 5 run as a scratch script on the merged signal;
+    the full notebook runs when everything is merged):** in `trigger_efficiency.md` ("What version 2
+    says") and in the interpretation cells of sections 3 to 5. In short: the fine-ΔR shapes are real
+    (31 of 48 2mu2e points), but much of them is reconstruction (at 0.25 GeV the generated ΔR is
+    below 0.005, the reconstructed one above 0.01 for 12 to 80%); 2mu2e is lost at the HLT (L1 96%,
+    the L2-L1 matching an eighth of the HLT loss); EXO per muon is a lower estimate (unmatched
+    muons, cone 0.05, up to 31% of the events at long-lived points), bracketed by notebook 13's
+    event-max. Notebook 15 gained a check cell in section 3 (generated against reconstructed ΔR), the
+    OR of the two 23 GeV paths in `path_table` (the 25 GeV flag is itself two paths: compared alone,
+    the 23 GeV paths had looked worse), one x label per signal figure (labels collided).
+  - **The last jobs (15:00 to 16:26):** three data jobs sat on cmswn2165 (39 min against a median of
+    6) until the watcher moved them at 15:08 (cmswn2165 is now in the slow-node list); the last QCD
+    and ZZ chunks ran 2.4 to 3.1 times their version-1 time (checked on the nodes with
+    `condor_ssh_to_job`: computing at 94% CPU, not hung; the CpusUsage attribute read 0).
+- **Notebook 15 run in full (16:28, 80 s; rerun 16:33 for figure fixes):** results in
+  `trigger_efficiency.md` ("What version 2 says"), the README ("Version 2") and the interpretation
+  cells of every section; figures and tables in `trigger_eff_v2_results` on EOS (user area). Before
+  the run, sections 2, 6 and 7 were tested on simulation only (the simulation standing in for the
+  data, nothing written), which found: given Mu37_TkMu27 an L1 seed always fires (the reference's
+  own seeds, L1_SingleMu22 and _25, are among ours), so "no L1 seed" is zero by construction and
+  the L1 panel now shows the dimuon seeds; `ratio_text` divided by zero. Section 2 gained a check
+  that the union of the readable regions is safe (sections 6 and 7 sum them) and stops otherwise;
+  section 6 zeroes in the simulation the bins the data step may not read (`zero_unreadable`).
+  - Safety: 62 of 64 regions safe; the J/ψ topology histogram above 300 GeV is not (binned Z =
+    1.48, the other-muon axis isolates 4mu), so it is read below 300 GeV; every union safe.
+  - J/ψ in data (above 64 GeV): lost at the HLT (40% fail against 22%; ratio 0.773), in every path
+    alike, not the L2-L1 matching (it recovers 2% in data, 4% in the simulation), not other muons
+    (88% have none; ratio 0.77 with none), bending (cowboys fire less in both, same ratio) or
+    pileup; worse with ΔR (data flat at 0.62, the simulation rising to 0.81) and with two muon
+    stations (0.66). Not the 23 GeV turn-on (notebook 14: 0.74 to 0.76 at a fixed softer-muon pT).
+  - Z: 0.939, independent of other muons and pileup; 0.88 with two stations, 0.96 with more.
+- **Deck for the group (17:40): `slides/trigger_efficiency_data_2026-12-02.pdf`** (20 slides, every
+  slide checked) and `slides/trigger_efficiency_data_2026-12-02_mattermost.md`: one story from the
+  Dec 1 simulation deck (the last one the group saw) through the data/simulation comparison (notebook
+  14), the shape against ΔR, where the muons are lost, the tag-and-probe checks and EXO-21-006
+  (notebooks 13 and 15), with one summary and one list of questions. It supersedes
+  `trigger_data_2026-12-02` and `trigger_v2_2026-12-02` (neither sent). Figures from
+  `slides/figures_trigger_data/` (notebook 14, rerun at 17:27 with the ratio-tick fix; numbers
+  unchanged) and `slides/figures_trigger_v2/`; data included, local only.
+- **Next (as of 2026-12-02; the open points now are under "Latest" above):** the group's answers to
+  the deck's questions (a reference seeded otherwise; applying the J/ψ ratio in the signal's
+  generated ΔR, answered on 2026-12-08: the ΔR dependence is an uncertainty; why the data are flat in
+  ΔR; a next simulated campaign with the per-muon d0 matched within ΔR < 0.2 and the signal's muon
+  stations; run periods). Commit when the user asks (pylint first): `hists.py`, `objects.py`,
+  `hist_collections.yaml`, `systematics_study.py`, `campaign.py`, `test_campaign.py`,
+  `tests/test_trigger_efficiency.py`, the campaign configs `trigger_eff_data_v1`, `trigger_eff_v2`,
+  `trigger_eff_data_v2` (and `trigger_eff_v1`), notebooks 13 to 17, `trigger_efficiency.md`, README,
+  PROGRESS, AGENTS.md, `condor/README.md`.
+- **Notebook 15** (`15_trigger_efficiency_v2.ipynb`): the safety of the version-2 control histograms (written to
+  `trigger_eff_v2_results`; section 6 reads the data only through it), the signal in fine ΔR bins
+  and against the generated ΔR, by stage and by path, the EXO-21-006 correction per muon
+  (`exo_d0_effect_per_muon`), and in data where the J/ψ pairs are lost and the efficiency against
+  the other muons, the bending, the muon stations and pileup. New helpers in `systematics_study.py`:
+  `selection_fraction`, `total_fraction`, `TRIGGER_STAGES`, `trigger_drawable` and the other display
+  helpers (notebooks 13 and 14 keep their local copies; merging them is a possible refactor).
+
+## State of 2026-11-26, 12:30: step 3 done and pushed (e4d40c6); the advisor's answers implemented
 
 **The advisor's answers (2026-11-26).** (1) The FSR closure: MadGraph+Pythia is the most representative of
 the signal simulation, so everything stays as it is (the pixel-veto factor per photon, 4.4% for
@@ -293,9 +622,9 @@ variations.
 
 **Committed** (2026-11-14, branch `systematicsStudy`, for a pull request to `main`, not
 pushed): the study folder, the framework and limit-tool changes it needs, the campaign configs,
-and AGENTS.md and CLAUDE.md; upstream `main` merged in (`39a2883`), the fix for its
-normalization (`8e337fc`), the rerun (`2a396f0`) and its log (`298a412`). The branch also
-carries the campaign-configs commit `430542a`, not yet in `main`. Left out on purpose
+and AGENTS.md and CLAUDE.md; upstream `main` merged in (`d49cb56`), the fix for its
+normalization (`2a7d2e2`), the rerun (`adf894c`) and its log (`9190041`). The branch also
+carries the campaign-configs commit `c40f468`, not yet in `main`. Left out on purpose
 (AGENTS.md): job lists, filelists, logs, `condor/campaigns/`, outputs, and the local notes in
 `sidm/studies/limit_plotting/`. Everything of 2026-11-16 is uncommitted; stage by explicit path
 only.
@@ -312,7 +641,191 @@ only.
 
 ## Log (newest first)
 
-### 2026-11-26
+### 2026-12-10
+
+- The user asked to audit the PR before committing and pushing it: only what reproduces the
+  systematics and corrections, no code duplicated from `main`, then rerun everything and look for
+  errors that could have changed results. Decisions (the user): keep the three limit tools trimmed
+  to what this study uses, keep the `AGENTS.md` rule in this PR, merge `main` and keep the outputs,
+  and turn the trigger notebooks into two that only derive the corrections. `slides/`, `sr_mljlj`
+  and `limit_plotting` (beyond the three tools) are not part of the PR.
+- Backup of the earlier state: local branch `systematicsStudy_preAudit` (9b5d744).
+- Removed: the `vr_abcd_4mu` study and the talk plots (both in the history of
+  `origin/systematicsStudy`, 8f25319), the configs `systematics_v1`, `systematics_v2`,
+  `systematics_data_v1` and `trigger_eff_data_v2`, and what the limit tools, `hists.py`,
+  `objects.py`, `hist_collections.yaml` and `systematics_study.py` held only for them or for the
+  dropped trigger studies. `.gitignore`, `limit_plotting/README.md` and `abcd_datacards.py` are as
+  in `main`.
+- `main` merged (4912dda, the MET filters in the base selection); the duplicate "pass flags" of
+  this study's selections removed (the resolved cuts are the same).
+- Trigger notebooks 13 to 18 replaced by `13_trigger_efficiency.ipynb` and
+  `14_trigger_corrections.ipynb`, generated from the old ones by a script (sections kept as they
+  were, shared helpers from `systematics_study.py`, legends at 19 pt). Every table they write is
+  byte-identical to the old one (`signal_efficiency.csv`, `exo_d0_effect.csv`, `safety.json`, the
+  stage rows of `signal_stages.csv`, `data_simulation_tables.json`, `jpsi_purity.json`,
+  `trigger_sf_proposal.json`, `trigger_sf_signal.csv`, `trigger_sf_checks.json`); every figure
+  checked. `trigger_efficiency.md` and the README rewritten for them.
+- Auditors on the trigger, lepton-jet and limit parts (three agents, then each finding checked):
+  - the J/ψ mass windows were one bin low in `mass_window` (`hist.loc` rounding on a Regular axis).
+    Fixed, with a test, and notebooks 07, 08 and 12 rerun; numbers in the current state above. The
+    trigger tables do not change (their windows were already on bin edges);
+  - the model cross section of 03 has no Z_d branching factor (B = 1, each final state its own
+    benchmark). Not changed; the counts both ways are below;
+  - EXO-21-006 per muon or per dimuon: the current reading is conservative. Not changed;
+  - the nested-region pull of notebook 12 (no effect, see the current state);
+  - small text slips fixed (pixel veto 0.962, the barrel Z residual up to 200 GeV).
+- Reruns: 01, 02, 06, 09, 10, 11 identical to the committed outputs; 13, 14 as above; 07, 08, 12
+  with the new windows. The outputs of 03 on EOS were copied first to
+  `systematics_v4_limits_data_backup_2026-12-10`. 03 gives the same printed results and the same
+  four `limits.csv` (every expected limit and band edge), and 04 the same printed results, the
+  limit breakdown included, and 05 the same (its toys are seeded): all three keep their committed
+  outputs (04 with the text fix above).
+- After the reruns: notebook 07's vertex panel fixed and rerun (current state); the README numbers
+  checked against the outputs: pileup at most 1.70% on the limit grid (03), 23.1% at the shortest
+  lifetime (2Mu2E_500GeV_5p0GeV_0p08mm), region A of the two points of 04 91.8% and 83.8% in the
+  400 to 600 GeV bin; corrected where they differed. The README says the configs of
+  `systematics_v1`, `systematics_v2` and `systematics_data_v1` are not kept (outputs on EOS).
+- Expected exclusions with the final-state factors of `main` (`final_state_factor`: 2Mu2E 0.487,
+  0.234, 0.048 and 4Mu 0.177, 0.117, 0.024 at 0.25, 1.2 and 5 GeV), against B = 1: with
+  corrections and systematics, integrated 0 and 0 of 48 (B = 1: 3 and 1), binned 4 and 4 (14 and
+  17), all at 800 GeV; without them 0, 0, 4 and 5 (3, 2, 14, 19). In the README; the convention
+  is the group's.
+- Committed on top of the merge in seven commits (what the PR leaves out, the selections, two
+  options of `campaign.py retry`, the `AGENTS.md` rule, the J/ψ windows, the trigger notebooks,
+  the README and this log) and pushed to `origin/systematicsStudy`.
+- pylint: no new errors (only the ROOT no-member messages that appear where ROOT is importable),
+  whole repository 8.87. Tests: all pass, with `tests/test_lj_vertex_chi2.py` left out locally
+  because it opens the DoubleMuon fixture (two earlier runs of the audit included it, one
+  finished and one stopped; pytest showed only pass or fail).
+
+### 2026-12-08
+
+- At the user's request, the checks deck was simplified to: question, answer, supporting plots, for
+  each question in turn (the intro and summary slides dropped, two backup slides kept). The
+  Mattermost summary was shortened to the two answers. Every slide checked again.
+- The answers to the proposal deck (relayed by the user): the factors and uncertainties are adopted;
+  below ΔR = 0.03 is accepted, neither hidden nor emphasised; the L1 uncertainty stands, with an
+  EGamma cross-check if possible; the linear EXO-21-006 rule stands. Two new questions: flat in pT
+  after the |η| factors? The signal efficiency below ΔR = 0.03?
+- `18_trigger_sf_checks.ipynb` written (generated by a script) and run. The figures were redrawn
+  twice:
+  - the overlapping labels and legends fixed;
+  - the J/ψ figure split into the barrel (main) and the other |η| bins (backup), each with its own
+    band;
+  - the legends and labels enlarged to 19 to 22 pt, with one legend below the signal panels, so they
+    read at slide size.
+
+  The 4mu residual estimate now takes the largest residual above 30 GeV for the leading muon, a true
+  upper estimate. The 120 to 200 GeV bin used at first is not the largest in the barrel and the
+  overlap. The estimate went from +0.85 to +2.27% to +1.1 to +2.5%.
+- Deck `slides/trigger_sf_checks_2026-12-08.pdf` (9 slides, every slide checked) and its Mattermost
+  summary. Updated: `trigger_efficiency.md` (the adoption, new section "Checks of the adopted
+  factors", Step 3, answers to questions 6 to 9), the README (intro, the adoption, new subsection,
+  open item 8, notebook 18) and this log. Nothing committed.
+- The user: the 2018C scale factors serve all of 2018. Question 5 removed from the deck and the
+  Mattermost summary (now four questions), a sentence added to the method slide, and the decision
+  recorded in `trigger_efficiency.md` (question 2), the README and notebook 17's proposal.
+- The group's answer to the deck of 2026-12-04 (relayed by the user): a systematic for the ΔR
+  dependence (2mu2e only), the muon stations left aside for now, and an explicit proposal of trigger
+  corrections and uncertainties for the group.
+- `17_trigger_corrections.ipynb` written (generated, then edited in place) and run: the 4mu Z map, the
+  2mu2e J/ψ factor per |η| with the ΔR dependence as an uncertainty, the statistical,
+  reference-trigger, L1 and displacement uncertainties, and the per-point effect on the signal. The
+  two figures were redrawn at a smaller size so their text reads at slide size, and the notebook rerun
+  (numbers unchanged).
+- Deck `slides/trigger_sf_2026-12-08.pdf` (10 slides, every slide checked) and its Mattermost summary;
+  `trigger_efficiency.md` (new section "The proposed corrections and uncertainties", Step 3, questions
+  5 to 8), the README (notebook 17, results, open item 8) and this log updated. Nothing committed.
+
+### 2026-12-04
+
+- The deck and its Mattermost summary reworded in plainer language at the user's request (the earlier
+  talk is "the last update", not a dated deck; descriptive slide titles; "MC"). The figure titles of
+  notebook 16 shortened and the notebook rerun (numbers unchanged). The MC rise at a fixed softer-muon
+  pT is now quoted for 26 to 30 GeV and above 40 GeV only: the 30 to 40 GeV MC points (0.92, 0.84,
+  0.96) do not rise steadily.
+- Deck `slides/trigger_dR_2026-12-04.pdf` (10 slides, every slide checked; figures in
+  `slides/figures_trigger_dR/`, data included, local only) and its Mattermost summary
+  `slides/trigger_dR_2026-12-04_mattermost.md`, a follow-up to the deck of 2026-12-02 (which the group
+  saw: the question came from it).
+- The group's question on the ΔR dependence: notebook 16 written and run (40 s), interpreted;
+  `trigger_efficiency.md` (new section), README (notebook 16, results) updated. The 2018 menu's
+  definitions of the 23 GeV path read from `/cvmfs/.../CMSSW_10_2_9/src/HLTrigger/Configuration/python/HLT_GRun_cff.py`.
+
+### 2026-12-02
+
+- (17:40) The morning data deck was never sent, so the version-2 deck lacked its results: both rebuilt
+  into one deck, `slides/trigger_efficiency_data_2026-12-02.pdf` (20 slides) with its Mattermost
+  summary. Notebook 14's ratio panels got the tick fix of notebook 15 (rerun, numbers unchanged).
+  Memory: a sent deck tells the whole story since the last deck the group saw.
+- (17:00) Version 2 done: both campaigns merged, notebook 15 run in full and interpreted (sections 2
+  to 8), `trigger_efficiency.md` ("What version 2 says", answered checks, questions 3 and 5) and the
+  README ("Version 2") updated; deck `slides/trigger_v2_2026-12-02.pdf` (15 slides) and its
+  Mattermost summary written, every slide checked. Memory: cmswn2165 slow; size `request_memory`
+  from the finished jobs' peak.
+- (12:33 to 16:30) Campaign operations: the missing-path fix and `retry --keep-files`; the data jobs
+  lowered from 6 to 4 GB (starved of slots); the signal sections run on the merged signal while the
+  background finished; sections 2, 6 and 7 tested on simulation only.
+- (10:31) Feedback: the ΔR shape (verified, notebook 13 section 9) and the tag-and-probe question
+  (answered in `trigger_efficiency.md`). Version 2 written (histograms, collections, configs
+  `trigger_eff_v2` and `trigger_eff_data_v2`, tests), tested locally, and submitted. AGENTS.md: data
+  campaigns get every axis the study may need.
+- (09:53) `trigger_eff_data_v1` done and merged; notebook 14 run in full (sections 2 to 4, with the
+  purity check of the J/ψ peak) and interpreted; `trigger_efficiency.md` (new section "What the data
+  say") and the README (data results, notebook 14 in the table) updated. Deck
+  `slides/trigger_data_2026-12-02.pdf` and its Mattermost summary written; every slide checked.
+- (09:06) The group's answers (see the current state). Campaign `trigger_eff_data_v1` written (header
+  records the approved use) and submitted. Notebook 14 created: section 1, the first look with the Z
+  probes of `dsa_prompt_data_v1` (data/Drell-Yan 0.939 above 30 GeV); sections 2 and 3 written for the
+  new campaign. Notebook 13 gained section 8, the EXO-21-006 d0 correction on each signal point
+  (`systematics_study.exo_d0_effect`), and its section 4 now points to it.
+
+### 2026-12-01
+
+- (20:53) Deck: the In short slide removed (user). EXO-21-006 describes its 2018 triggers
+  without naming them; the description (two L2 muons, no beamspot constraint, pT > 23 GeV,
+  |η| < 2.0, plus a version seeded for displaced muons) matches two of our four paths,
+  `DoubleL2Mu23NoVtx_2Cha` and its `CosmicSeed` version, not the 25 GeV `Eta2p4` versions that take
+  our acceptance to |η| = 2.4. Said so in the deck, `trigger_efficiency.md` and the Mattermost summary.
+- (20:47) EXO-21-006 checked against the paper (arXiv:2205.08582, JHEP 05 (2023) 228): the
+  displacement numbers match (0.99 and 0.96 per muon at d0 = 10 and 100 cm, uncertainties of about
+  10% and 35%, correlated among its categories). Two statements fixed in `trigger_efficiency.md` and
+  the deck: the paper describes its triggers without naming the paths (two L2 muons, no beamspot
+  constraint, pT > 23 GeV, |η| < 2.0 in 2018, plus a version seeded for displaced muons), and the
+  phrase "arise mostly from imperfect modeling of the HLT efficiencies" belongs to its tracker-muon
+  range (0.74 to 1.08), not to the standalone-muon range (0.78 to 1.13).
+- (20:00) Notebook 13 run on `trigger_eff_v1` (48 s), interpretations written, `trigger_efficiency.md`,
+  the README and this file updated with the numbers. The figures were redrawn to stay legible at
+  slide size (checked on every rendered slide). The deck `slides/trigger_efficiency_2026-12-01.pdf`
+  and its Mattermost summary present the results, the safety table and questions 1 to 4. The
+  numbers are in the current state above.
+- (19:40) `trigger_eff_v1` done: every chunk finished by 19:30 (none failed), merged at 19:35.
+  Chunk times: QCD 42 to 60 min (median per bin), DYJetsToLL_M10to50 72, signal 20. One WW chunk
+  hung on cmswn2250 after writing its output and was moved; its output is complete (all its files
+  processed, same size as the other WW chunks), so the merge did not wait for the requeued copy.
+  Two signal input files were skipped, both without events. Notebook 13 started on the merged
+  outputs. The results go to the group as a deck and a Mattermost summary
+  (`slides/trigger_efficiency_2026-12-01.tex`, fixed slides drafted).
+- (17:20) `trigger_eff_v1`: 107 chunks done before the `condor_rm`, 1,819 REMOVED, none failed.
+  `campaign.py retry --include-removed` added (with `retryable` and a test in
+  `condor/test_campaign.py`), since `retry` leaves removed chunks to a human; the 1,819 were
+  resubmitted with it (cluster 31239737). Chunk times so far: signal a median 12 min, Drell-Yan 10.
+- **Trigger efficiency started** (`trigger_efficiency.md`).
+  - **Ntuple content:** all 651 HLT paths and the L1 seeds are stored; there are no trigger
+    objects for the L2 legs, so the efficiency is measured per event.
+  - **Samples:** the background skims `skimmed_llpNanoAOD_v2` do not require the analysis triggers
+    (one Drell-Yan file: 27% pass them, and events with no muon are kept), so the simulation is
+    unbiased. Only 2018C exists unskimmed in data.
+  - **EXO-21-006 (same 2018 triggers):** prompt corrections 0.78 to 1.13 (STA-STA) from tag and
+    probe; per-muon displacement corrections of 0.99 (0.96) at d0 = 10 (100) cm, with an
+    uncertainty of about 10% (35%), from cosmic muons.
+  - **New code:** four histograms, two channels and a unit test, checked with a local run on two
+    files each of two signal points, Drell-Yan and QCD (no fill warnings).
+  - **Campaign:** `trigger_eff_v1` submitted at 16:42.
+  - **A watcher bug, fixed:** my first watcher read job Requirements evaluated rather than raw, and
+    set "(undefined) && ..." on 127 idle jobs; I repaired them by `condor_qedit` (the original
+    expression plus the exclusions). The watcher now reads them raw (`-af:tr`) and edits idle jobs
+    in groups.
 
 - (12:30) `dsa_prompt_data_v2` submitted 10:00 (cluster 86619898, lpcschedd6), the nine known-slow nodes
   excluded at submission and the 30-minute mover running; done 11:44. The last 21 jobs sat on a new slow
@@ -419,8 +932,8 @@ only.
 ### 2026-11-23
 
 - (22:40) Review of PR #90 (two comments) and the feedback on step 2: fixed the ABCD axes
-  (`43e9ae1`), moved the MET filters into the base selection on a separate branch (`28a34f9`),
-  wrote the v3 control samples and the DSA study (`1aa8f3a`), and submitted `systematics_v3`,
+  (`adfa204`), moved the MET filters into the base selection on a separate branch (`28a34f9`),
+  wrote the v3 control samples and the DSA study (`fd44627`), and submitted `systematics_v3`,
   `systematics_data_v2` and `lj_reco_cr_v3`. Notebooks 07 (section 6) and 09 written, not run.
 
 ### 2026-11-17
@@ -523,7 +1036,7 @@ only.
 ### 2026-11-14
 
 - Slides rebuilt with the v2 figures (21 replaced) and numbers, 40 pages, no overfull frames.
-  The rerun committed as `2a396f0`.
+  The rerun committed as `adf894c`.
 - Notebooks 03, 04 and 05 rerun on `systematics_v2` with the 4mu working point at 3 pixel hits
   (20:03 to 20:38), interpretations and README rewritten. 03: background unchanged from v1 (4mu
   B·C/D 0.38; region A 20.9 events, 19.3 Drell-Yan, which no control region sees); every limit
@@ -550,12 +1063,12 @@ only.
   local test on one signal and one background file: the signal output records
   `gen_filter_eff` 0.7795, the background 1.0, and the fixed `read_coffea` reads both. Code
   tarball remade. The watcher moves slow jobs (Current state).
-- Merged upstream main into the branch (`39a2883`; 60 upstream commits, the user's request so
+- Merged upstream main into the branch (`d49cb56`; 60 upstream commits, the user's request so
   the PR can merge). Conflicts in `hists.py` and `hist_collections.yaml` (both sides added;
   both kept) and in the `datacard_tools.py` docstring (rewritten to cover both conventions).
   Upstream now applies the generator-filter efficiency of the v10 signal samples in the
   normalization, which broke `production_xs_pb` for new outputs (the first cutflow row is no
-  longer lumi * xs); fixed in `8e337fc` (the recorded efficiency is divided out before the
+  longer lumi * xs); fixed in `2a7d2e2` (the recorded efficiency is divided out before the
   match). Checked: no duplicate keys or names, every collection's hists defined, `tests/` and
   the campaign tests pass (120).
 - The 4mu working point loosened to at most 3 pixel hits on both lepton jets (the user's
