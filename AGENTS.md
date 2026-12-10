@@ -87,7 +87,10 @@ the other sections and `condor_campaign.py`.
 Notebooks and limit scripts read the merged outputs over xrootd. A production for the
 limits is registered as a `Campaign` in `sidm/studies/limit_plotting/datacard_tools.py`.
 Changing what a campaign produces (selection, histograms, corrections) means a new config
-with the next version (`_v2`), so outputs already in use do not change. If the campaign
+with the next version (`_v2`), so outputs already in use do not change. When a campaign over
+collision data needs new histogram axes, add in one go every axis the study can foresee
+needing (coarsely binned where the histogram size calls for it), and the same in its
+simulation, so that the data are reprocessed as rarely as possible. If the campaign
 tool lacks something a study needs, extend `condor/campaign.py` and `template.yaml`, with
 a test in `condor/test_campaign.py`, rather than working around it. Commit the config;
 the job lists, filelists, logs and `condor/campaigns/<name>/` stay out of git. A campaign
