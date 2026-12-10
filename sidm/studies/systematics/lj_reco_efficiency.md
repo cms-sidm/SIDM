@@ -153,9 +153,10 @@ table in `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr_v2_results/`):
   at high pT, but the worst point puts 3.0 events against 899 background events above 300 GeV
   (S/(S+B) = 0.33%, binned Z = 0.57) and at most 0.22 events in any bin below 150 GeV.
 - **J/ψ → μμ, muon-type:** a peak on a flat background, 98% QCD (J/ψ from b-hadron decays), about
-  380,000 probes after the subtraction. The passing fraction is 0.75 ± 0.11 from 30 to 40 GeV (the
-  lepton-jet threshold) and 0.94 to 1.00 above; flat near one for ΔR(μμ) from 0.03 to 0.12, 0.87 ±
-  0.06 from 0.02 to 0.03 and 0.32 ± 0.25 from 0.01 to 0.02. The pairs cover the 5 GeV dark photons,
+  371,000 probes after the subtraction. The passing fraction is 0.74 ± 0.11 from 30 to 40 GeV (the
+  lepton-jet threshold) and 0.93 to 1.00 from 40 to 150 GeV (0.89 ± 0.07 above); near one for
+  ΔR(μμ) from 0.05 to 0.12, 0.94 ± 0.04 from 0.03 to 0.05, 0.83 ± 0.07 from 0.02 to 0.03 and
+  0.29 ± 0.25 from 0.01 to 0.02. The pairs cover the 5 GeV dark photons,
   the 1.2 GeV ones in part, not the 0.25 GeV ones.
 - **Z → μμγ, egamma-type:** photons that do not come from the Z make a background that rises
   steeply with m(μμγ), so the peak is 85 to 95 GeV with the adjacent sidebands 75 to 85 and 95 to
@@ -171,9 +172,9 @@ table in `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr_v2_results/`):
 only, read through the safety table; notebook [`08_lj_reco_data.ipynb`](08_lj_reco_data.ipynb);
 outputs in `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr_data_v1_results/`):
 
-- **Muon-type (J/ψ → μμ):** above 50 GeV the passing fraction is 0.9819 ± 0.0004 in data and
-  0.9936 ± 0.0062 in simulation, a ratio of **0.988 ± 0.006** (barrel 0.991 ± 0.009, overlap 0.994
-  ± 0.007, endcaps 0.976 ± 0.008; ΔR from 0.05 to 0.12: 0.993 to 0.994 ± 0.003). Near the 30 GeV
+- **Muon-type (J/ψ → μμ):** above 50 GeV the passing fraction is 0.9822 ± 0.0004 in data and
+  0.9902 ± 0.0064 in simulation, a ratio of **0.992 ± 0.006** (barrel 0.990 ± 0.010, overlap 0.995
+  ± 0.007, endcaps 0.991 ± 0.010; ΔR from 0.05 to 0.12: 0.994 to 0.995 ± 0.003). Near the 30 GeV
   threshold the data turn on more slowly (0.87 ± 0.04 from 40 to 50 GeV), where the spectrum inside
   a bin differs between the prompt and non-prompt J/ψ of the data and the non-prompt ones of the
   simulation. Below ΔR = 0.02 both samples hold few probes.
@@ -222,12 +223,12 @@ versions only, read through the safety table of version 3; notebook
 `/store/user/scampbel/sidm_coffea_outputs/lj_reco_cr_data_v2_results/`). Every region is read
 except the J/ψ vertex bin above 15 cm, which is set to zero in data and in the simulation.
 
-- **Muon-type against the vertex displacement.** Above 50 GeV the passing fraction in data is 0.979
+- **Muon-type against the vertex displacement.** Above 50 GeV the passing fraction in data is 0.976
   to 0.985 in every bin of L_xy from 0 to 15 cm. For L_xy above 1 mm, where the simulation is
-  precise, data/simulation is **0.995 ± 0.003** (0.989 to 0.998 per bin out to 5 cm, 1.02 ± 0.12
+  precise, data/simulation is **0.996 ± 0.003** (0.989 to 1.000 per bin out to 5 cm, 1.02 ± 0.12
   from 5 to 15 cm). Below 0.5 mm the simulation holds few of its J/ψ (1.6% within 0.1 mm, against
-  7.9% of the data) and its subtraction gives passing fractions at or above one, so the ratio of
-  0.98 there, which the integrated ratio of version 2 (0.988 ± 0.006) contains, reflects the
+  8.1% of the data) and its subtraction gives passing fractions at or above one, so the ratio of
+  0.98 there, which the integrated ratio of version 2 (0.992 ± 0.006) contains, reflects the
   simulation rather than the data.
 - **Converted photons** (the FSR selection, R9 < 0.94, above 30 GeV). 0.908 ± 0.048 in data (512
   probes) and 0.966 ± 0.094 in Drell-Yan, a ratio of **0.94 ± 0.10** (0.95 ± 0.11 from 30 to 60
@@ -313,14 +314,15 @@ an additional systematic where needed.
 **Results of step 3** ([`12_lj_corrected_closure.ipynb`](12_lj_corrected_closure.ipynb), campaign
 `lj_reco_cr_v4`, 2026-11-24). Data/simulation with every scale factor applied:
 
-- **Muon-type, J/ψ above 50 GeV:** 1.009 ± 0.006 (0.988 ± 0.006 without), 1.00 to 1.025 in every
-  pT bin, 1.017 ± 0.003 at vertex displacements from 1 mm to 15 cm. A quarter of these lepton jets
+- **Muon-type, J/ψ above 50 GeV:** 1.012 ± 0.007 (0.992 ± 0.007 without), 1.00 to 1.027 in every
+  pT bin from 50 to 150 GeV (1.13 ± 0.09 above), 1.017 ± 0.003 at vertex displacements from 1 mm to
+  15 cm. A quarter of these lepton jets
   hold one PF and one DSA muon (a check on a few simulated QCD files), so the sample also tests the
   DSA factor inside lepton jets, and that factor makes most of the change.
 - **Two collimated DSA muons, J/ψ pairs above 40 GeV:** 1.008 ± 0.017 (0.767 ± 0.013 without): the
   factor per DSA muon describes the pairs. On its own measurement (Z → μμ) it gives 0.999.
 - **Egamma-type, FSR photons above 30 GeV:** 1.044 ± 0.041 (0.991 ± 0.039 without; the pixel-seed
-  veto factor, 0.964 per barrel photon, lowers Drell-Yan by about 5%).
+  veto factor, 0.962 per barrel photon, lowers Drell-Yan by about 5%).
 - **The FSR closure and the Drell-Yan generator** (notebook 12, section 3.1, campaign
   `fsr_pixel_seed_v1`, 2026-11-25): 11.5% of the FSR photons above 30 GeV have a pixel seed. They
   fail the photon selection, yet 32 to 42% of them still give a lepton jet, of electrons only, so
@@ -331,7 +333,7 @@ an additional systematic where needed.
   most representative of the signal simulation, the factor per photon, and the 4.4%, which covers
   both generators.
 - **The additional systematic:** no region nearest the signal differs from its whole range by more
-  than 1.3 standard deviations, so `CMS_ljreco_mu` is 1.7% per muon-type lepton jet (the DSA
+  than 1.4 standard deviations, so `CMS_ljreco_mu` is 1.7% per muon-type lepton jet (the DSA
   regime, which also covers the displaced J/ψ) and `CMS_ljreco_egm` 4.4% per egamma-type one. They
   raise the expected limits by about 0.5%; the corrections, most of all the DSA factor, by a median
   23% (2Mu2E) and 37% (4Mu).

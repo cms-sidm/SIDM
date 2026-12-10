@@ -1,7 +1,8 @@
 """Synthetic checks of the step-3 helpers of the systematics study (sidm/studies/systematics):
-the passing fraction with scale factors, the merging of sparse bins of the DSA scale factor, the
-size of a per-lepton-jet systematic in each channel, and the pixel-veto factor per photon against
-an efficiency reweighting of the veto; no files or dataset access."""
+the mass windows of the sideband subtraction, the passing fraction with scale factors, the merging
+of sparse bins of the DSA scale factor, the size of a per-lepton-jet systematic in each channel,
+and the pixel-veto factor per photon against an efficiency reweighting of the veto; no files or
+dataset access."""
 
 import unittest
 
@@ -58,8 +59,20 @@ def seed_hist():
 
 
 class SystematicsHelpersTest(unittest.TestCase):
-    """corrected_efficiency, merge_groups, flat_factor, acts_in, seed_outcomes and
+    """mass_window, corrected_efficiency, merge_groups, flat_factor, acts_in, seed_outcomes and
     pixel_veto_factors"""
+
+    def test_mass_window_on_a_regular_axis(self):
+        """The J/psi windows on the Regular(20, 2.6, 3.6) mass axis of the lepton-jet probes take
+        the bins from 2.9 to 3.3 and the sidebands below and above, not the bins one lower that
+        hist.loc gives (2.875 in the peak, 3.275 outside it)"""
+        h = hist.Hist(hist.axis.Regular(20, 2.6, 3.6, name="m"), storage=hist.storage.Weight())
+        h.fill(m=[2.875, 2.925, 3.275, 3.275, 3.325, 3.575])
+        self.assertEqual(sysstudy.mass_window(h, "m", 2.9, 3.3).value, 3.0)    # 2.925 and 3.275 twice
+        self.assertEqual(sysstudy.mass_window(h, "m", 2.6, 2.9).value, 1.0)    # 2.875
+        self.assertEqual(sysstudy.mass_window(h, "m", 3.3, 3.6).value, 2.0)    # 3.325 and 3.575
+        with self.assertRaises(ValueError):
+            sysstudy.mass_window(h, "m", 2.9, 3.32)
 
     def test_scale_factor_changes_passing_not_probes(self):
         """With the corrections the passing fraction is 0.8 times the scale factor, 0.4, not the

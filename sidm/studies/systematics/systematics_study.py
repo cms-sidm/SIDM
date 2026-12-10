@@ -1275,8 +1275,14 @@ def probe_counts(inputs, specs, groups=None):
 
 
 def mass_window(h, axis, lo, hi):
-    """h summed over the bins of axis between the bin edges lo and hi"""
-    return h[{axis: slice(hist.loc(lo), hist.loc(hi), sum)}]
+    """h summed over the bins of axis between the bin edges lo and hi. The edges are found by
+    value: on a Regular axis hist.loc can round an edge into the bin below it (loc(2.9) on
+    Regular(20, 2.6, 3.6) is the bin from 2.85 to 2.9), which would move the window by a bin."""
+    edges = h.axes[axis].edges
+    first, last = (int(np.argmin(np.abs(edges - x))) for x in (lo, hi))
+    if not (np.isclose(edges[first], lo) and np.isclose(edges[last], hi)):
+        raise ValueError(f"{lo} and {hi} are not bin edges of {axis}: {list(edges)}")
+    return h[{axis: slice(first, last, sum)}]
 
 
 def probe_efficiency(h, spec, axis, passing=("passing", (1,))):
