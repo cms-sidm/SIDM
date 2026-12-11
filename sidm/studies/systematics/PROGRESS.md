@@ -5,7 +5,68 @@ methods and results. Update it as part of every piece of work on the study: the 
 state below, and a dated entry in the log (newest first). [`AGENTS.md`](../../../AGENTS.md)
 asks for this.
 
-## Current state (2026-12-10): the PR audited and consolidated, every result rerun
+## Current state (2026-12-10, evening): the limits in the ABCD planes the group chose
+
+**What changed.** The user asked to remake the limits, with every correction and systematic, in
+the planes the group chose on 2026-11-25 (recorded in the `vr_abcd_4mu` log, on the local branch
+`systematicsStudy_preAudit`): 2mu2e keeps isolation against |Δφ|, 4mu takes isolation against
+displacement, with no non-closure uncertainty for now.
+- **Code** (`systematics_study.py`): `LIMIT_PLANES` and `PROMPT_PROMPT`, the 4mu working point
+  with the displacement cut inverted on both lepton jets at 150 ≤ m_LJLJ < 400 GeV; `limit_regions`,
+  the four regions of a sample in its channel's plane (in 4mu, A and B of the working point and, as
+  C and D, regions A and B of `PROMPT_PROMPT`, padded with empty bins to the edges of A and B), used
+  by `variations`, `sample_shapes` and `data_control_regions`; `prompt_prompt_safety`, the group's
+  criteria for C and D in simulation (worst case over the 96 points of the limit grid, with the
+  stress test), sharing its row logic with `lj_cr_safety` through `safety_row`;
+  `data_control_regions(directory, safety)`, which reads data only if C and D are safe;
+  `DATA_APPROVAL` and `DATA_REGIONS` per channel, which `abcd_workspace.py` writes into every card;
+  `limits_outputs` also checks the planes. `shape_tools.Selection` gains `invert_disp` and
+  `mass_ceiling`, and `region_shapes_6d` gains `regions` (restored from the `vr_abcd_4mu` work,
+  which the audit had removed with that study). A test checks the regions on a synthetic 6D
+  histogram, in simulation and in data.
+- **Reruns:** 03, 04 and 05 (outputs on EOS in `systematics_v4_limits_data`; the earlier ones were
+  copied first to `systematics_v4_limits_data_backup_2026-12-10/systematics_v4_limits_data/`), then
+  07, 09 and 13, which share the safety rows: their text outputs are identical to the committed
+  ones, so those notebooks stay as committed.
+- **Results, 4mu** (2mu2e unchanged at every point):
+  - Regions C and D are safe: at most 0.32 signal events in C (S/(S+B) 0.1%, Z 0.02, 0.48 bin by
+    bin) and 0.003 in D, also with the heaviest simulated event removed.
+  - Data: B, C, D = 42, 137, 139, a prediction of 41.4 events with 20% (70 with 75% before).
+  - Expected exclusions: integrated 6 of 48 (1 before), binned 17 (unchanged); best limits 1.3
+    and 0.28 fb. The integrated limits are a median 0.31 times the earlier ones; the binned 0.40
+    times at 200 GeV, 0.80 at 500 GeV, within 3% at 800 and 1000 GeV.
+  - The 4mu limits match those of the `vr_abcd_4mu` study on the same inputs: integrated identical
+    at all 48 points, binned within 0.5%.
+  - Effects and fit checks (04, 05): the systematics alone raise the limits by a median 0.6%
+    (2Mu2E) and 0.4% (4Mu), at most 0.9% and 0.8%. The 4Mu signal-injection test is now
+    unbiased: the mean fitted r is 1.3% low at three times the expected limit and 1.4% high at
+    the limit, with 8% of the toys near zero there (29% before); one toy fit of 504 does not
+    converge. r correlates most with region B (−0.57), and its uncertainty at the limit is
+    +57/−58% (+70/−100% before). 2Mu2E is unchanged (seeded toys, identical outputs).
+- **Deck:** `slides/limits_2026-12-10.pdf` and `slides/limits_2026-12-10_mattermost.md` (local;
+  the figures in `slides/figures_limits/` are drawn at slide size by `slides/deck_limits_figs.py`,
+  also local, from the limits on EOS and the backup of the earlier ones, since the notebook's
+  Brazil grids are unreadable on a slide).
+- **Checks:** 195 tests pass (every tracked test file but `tests/test_lj_vertex_chi2.py`, which
+  opens the data fixture); pylint shows no new messages on the changed files.
+- **Not in the limits yet:** the trigger scale factors adopted on 2026-12-08 (next steps below).
+- **Git:** the history was rewritten earlier today without the agent trailers (the old state is on
+  the local branch `systematicsStudy_preRewrite`, 3591062), so the user force-pushes
+  (`git push --force-with-lease origin systematicsStudy`) with this commit on top.
+
+**Open, for the user and the group:** which estimate the analysis quotes (integrated or binned);
+the model cross section with B = 1 per final state or with the Z_d branching fractions (then 0
+and 0 points expected to be excluded with the integrated estimate, 4 and 4 with the binned one);
+a non-closure uncertainty for 4mu (none for now); C/D of the prompt-prompt region is assumed to
+hold above 400 GeV, where the validation regions cannot be read.
+
+**Next:** the trigger scale factors into the limits (correctionlib file, entries in
+`systematics.yaml`, a new signal campaign, notebooks 03 to 05).
+
+**How to resume:** this file, then the README; the notebooks run in order (kernel
+`CMSSW_17_0_0_pre4 (SIDM)`), every input on EOS.
+
+## State of 2026-12-10 (afternoon): the PR audited and consolidated, every result rerun
 
 **What exists.** Every correction and systematic of the study, each derived by the notebooks in
 the README table: pileup (01), jet energy (02), the limits with and without them (03 to 05), the
@@ -642,6 +703,50 @@ only.
 ## Log (newest first)
 
 ### 2026-12-10
+
+- (Evening) The user asked to remake every limit plot in the planes the group chose (2mu2e
+  isolation against |Δφ|, 4mu isolation against displacement) with the full set of corrections and
+  systematics, to commit it, and for the push commands, an updated PR description and a deck. The
+  decision was checked in the `vr_abcd_4mu` log (2026-11-25, evening: 4mu isolation-displacement
+  without a non-closure uncertainty for now, 2mu2e keeps isolation-|Δφ| with its 20% per-bin
+  uncertainty).
+- Implemented as in the current state above; the data the 4mu plane reads (regions A and B of the
+  prompt-prompt validation region at 150 to 400 GeV) were approved on 2026-11-21 and are read only
+  after `prompt_prompt_safety`, which reproduces the safety rows of that study (B 300.41, S 0.3246
+  in C). The outputs of 03 were backed up on EOS first
+  (`systematics_v4_limits_data_backup_2026-12-10/systematics_v4_limits_data/`).
+- 03 (17 min), 04 and 05 rerun, then 07, 09 and 13 (the shared safety rows). Comparisons on the
+  limit grid: 2Mu2E new/old 1.000 at all 48 points in all four sets; 4Mu integrated 0.309 (0.247 to
+  0.473) with corrections and 0.311 without; binned 0.907 (0.380 to 1.030); against the
+  `vr_abcd_4mu` cards (iso_disp_v4) 1.000 (integrated) and 0.995 to 1.000 (binned). At 800 and 1000
+  GeV the binned 4Mu limits rise by up to 3%: region C of the isolation-|Δφ| plane held about 1% of
+  the signal of region A there, the new one less than 0.1%. Off the grid, the short-lifetime 4Mu
+  points at 100 to 200 GeV put more signal in C than in A (4.3 against 0.15 events per fb at
+  150 GeV, 5 GeV, 0.27 mm), so their limits fall by up to a factor 37; they are not drawn.
+- With the Z_d branching factors the expected exclusions stay 0 and 0 (integrated) and 4 and 4
+  (binned), 5 for 4Mu without corrections and systematics.
+- The deck's Brazil grids are redrawn at slide size (`slides/deck_limits_figs.py`, local: the
+  panels of `plot_tools.draw_brazil`, 15 to 17 pt text, the legend below; the earlier limits come
+  from the EOS backup); the notebook's are 12 by 9 inches with 11 to 13 pt text, about 4 pt on a
+  slide. The deck calls the isolation-|Δφ| limits "the previous limits": the last talk the group
+  saw was on the trigger, and the methods deck of 2026-11-25 showed only the 4mu exclusion count.
+- 04 and 05: 2Mu2E identical to the afternoon run (the toys are seeded). 4Mu: impacts as before
+  (`CMS_ljreco_mu` 3.4%, DSA muons 2.1%), the signal statistics of region C no longer act (0.6%
+  before); the limit breakdown moves in steps of about 0.197%, the same relative step at limits
+  from 1 to 120 fb, so it is the resolution of the limit calculation; injection unbiased (one toy
+  fit at three times the limit ends with status −1, r left at its start value); the scan with the
+  signal injected reaches −2ΔlnL = 2.6 at r = 0.07 fb (0.46 before); r correlates −0.57 with B and
+  ±0.31 with C and D (±0.74 with C and D before).
+- Interpretations rewritten: 03 cells 4 and 12, 04 cells 4, 10 and 13, 05 cells 4, 7 and 10. Two
+  roundings of the earlier 04 text are corrected (the 2Mu2E impact of `CMS_ljreco_egm` is 4.37%,
+  written 4.3%; r is −72%, written −73%), and 03 no longer says the simulation "overestimates" the
+  DSA muons by 14% (data are about 14% below it). README: the results of 04 and 05, open item 2,
+  and the J/ψ closure of the summary table (1.012 ± 0.007, which still read 1.009 ± 0.006 from
+  before the mass-window fix).
+- Tests: 195 pass (every tracked test file but `tests/test_lj_vertex_chi2.py`); a docstring added
+  to `Selection.describe`, which this work changes.
+- pylint: no new errors (the ROOT no-member messages as before), one more refactor message
+  (`region_shapes_6d` has 15 branches).
 
 - The user asked to audit the PR before committing and pushing it: only what reproduces the
   systematics and corrections, no code duplicated from `main`, then rerun everything and look for

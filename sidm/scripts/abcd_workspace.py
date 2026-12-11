@@ -36,7 +36,10 @@ is not in the payload and so cannot reach a workspace; each workspace is
 reopened after writing, and the job stops unless ``data_obs`` in A is the
 prediction from ``data_obs`` in B, C and D, bin by bin.  The free
 control-region bins then span 50 times their content, as the counting cards'
-rate parameters do, room for the Poisson fluctuations of toys.
+rate parameters do, room for the Poisson fluctuations of toys.  Regions C and D
+may lie outside the signal plane, as in the 4mu isolation-displacement plane of
+sidm/studies/systematics; the data block then says where they come from
+(``regions``), and every card repeats it.
 """
 
 from __future__ import annotations
@@ -601,9 +604,10 @@ def build(shapes, outdir, tf_model="global_tf", rebin="", empty_floor=None,
     (outdir / "datacards.meta.json").write_text(json.dumps(meta, indent=1))
     if from_data:
         # control regions from data, region A blinded: say so on every card
+        where = payload["data"].get("regions", "regions B, C and D of the signal plane")
         for card in written:
             pred = predictions[card_channel[card]]["prediction"]
-            note = (f"# DATA in regions B, C and D of the signal plane (approved); region A "
+            note = (f"# DATA in {where} (approved); region A "
                     f"BLINDED, never read: its observation is the prediction B_i*sumC/sumD, "
                     f"{pred:.6g} in all. Expected limits only (--run blind)")
             text = Path(card).read_text(encoding="utf-8").replace(

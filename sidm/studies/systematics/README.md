@@ -9,8 +9,9 @@ muons, the lepton-jet constituents) come later; they are listed under open items
 
 **Data only for approved uses.** The analysis is blinded. Data are read for the uses the group
 approved: the vertex count of the Z → μμ region, regions B, C and D of the signal channels (region
-A is never read), the lepton-jet control samples, and the Z → μμ and J/ψ → μμ samples of the trigger
-efficiency, each region judged safe in simulation first.
+A is never read; in 4mu, C and D come from the validation region with both lepton jets prompt), the
+lepton-jet control samples, and the Z → μμ and J/ψ → μμ samples of the trigger efficiency, each
+region judged safe in simulation first.
 Other checks that need collision data are listed under [open items](#open-items) for the group.
 
 **Where things stand:** [`PROGRESS.md`](PROGRESS.md) has the current state, what is running,
@@ -28,7 +29,7 @@ the next steps and a dated log of the work. Read it first, and update it with ev
 | DSA muons | `CMS_eff_m_dsa` | per point, asymmetric: a median 1.4% (2Mu2E) and 3.1% (4Mu), at most 5.9% | the uncertainty of the DSA-muon SF measured here: statistical, and the largest change with another trigger or tight probes | [`10_dsa_prompt_data.ipynb`](10_dsa_prompt_data.ipynb), section 6 |
 | electron reconstruction | `CMS_eff_e_reco` | per point, asymmetric: 0.2% for a typical 2Mu2E point, at most 1.1%; none in 4Mu | the POG uncertainty of the electron reconstruction SF | none, [lepton-jet constituents](#lepton-jet-constituent-scale-factors) |
 | photon pixel-seed veto | `CMS_eff_g_pixelveto` | per point, asymmetric: 0.2% for a typical 2Mu2E point, at most 0.35%; none in 4Mu | the POG uncertainty of the pixel-veto SF | none, [lepton-jet constituents](#lepton-jet-constituent-scale-factors) |
-| muon-type lepton jets | `CMS_ljreco_mu` | 1.7% per muon-type lepton jet: 1.7% in 2Mu2E, 3.4% in 4Mu | what the corrections per constituent leave, from the control samples with every scale factor applied: the precision of the J/ψ pairs with two DSA muons (1.008 ± 0.017), which covers the J/ψ lepton jets (1.009 ± 0.006, 1.017 at displaced vertices) | [`12_lj_corrected_closure.ipynb`](12_lj_corrected_closure.ipynb) |
+| muon-type lepton jets | `CMS_ljreco_mu` | 1.7% per muon-type lepton jet: 1.7% in 2Mu2E, 3.4% in 4Mu | what the corrections per constituent leave, from the control samples with every scale factor applied: the precision of the J/ψ pairs with two DSA muons (1.008 ± 0.017), which covers the J/ψ lepton jets (1.012 ± 0.007, 1.017 at displaced vertices) | [`12_lj_corrected_closure.ipynb`](12_lj_corrected_closure.ipynb) |
 | egamma-type lepton jets | `CMS_ljreco_egm` | 4.4% per egamma-type lepton jet: 4.4% in 2Mu2E, none in 4Mu | the same for FSR photons of Z → μμγ above 30 GeV (1.044 ± 0.041) | [`12_lj_corrected_closure.ipynb`](12_lj_corrected_closure.ipynb) |
 
 * Each is one log-normal (`lnN`) nuisance on the signal only, with the same name in every
@@ -258,14 +259,30 @@ such task. It takes up these points of the earlier text:
 ## Limits with and without the corrections and systematics
 
 [`03_limits.ipynb`](03_limits.ipynb) sets the expected limits with the ABCD method, the background
-in region A predicted from regions B, C and D in data (campaign `systematics_data_v2`; approved
-2026-11-16, region A never read), at the advisor's request that the systematic results be based
-on data-driven expected limits. It builds two estimates of the region-A background:
+in region A predicted from regions B, C and D in data (campaign `systematics_data_v2`, region A
+never read), at the advisor's request that the systematic results be based on data-driven expected
+limits. Each channel uses the ABCD plane the group chose on 2026-11-25
+(`systematics_study.LIMIT_PLANES`):
+
+- **2mu2e, isolation against $|\Delta\phi|$:** the four regions of the working point (B, C and D
+  in data approved 2026-11-16);
+- **4mu, isolation against displacement:** regions A and B of the working point (both lepton jets
+  displaced, $|\Delta\phi| \geq 2.0$; B in data approved 2026-11-16) and, as regions C and D, the
+  isolated and non-isolated events with both lepton jets prompt (the displacement cut inverted on
+  both) at $150 \leq m_{LJLJ} < 400$ GeV (`systematics_study.PROMPT_PROMPT`; these are regions A
+  and B of the prompt-prompt validation region, approved 2026-11-21). No non-closure uncertainty is
+  assigned for now. C and D stop at 400 GeV because above it their isolated region would hold
+  signal from the points at 3 cm (up to 48 events at the model cross sections). The closure tests
+  behind the choice (the validation regions with one lepton jet displaced, and the signal plane
+  below 150 GeV) were done in a separate study, `sidm/studies/vr_abcd_4mu`, not included here.
+
+It builds two estimates of the region-A background:
 
 - **integrated:** one $m_{LJLJ}$ bin, $A = B\cdot C/D$, the likelihood of AN Sec. 8; notebooks
   04 and 05 check the fit on these cards (`systematics_study.LIMITS_METHOD`);
 - **binned:** the 8 $m_{LJLJ}$ bins, $A_i = B_i \sum C / \sum D$, with the agreed 20% per-bin
-  uncertainty of the prediction in 2mu2e;
+  uncertainty of the prediction in 2mu2e. In 4mu, C and D are empty above 400 GeV by
+  construction, so $\sum C / \sum D$ is that of 150 to 400 GeV;
 
 and, for each, two sets of limits:
 
@@ -278,16 +295,20 @@ Both keep the statistical uncertainty of the simulated signal and the free backg
 parameters of the ABCD model. The notebook works in five steps:
 
 1. One pass over the `systematics_v4` signal (with the simulated background of `systematics_v3`,
-   printed for comparison) gives the region shapes at the working points with both event
-   weights, and each signal point's per-region values for every entry of `systematics.yaml`; one
-   pass over the data gives regions B, C and D (`systematics_study.data_control_regions`).
+   printed for comparison) gives the region shapes in the planes of the limits with both event
+   weights (`systematics_study.limit_regions`), and each signal point's per-region values for
+   every entry of `systematics.yaml`. A second pass judges the 4mu regions C and D with the
+   group's safety criteria, at their worst over the 96 points of the limit grid at their model
+   cross sections and with the heaviest simulated background event removed as a stress test
+   (`systematics_study.prompt_prompt_safety`). One pass over the data, which stops unless both
+   are safe, gives regions B, C and D (`systematics_study.data_control_regions`).
 2. It builds the cards of every set and estimate (`abcd_workspace.py --sr-data-blinded` in the
    Combine release).
 3. It runs blinded expected limits on them (`run_combine_limits.py`, at a relative precision of
    $10^{-4}$).
-4. It draws the integrated limits as Brazil plots with the model cross section, against the bound
-   state mass and against $L_{xy}$ (`plot_tools.brazil_grid`), the set with corrections and
-   systematics as the band and the one without them in blue.
+4. It draws the limits of both estimates as Brazil plots with the model cross section, against
+   the bound state mass and against $L_{xy}$ (`plot_tools.brazil_grid`), the set with corrections
+   and systematics as the band and the one without them in blue.
 5. It shows the nuisance pulls of one point with corrections and systematics
    (`sidm/scripts/run_combine_pulls.py`: `FitDiagnostics` on the Asimov dataset,
    background-only and signal plus background).
@@ -295,7 +316,11 @@ parameters of the ABCD model. The notebook works in five steps:
 **Blinding.** `shape_tools.region_shapes_6d` leaves region A out of anything that is not
 simulation, `data_control_regions` stops if it gets it anyway, the payloads carry B, C and D
 only, `abcd_workspace.py --sr-data-blinded` sets region A's observation to the prediction and
-reopens every workspace to check it bin by bin, and Combine runs with `--run blind`.
+reopens every workspace to check it bin by bin, and Combine runs with `--run blind`. The 4mu
+regions C and D are read only after `prompt_prompt_safety` marks them safe
+(`systematics_study.require_safe`), and `limit_regions` refuses to read them unless both lepton
+jets are prompt and the window stops at or below 400 GeV, as approved. The cards say where the
+data of each region come from.
 
 All of its inputs and outputs are on EOS, read and written through xrootd, so it runs at the
 LPC and on CoffeaCasa alike (see [Notebooks](#notebooks)). The simulated background, kept for
@@ -314,27 +339,35 @@ the overlapping `DYJetsToMuMu`).
 
 New weight variations or histograms need a campaign rerun first.
 
-**Results (data-driven, 2026-11-24; signal from `systematics_v4`, data from
+**Results (data-driven, 2026-12-10; signal from `systematics_v4`, data from
 `systematics_data_v2`, both on the lepton-jet pair of PR #71, 4mu at most 3 pixel hits; ten
-systematics).** The campaigns ran in full (`systematics_v4`: 422 signal jobs, 4 empty files
-skipped; `systematics_data_v2`: 2,580 jobs, all 127,415 files of the 2018 SkimNano V2 DoubleMuon
-data, the only skipped files 463 empty ones). The simulated background, for comparison only, is
-that of `systematics_v3`.
+systematics; 2mu2e in the isolation-$|\Delta\phi|$ plane, 4mu in the isolation-displacement
+plane).** The campaigns ran in full (`systematics_v4`: 422 signal jobs, 4 empty files skipped;
+`systematics_data_v2`: 2,580 jobs, all 127,415 files of the 2018 SkimNano V2 DoubleMuon data, the
+only skipped files 463 empty ones). The simulated background, for comparison only, is that of
+`systematics_v3`.
 
+- **Safety of the 4mu regions C and D:** both safe at every point of the limit grid. Region C
+  expects at most 0.32 signal events (4Mu, 200 GeV, $m_{Z_d}$ = 0.25 GeV, 3 cm), with
+  $S/(S+B)$ = 0.1% and $Z$ = 0.02 (0.48 bin by bin), against 300 simulated background events from
+  about 3 effective ones; region D at most 0.003. Both stay safe with the heaviest simulated event
+  (weights 131 and 124) removed. At 200 GeV and 3 cm the signal in C is 0.8 to 1.7 times that in
+  region A, which the fit includes, since the signal enters all four regions.
 - **Control regions in data:** B, C and D hold 80, 17 and 30 events in 2mu2e, a prediction of
-  45.3 events in region A (statistical uncertainty about 32%), and 42, 5 and 3 in 4mu, a
-  prediction of 70 (about 75%, mostly from regions C and D). The simulation predicts 480 and 0.37.
+  45.3 events in region A (statistical uncertainty about 32%), and 42, 137 and 139 in 4mu,
+  $C/D$ = 0.986 and a prediction of 41.4 (about 20%: 15% from B, 12% from $C/D$). The simulation
+  predicts 480 and 34.
 - **Corrections and systematics together:** the limits with them are higher by a median of 23%
-  for 2Mu2E (6 to 34%) and 37% for 4Mu (6 to 58%) on the limit grid with the integrated estimate,
+  for 2Mu2E (6 to 34%) and 36% for 4Mu (7 to 55%) on the limit grid with the integrated estimate,
   22% and 35% with the binned one. This is the loss of signal from the corrections, which lower
   the signal in region A by a median 18% (2Mu2E) and 26% (4Mu), most of it the DSA-muon scale
-  factor; the background comes from data and does not move with them. One 4Mu point fewer is
-  expected to be excluded with the integrated estimate, two fewer with the binned one.
-- **Integrated estimate:** 3 of 48 points expected to be excluded for 2Mu2E and 1 of 48 for
-  4Mu, all at 800 GeV and 30 cm; best limits 3.8 and 4.5 fb.
-- **Binned estimate:** limits a median 5.5 (2Mu2E) and 14 (4Mu) times lower, 14 and 17 of 48
+  factor; the background comes from data and does not move with them. Two 4Mu points fewer are
+  expected to be excluded with each estimate.
+- **Integrated estimate:** 3 of 48 points expected to be excluded for 2Mu2E (800 GeV, 30 cm) and
+  6 of 48 for 4Mu (800 GeV, 3 and 30 cm); best limits 3.8 and 1.3 fb.
+- **Binned estimate:** limits a median 5.5 (2Mu2E) and 5.0 (4Mu) times lower, 14 and 17 of 48
   points expected to be excluded, best limits 0.65 and 0.28 fb; the heavier points' signal lies
-  above 600 GeV, where B, C and D in data are nearly empty.
+  above 600 GeV, where region B in data is nearly empty (2mu2e) or empty (4mu).
 - **What the exclusions assume:** the model cross section is the bare σ of
   `cross_sections.yaml` (`plot_tools.theory_xs_fb`), with each forced final state taken as its
   own benchmark (branching fraction one). Scaled by the Z_d branching factors of
@@ -343,14 +376,26 @@ that of `systematics_v3`.
   excluded with the integrated estimate, and 4 per final state with the binned one, all at
   800 GeV (5 for 4Mu without corrections and systematics). Which convention the limits quote is
   the group's decision.
-- **4Mu against 2Mu2E:** with the integrated estimate the 4Mu limits are a median 1.36 times the
-  2Mu2E ones (the 4mu prediction, 70 events, is above the 2mu2e one, 45, and the DSA-muon scale
-  factor lowers the 4Mu signal more), with the binned one 0.61 times.
+- **4Mu against 2Mu2E:** the 4Mu limits are a median 0.42 times the 2Mu2E ones with the
+  integrated estimate and 0.44 times with the binned one, lower at 46 of 48 points: region A
+  holds a median 1.6 times more signal in 4Mu, and the 4mu prediction (41 events, 20%) is below
+  the 2mu2e one (45 events, 32%).
+- **4Mu against the isolation-$|\Delta\phi|$ plane** (the run of 2026-11-24, below): the 4Mu
+  limits are a median 0.31 times those (0.25 to 0.47) with the integrated estimate, with 6 points
+  expected to be excluded instead of 1. With the binned estimate they are 0.40 times those at
+  200 GeV and 0.80 at 500 GeV, and the same within 3% at 800 and 1000 GeV, whose signal lies
+  above 600 GeV, where region B is empty in both planes; the binned exclusions do not change.
+  The 2Mu2E limits are the same at every point. The 4Mu limits match those of the separate study
+  of the plane on the same inputs to 0.5%.
 - **Pulls:** both fits converge, and every systematic stays at zero with its full pre-fit
   uncertainty, as it must for signal-only nuisances against a background-only dataset.
-- **Against `systematics_v3`** (the same selection and data, without the DSA-muon scale factor
-  and the two lepton-jet terms): the expected limits are a median 17% (2Mu2E) and 35% (4Mu)
-  higher with the integrated estimate, 17% and 34% with the binned one.
+
+**Earlier, with 4mu in the isolation-$|\Delta\phi|$ plane** (2026-11-24, the same signal and
+data): regions B, C and D held 42, 5 and 3 events in 4mu, a prediction of 70 events with about
+75%; 1 and 17 of 48 4Mu points were expected to be excluded (integrated and binned), with best
+limits 4.5 and 0.28 fb. Against `systematics_v3` (the same selection and data, without the
+DSA-muon scale factor and the two lepton-jet terms), the expected limits were then a median 17%
+(2Mu2E) and 35% (4Mu) higher with the integrated estimate, 17% and 34% with the binned one.
 
 **Earlier, on the leading pair** (`systematics_v2` and `systematics_data_v1`, 2026-11-16): the
 expected limits of `systematics_v3` were a median 11% (2Mu2E) and 15% (4Mu) lower than on the
@@ -412,15 +457,16 @@ systematics in:
 Each section of both notebooks ends with an interpretation of its results and what they mean for
 the analysis.
 
-**Results (data-driven, 2026-11-24: signal from `systematics_v4`, background from regions B, C
-and D of `systematics_data_v2`, both on the lepton-jet pair of PR #71, integrated estimate, ten
-systematics, 4mu at most 3 pixel hits).**
+**Results (2026-12-10: signal from `systematics_v4`, background from regions B, C and D in data,
+integrated estimate, ten systematics; 2mu2e in the isolation-|Δφ| plane, 4mu in the
+isolation-displacement plane).**
 
 - **Templates:** all ten act on the normalisation of each region, flat in $m_{LJLJ}$, so one
   log-normal value per region is an adequate model. The jet energy moves signal from region A
   to region B: A loses about 0.5% (2Mu2E) and 0.1% (4Mu), and the small yield in B grows by 14%
-  (2Mu2E) and 17% (4Mu). The DSA muons change regions A to C by about 1% (2Mu2E) and 2% (4Mu)
-  at the two points.
+  (2Mu2E) and 17% (4Mu). The DSA muons change regions A to C by about 1% (2Mu2E) and 1.6 to 2.7%
+  (4Mu) at the two points. The 4mu regions C and D, with both lepton jets prompt below 400 GeV,
+  hold 0.06% and none of the signal of region A.
 - **Sizes:** the DSA muons grow with $L_{xy}$ (for 4Mu 0.7 to 1.5% at 3 cm, 3.6 to 5.9% at 150
   and 300 cm, largest at 200 GeV). Pileup shows no trend over the grid (up to 1.7% for 2Mu2E, at
   most 0.60% for 4Mu) and is largely statistical (notebook 01). The jet energy grows towards heavy
@@ -430,33 +476,43 @@ systematics, 4mu at most 3 pixel hits).**
   are made of photons. The statistical uncertainty of the simulated signal is 0.35 to 5.4% in
   region A, largest at 300 cm. At the shortest lifetime it is 4 to 38% for 2Mu2E, and the pileup
   values there reach 23%.
-- **Impacts:** each nuisance moves the fitted $r$ by about its own size: in 2Mu2E 4.3%
+- **Impacts:** each nuisance moves the fitted $r$ by about its own size: in 2Mu2E 4.4%
   (`CMS_ljreco_egm`) and 1.7% (`CMS_ljreco_mu`), then the DSA muons and prefiring at 1%; in 4Mu
   3.4% (`CMS_ljreco_mu`) and 2.1% (DSA muons). The statistical uncertainty of $r$ at the expected
-  limit is +60/−73% (2Mu2E) and +70/−100% (4Mu).
+  limit is +60/−72% (2Mu2E) and +57/−58% (4Mu).
 - **Limit breakdown:** on the 48 points of the limit grid, leaving out all ten lowers the limits
-  by a median 0.57% (2Mu2E) and 0.78% (4Mu), at most 0.90% and 1.6%, mostly the lepton-jet terms
-  and, for 4Mu, the DSA muons; statistics only by at most 2.0% and 6.0%. A signal uncertainty of a
+  by a median 0.57% (2Mu2E) and 0.40% (4Mu), at most 0.90% and 0.79%, mostly the lepton-jet terms
+  and, for 4Mu, the DSA muons; statistics only by at most 2.0% and 0.98%. The 4Mu limits move in
+  steps of about 0.2%, the resolution of the limit calculation there. A signal uncertainty of a
   few percent enters an expected limit at second order. At the shortest lifetime, leaving out
-  pileup moves one limit by 5.0%, and statistics only moves one by 135%.
+  pileup moves one 2Mu2E limit by 5.0%, and statistics only moves one by 135%.
 - **Signal injection, 2Mu2E:** unbiased with the right uncertainty. At three times the expected
   limit the mean fitted $r$ is 3% low, the median pull −0.07 and the 68% half-width 0.98; at the
   expected limit 21 of 504 toys stop at $r = 0$, the median pull is −0.04 and the half-width
   0.97. Every fit converges.
-- **Signal injection, 4Mu:** every fit converges. The median pull is −0.23 with half-width 0.89
-  at three times the expected limit, and −0.21 with 0.93 at the limit. 29% of the toys at the
-  limit, and 14% at three times it, land below 15% of the injected value, which pulls the mean
-  fitted $r$ 14 to 18% low: regions C and D hold 5 and 3 events in data, and when D fluctuates
-  down to 0 or 1, $B \cdot C/D$ triples or more and takes up the injected signal, helped by the
-  signal that leaks into C. A counting model of the four regions with the same expected counts and
-  the signal in all four gives the same fractions (30% and 16%). This is a property of the
-  estimate, which the limits carry through the Poisson terms of C and D (open item 2).
-- **Scans and correlations:** the systematics barely widen the likelihood; their largest
-  correlations with $r$ are −0.07 (`CMS_ljreco_egm`, 2Mu2E) and −0.03 (`CMS_ljreco_mu`, 4Mu), and
+- **Signal injection, 4Mu:** unbiased with the right uncertainty too. At three times the expected
+  limit the mean fitted $r$ is 1.3% low, the median pull −0.13 and the half-width 1.06 (one fit of
+  504 does not converge); at the expected limit the mean fitted $r$ is 1.4% high, the median pull
+  −0.04 and the half-width 1.03, and 8% of the toys land below 15% of the injected value (12% for
+  2Mu2E).
+- **Scans and correlations:** the systematics widen the likelihood by at most about 2% in $r$,
+  far from the minimum, and the scan of every systematic lies on $\theta^2$. Their largest
+  correlations with $r$ are −0.07 (`CMS_ljreco_egm`, 2Mu2E) and −0.06 (`CMS_ljreco_mu`, 4Mu), and
   at most 0.01 with anything else. $r$ is anti-correlated with B and C and correlated with D, most
-  strongly with the smallest control regions: C in 2Mu2E (−0.71, 17 events), C and D in 4Mu
-  (−0.74 and +0.74, 5 and 3 events). The fit checks skip a term that cannot act in a channel
-  (`CMS_ljreco_egm` in 4mu, which Combine leaves out of the workspace; `systematics_study.acts_in`).
+  strongly with the smallest control region: C in 2Mu2E (−0.71, 17 events) and B in 4Mu (−0.57,
+  42 events; ±0.31 with C and D, which hold 137 and 139). The fit checks skip a term that cannot
+  act in a channel (`CMS_ljreco_egm` in 4mu, which Combine leaves out of the workspace;
+  `systematics_study.acts_in`).
+
+**Earlier, with 4mu in the isolation-|Δφ| plane** (2026-11-24, and the run of 2026-12-10
+afternoon; regions C and D held 5 and 3 events in data): the 4Mu fit converged in every toy but
+was biased. 29% of the toys at the expected limit, and 14% at three times it, landed below 15% of
+the injected value, and the mean fitted $r$ was 14 to 18% low: when D fluctuated down to 0 or 1,
+$B \cdot C/D$ tripled or more and took up the injected signal, helped by the signal that leaked
+into C. A counting model of the four regions with the same expected counts reproduced the
+fractions (30% and 16%). $r$ correlated with C and D at −0.74 and +0.74, its statistical
+uncertainty at the expected limit was +70/−100%, and leaving out all ten systematics lowered the
+4Mu limits by a median 0.78% (statistics only by up to 6.0%).
 
 **Earlier, with the simulated background** (2026-11-14, four systematics): the same picture for
 the templates, sizes, impacts and limit breakdown; the 4Mu injection test failed in a third of
@@ -792,13 +848,14 @@ Details in [`trigger_efficiency.md`](trigger_efficiency.md), "Checks of the adop
 1. The 2mu2e simulated background in regions B and C (about 1.5 effective events each,
    from heavily weighted QCD events). With B, C and D from data, as in the approved
    expected limits, this simulation is not needed for the background.
-2. The 4mu ABCD estimate at the loosened working point (at most 3 pixel hits) rests on 5 and 3
-   events in regions C and D in data, on the lepton-jet pair of PR #71 (12 and 5 on the two
-   leading lepton jets). Every fit of the signal-injection test converges and the median pull is
-   close to zero, but 31% of the toys at the expected limit fit $r$ near zero and the mean fitted
-   $r$ is 14 to 17% low (`05_fit_checks.ipynb`). AN Sec. 8 still uses at most 2 pixel hits, where
-   C and D are empty in data. The method and working point for 4mu are a group decision; rerun
-   notebook 05 on whatever is chosen.
+2. The 4mu ABCD estimate: the group chose the isolation-displacement plane (2026-11-25), with
+   regions C and D from the events with both lepton jets prompt (137 and 139 in data), and no
+   non-closure uncertainty for now. With it the signal-injection test is unbiased
+   (`05_fit_checks.ipynb`); in the isolation-|Δφ| plane, with 5 and 3 events in C and D, the fitted
+   $r$ was 14 to 18% low. Open: $C/D$ is measured from 150 to 400 GeV and assumed to hold above, where
+   the validation regions cannot be read (their isolated region would hold up to 8 signal events at
+   400 to 600 GeV and 48 above, from the points at 3 cm); and a non-closure uncertainty, if the
+   group asks for one. AN Sec. 8 still uses at most 2 pixel hits.
 3. The HEM electron veto and the `mu_veto` of the earlier limit selection: define them in
    `cuts.py` and add them to `SR_2mu2e`/`SR_4mu`, if the group keeps them. Without them the
    selection here is not the one of AN Sec. 8: its 2mu2e control regions hold 80, 17 and 30
@@ -839,7 +896,7 @@ Details in [`trigger_efficiency.md`](trigger_efficiency.md), "Checks of the adop
 |---|---|---|---|
 | [`01_pileup.ipynb`](01_pileup.ipynb) | the profile check, the yield change under the pileup variations with its statistical precision, the effect of the isolation, and the number of vertices in data against the simulation | `corrections_v1`, `npv_data_v1` (data, Z → μμ region) | 2 min |
 | [`02_jet_energy.ipynb`](02_jet_energy.ipynb) | the matched jets, which JES uncertainty applies, the standard JES and JER variations, and the envelope | `corrections_v1` | 2 min |
-| [`03_limits.ipynb`](03_limits.ipynb) | expected limits (ABCD, $m_{LJLJ}$ shape fit) with and without the corrections and every systematic of `systematics.yaml`, as Brazil grids against bound state mass and $L_{xy}$, and the nuisance pulls of one point | `systematics_v4` (signal), `systematics_v3` (simulated background, printed only), `systematics_data_v2` (data, regions B, C and D) | about 15 min |
+| [`03_limits.ipynb`](03_limits.ipynb) | expected limits (ABCD, $m_{LJLJ}$ shape fit) in the planes the group chose (2mu2e isolation against \|Δφ\|, 4mu isolation against displacement, with the safety check of the 4mu regions C and D), with and without the corrections and every systematic of `systematics.yaml`, as Brazil grids against bound state mass and $L_{xy}$ for both estimates, and the nuisance pulls of one point | `systematics_v4` (signal), `systematics_v3` (simulated background, printed only), `systematics_data_v2` (data, regions B, C and D) | about 17 min |
 | [`04_systematic_effects.ipynb`](04_systematic_effects.ipynb) | what each systematic does: up and down templates, sizes across the grid, impacts, limit breakdown | outputs of 03 | about 25 min |
 | [`05_fit_checks.ipynb`](05_fit_checks.ipynb) | checks of the fit: signal injection with toys, likelihood scans, correlations | outputs of 03 | about 5 min |
 | [`06_lj_reco_efficiency.ipynb`](06_lj_reco_efficiency.ipynb) | step 1 of the lepton-jet reconstruction efficiency: the efficiency against $L_{xy}$, $p_T$ and the opening angle, its maps, and the decay-radius regimes of every signal point | `lj_reco_eff_v1` | about 1 min |

@@ -1,8 +1,8 @@
 """Synthetic checks of the step-3 helpers of the systematics study (sidm/studies/systematics):
 the mass windows of the sideband subtraction, the passing fraction with scale factors, the merging
 of sparse bins of the DSA scale factor, the size of a per-lepton-jet systematic in each channel,
-and the pixel-veto factor per photon against an efficiency reweighting of the veto; no files or
-dataset access."""
+the pixel-veto factor per photon against an efficiency reweighting of the veto, and the regions
+of the 4mu isolation-displacement plane of the limits; no files or dataset access."""
 
 import unittest
 
@@ -58,9 +58,32 @@ def seed_hist():
     return h
 
 
+def sixd_output(is_data):
+    """A sample output with an abcd6d_4mu histogram (the axes of the campaigns, without the syst
+    axis) of 4mu events at |dphi| = 2.5 with the subleading lepton jet isolated, weighted 1 to 6:
+    isolated and both legs displaced at 500 GeV (region A), the same not isolated (B), isolated and
+    both legs prompt at 250 GeV (C), the same not isolated (D), isolated and both prompt at 700 GeV
+    (above the ceiling of C), and isolated with only the leading leg prompt at 250 GeV (none)"""
+    channels = [sysstudy.dt.CHANNELS[ch].selection for ch in ("SR_2mu2e", "SR_4mu")]
+    iso, disp = [0, 0.25, 0.3, 0.5], [-0.5, 0.5, 2.5, 3.5]
+    h = hist.Hist(hist.axis.StrCategory(channels, name="channel"),
+                  hist.axis.Variable(iso, name="iso0"), hist.axis.Variable(iso, name="iso1"),
+                  hist.axis.Variable(disp, name="disp0"), hist.axis.Variable(disp, name="disp1"),
+                  hist.axis.Variable([0, 2.0, 2.4, 2.6, np.pi], name="abs_dphi"),
+                  hist.axis.Variable([0, 150, 200, 300, 400, 600, 800, 1000, 1500, 2500],
+                                     name="ljlj_mass"),
+                  storage=hist.storage.Weight())
+    events = [(0.1, 1, 1, 500), (0.4, 1, 1, 500), (0.1, 5, 5, 250), (0.4, 5, 5, 250),
+              (0.1, 5, 5, 700), (0.1, 5, 1, 250)]
+    for weight, (iso0, disp0, disp1, mass) in enumerate(events, start=1):
+        h.fill(channel=channels[1], iso0=iso0, iso1=0.1, disp0=disp0, disp1=disp1, abs_dphi=2.5,
+               ljlj_mass=mass, weight=weight)
+    return {"hists": {"abcd6d_4mu": h}, "metadata": {"is_data": [is_data]}}
+
+
 class SystematicsHelpersTest(unittest.TestCase):
-    """mass_window, corrected_efficiency, merge_groups, flat_factor, acts_in, seed_outcomes and
-    pixel_veto_factors"""
+    """mass_window, corrected_efficiency, merge_groups, flat_factor, acts_in, seed_outcomes,
+    pixel_veto_factors and limit_regions"""
 
     def test_mass_window_on_a_regular_axis(self):
         """The J/psi windows on the Regular(20, 2.6, 3.6) mass axis of the lepton-jet probes take
@@ -135,6 +158,21 @@ class SystematicsHelpersTest(unittest.TestCase):
         np.testing.assert_allclose(f["endcap"], (0.9, 85 / 94, 88.6 / 94))
         np.testing.assert_allclose(f["both"][1:], (161 / 188, 171.8 / 188))
 
+
+    def test_isolation_displacement_regions(self):
+        """In the 4mu plane of the limits, A and B are the displaced events and C and D the
+        prompt-prompt ones below 400 GeV, on the bins of A and B and empty above 400 GeV; events
+        with one prompt leg enter no region, and data have no region A"""
+        edges = [150, 200, 300, 400, 600, 800, 1000, 1500, 2500]
+        mc = sysstudy.limit_regions(sixd_output(False), "SR_4mu", "4Mu_test")
+        self.assertEqual(sorted(mc), [0, 1, 2, 3])
+        for region, total, peak in ((0, 1, 3), (1, 2, 3), (2, 3, 1), (3, 4, 1)):
+            np.testing.assert_allclose(mc[region].edges, edges)
+            self.assertAlmostEqual(mc[region].sumw.sum(), total)
+            self.assertAlmostEqual(mc[region].sumw[peak], total)
+        data = sysstudy.limit_regions(sixd_output(True), "SR_4mu", "DoubleMuon_test")
+        self.assertEqual(sorted(data), [1, 2, 3])
+        self.assertEqual([data[r].sumw.sum() for r in (1, 2, 3)], [2, 3, 4])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

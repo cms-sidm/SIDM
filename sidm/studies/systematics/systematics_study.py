@@ -11,6 +11,7 @@ running of the Combine scripts in sidm/scripts.
 
 import argparse
 import collections
+import dataclasses
 import functools
 import json
 import math
@@ -331,6 +332,15 @@ WORKING_POINTS = {
     "SR_4mu": st.Selection("4mu working point", iso_cut=0.3, dphi_cut=2.0,
                            other_iso_cut=0.5, iso_floor=0.0, pixel_hit_max=3.5),
 }
+# The ABCD plane of the limits in each channel, as the group decided (2026-11-25). 2mu2e keeps
+# the isolation-|dphi| plane of its working point. 4mu takes the isolation-displacement plane:
+# regions A and B are those of the working point (the leading muon-type LJ isolated or not, both
+# LJs displaced, |dphi| >= 2.0), and regions C and D the same with the displacement cut inverted
+# on both LJs (PROMPT_PROMPT, the validation region PP) at 150 <= m_LJLJ < 400 GeV. The
+# prediction is A_i = B_i x C/D, C and D summed over their bins (abcd_workspace.py, global_tf).
+LIMIT_PLANES = {"SR_2mu2e": "iso_dphi", "SR_4mu": "iso_disp"}
+PROMPT_PROMPT = dataclasses.replace(WORKING_POINTS["SR_4mu"], name="4mu prompt-prompt",
+                                    invert_disp=("leg0", "leg1"), mass_ceiling=400.0)
 FINAL_STATE_CHANNEL = {"2Mu2E": "SR_2mu2e", "4Mu": "SR_4mu"}
 # DYJetsToMuMu holds the muon pairs of DYJetsToLL, so the two must never be added
 # (corrections_study.BACKGROUNDS); the limits use DYJetsToLL, as the earlier
@@ -378,6 +388,46 @@ def region_totals(regions):
     return {r: float(shape.sumw.sum()) for r, shape in regions.items()}
 
 
+def _on_edges(shape, edges):
+    """shape on the bins edges, which begin with its own, empty beyond them: regions C and D
+    of the isolation-displacement plane on the m_LJLJ bins of regions A and B"""
+    n = shape.nbins
+    if not np.allclose(np.asarray(edges[:n + 1], dtype=float), shape.edges):
+        raise ValueError(f"edges {list(edges)} do not begin with {shape.edges.tolist()}")
+    empty = np.zeros(len(edges) - 1 - n)
+    return st.Shape(edges, np.concatenate([shape.sumw, empty]),
+                    np.concatenate([shape.sumw2, empty]))
+
+
+def limit_regions(out, channel, sample, syst="nominal", variant=""):
+    """{region index: Shape} of one sample in the ABCD plane of the limits in a channel
+    (LIMIT_PLANES), with the event weight syst or the histogram variant, on the m_LJLJ bins of
+    the working point; None if the sample lacks the channel.
+
+    In the isolation-displacement plane regions A and B are those of the working point and
+    regions C and D the isolated and non-isolated events of PROMPT_PROMPT, empty above its
+    m_LJLJ ceiling. Region A of the signal plane is left out of data
+    (shape_tools.region_shapes_6d); C and D lie outside it and are read in data as approved
+    (DATA_APPROVAL).
+    """
+    selection = WORKING_POINTS[channel]
+    if LIMIT_PLANES[channel] == "iso_dphi":
+        return st.region_shapes_6d(out, channel, PLANE, sample, selection=selection,
+                                   syst=syst, variant=variant)
+    if (set(PROMPT_PROMPT.invert_disp) != {"leg0", "leg1"} or PROMPT_PROMPT.mass_ceiling is None
+            or PROMPT_PROMPT.mass_ceiling > 400.0):
+        raise RuntimeError(f"{PROMPT_PROMPT.describe()}: not the approved prompt-prompt region")
+    regions = st.region_shapes_6d(out, channel, PLANE, sample, selection=selection,
+                                  syst=syst, variant=variant, regions=[0, 1])
+    if not regions:
+        return regions
+    prompt = st.region_shapes_6d(out, channel, PLANE, sample, selection=PROMPT_PROMPT,
+                                 syst=syst, variant=variant, regions=[0, 1], allow_data_sr=True)
+    for region, source in ((2, 0), (3, 1)):
+        regions[region] = _on_edges(prompt[source], regions[1].edges)
+    return regions
+
+
 def variations(out, sample, channel, entry, nominal):
     """{"up": {region index: Shape}, "down": ...} of one systematics.yaml entry for one
     signal sample in its channel, nominal being its {region index: Shape}
@@ -392,8 +442,7 @@ def variations(out, sample, channel, entry, nominal):
                 "down": {r: s.scaled(1 / factor) for r, s in nominal.items()}}
 
     def regions(**varied):
-        return st.region_shapes_6d(out, channel, PLANE, sample,
-                                   selection=WORKING_POINTS[channel], **varied)
+        return limit_regions(out, channel, sample, **varied)
 
     if "syst" in entry:
         return {"up": regions(syst=f"{entry['syst']}Up"),
@@ -465,17 +514,7 @@ def abcd_inputs(directory, registry, weights=("nominal",), background_directory=
     categories = ["nominal"] + [w for w in weights if w != "nominal"]
     shapes = {w: ({}, {}) for w in categories}
     kappas = {}
-    def sample(url):
-        return url.rsplit("/", 1)[-1][:-len(".coffea")]
-    files = [url for url in list_coffea(directory) if sample(url) not in EXCLUDED_BACKGROUNDS]
-    if background_directory is not None and background_directory != directory:
-        files = [url for url in files if dt.parse_signal_name(sample(url)) is not None]
-        files += [url for url in list_coffea(background_directory)
-                  if sample(url) not in EXCLUDED_BACKGROUNDS
-                  and dt.parse_signal_name(sample(url)) is None]
-    if not files:
-        raise FileNotFoundError(f"no .coffea files in {directory}")
-    for url in files:
+    for url in simulation_files(directory, background_directory):
         for sample, out in dt.read_coffea(url).items():
             info = dt.parse_signal_name(sample)
             if info is None:
@@ -492,22 +531,52 @@ def abcd_inputs(directory, registry, weights=("nominal",), background_directory=
     return shapes, kappas
 
 
+def simulation_files(directory, background_directory=None):
+    """The .coffea URLs of the simulation of the limits, never EXCLUDED_BACKGROUNDS: every file
+    of directory, which holds signal and background (told apart by name), or, with
+    background_directory, the signal of directory and the background of background_directory"""
+    def sample(url):
+        return url.rsplit("/", 1)[-1][:-len(".coffea")]
+    files = [url for url in list_coffea(directory) if sample(url) not in EXCLUDED_BACKGROUNDS]
+    if background_directory is not None and background_directory != directory:
+        files = [url for url in files if dt.parse_signal_name(sample(url)) is not None]
+        files += [url for url in list_coffea(background_directory)
+                  if sample(url) not in EXCLUDED_BACKGROUNDS
+                  and dt.parse_signal_name(sample(url)) is None]
+    if not files:
+        raise FileNotFoundError(f"no .coffea files in {directory}")
+    return files
+
+
 def sample_shapes(out, sample, channels, syst="nominal"):
-    """{channel: {region: Shape}} of one sample at the working points with the event weight
-    syst (a category of the syst axis), channels it lacks left out"""
-    shapes = {ch: st.region_shapes_6d(out, ch, PLANE, sample, selection=WORKING_POINTS[ch],
-                                      syst=syst)
-              for ch in channels}
+    """{channel: {region: Shape}} of one sample in the planes of the limits (limit_regions)
+    with the event weight syst (a category of the syst axis), channels it lacks left out"""
+    shapes = {ch: limit_regions(out, ch, sample, syst=syst) for ch in channels}
     return {ch: regions for ch, regions in shapes.items() if regions}
 
 
 # --- collision data in the control regions ---------------------------------------------
 # Approved 2026-11-16 (the advisor, via the user): regions B, C and D of the signal plane in
-# data, their m_LJLJ distributions included, for blinded data-driven expected limits. Region
-# A of data is never sliced: shape_tools.region_shapes_6d leaves it out of anything not
-# positively identified as simulation, and data_control_regions stops if it gets it anyway.
-DATA_APPROVAL = ("signal-plane regions B, C and D in data, m_LJLJ included (approved "
-                 "2026-11-16); region A never read")
+# data, their m_LJLJ distributions included, for blinded data-driven expected limits. Approved
+# 2026-11-21 (the user): regions A to D of the 4mu validation regions at 150 <= m_LJLJ < 400
+# GeV, among them PP, whose regions A and B are regions C and D of the 4mu
+# isolation-displacement plane (LIMIT_PLANES); data_control_regions reads them only after the
+# safety check in simulation (prompt_prompt_safety). Region A of the signal plane is never
+# sliced in data: shape_tools.region_shapes_6d leaves it out of anything not positively
+# identified as simulation, and data_control_regions stops if it gets it anyway.
+DATA_APPROVAL = {
+    "SR_2mu2e": "signal-plane regions B, C and D in data, m_LJLJ included (approved 2026-11-16); "
+                "region A never read",
+    "SR_4mu": "signal-plane region B in data, m_LJLJ included (approved 2026-11-16), and regions A "
+              "and B of the prompt-prompt validation region at 150 <= m_LJLJ < 400 GeV (approved "
+              "2026-11-21) as regions C and D; region A never read",
+}
+# where each channel's regions B, C and D of data come from, for the cards
+DATA_REGIONS = {
+    "SR_2mu2e": "regions B, C and D of the signal plane",
+    "SR_4mu": "region B of the signal plane and, as regions C and D, the isolated and "
+              "non-isolated events with both lepton jets prompt at 150 <= m_LJLJ < 400 GeV",
+}
 # Where 03_limits.ipynb writes its data-driven limits (next to the campaign's merged
 # directory), and the estimate of the region-A background that 04 and 05 check: the
 # integrated one (one m_LJLJ bin), the likelihood of the AN's limits (Sec. 8).
@@ -516,9 +585,55 @@ LIMITS_METHOD = "integrated"
 SR_BLIND = "blinded: never read"   # the mark abcd_workspace.py --sr-data-blinded checks
 
 
-def data_control_regions(directory):
-    """{channel: {region: Shape}} of regions B, C and D in data at the working points,
-    summed over the data samples of directory (one campaign's merged outputs)"""
+def prompt_prompt_safety(directory, background_directory=None):
+    """Rows of a safety table (safety_row; control sample PROMPT_PROMPT.name) of regions C and D
+    of the 4mu isolation-displacement plane, the isolated and non-isolated events of
+    PROMPT_PROMPT, which data_control_regions reads in data. They are judged in the corrected
+    simulation (nominal weights, the files of simulation_files) with the group's criteria, every
+    quantity at its worst over the 96 points of the limit grid (both final states, L_xy >= 3 cm)
+    at their model cross sections, over the m_LJLJ bins; with the union of the two if both are
+    safe only through S < 1. Stops at a data sample."""
+    # pylint: disable-next=import-outside-toplevel,import-error
+    import plot_tools as pt
+    xs = pt.theory_xs_fb()
+    background, signal = {0: {}, 1: {}}, {0: {}, 1: {}}
+    for url in simulation_files(directory, background_directory):
+        for sample, out in dt.read_coffea(url).items():
+            if not dt.is_simulation(sample, out):
+                raise ValueError(f"{url}: {sample} is data; the safety check reads simulation only")
+            regions = st.region_shapes_6d(out, "SR_4mu", PLANE, sample, selection=PROMPT_PROMPT,
+                                          regions=[0, 1])
+            if not regions:
+                continue
+            for r, shape in regions.items():
+                if dt.parse_signal_name(sample) is None:
+                    background[r][sample] = (shape.sumw, shape.sumw2)
+                elif sample in xs and pt.parse_point(sample)["lxy"] >= 3.0:
+                    signal[r][sample] = shape.sumw * xs[sample]
+    if len(signal[0]) != 96:
+        raise ValueError(f"{len(signal[0])} signal points with a model cross section and "
+                         "L_xy >= 3 cm, not the 96 of the limit grid")
+    rows = [{"control sample": PROMPT_PROMPT.name, **safety_row(f"region {name}", background[r],
+                                                                signal[r])}
+            for r, name in ((0, "C"), (1, "D"))]
+    if all(passes(row) and "events" in (row["counting branch"], row["shape branch"])
+           for row in rows):
+        both = {s: tuple(np.concatenate([background[0][s][k], background[1][s][k]]) for k in (0, 1))
+                for s in background[0]}
+        rows.append({"control sample": PROMPT_PROMPT.name,
+                     **safety_row("union of the S < 1 regions", both,
+                                  {p: np.concatenate([signal[0][p], signal[1][p]])
+                                   for p in signal[0]})})
+    return rows
+
+
+def data_control_regions(directory, safety):
+    """{channel: {region: Shape}} of regions B, C and D in data in the planes of the limits
+    (limit_regions), summed over the data samples of directory (one campaign's merged outputs).
+    Stops before opening anything unless the rows of prompt_prompt_safety mark regions C and D
+    of the isolation-displacement plane safe."""
+    if "iso_disp" in LIMIT_PLANES.values():
+        require_safe(safety, PROMPT_PROMPT.name, ["region C", "region D"])
     files = list_coffea(directory)
     if not files:
         raise FileNotFoundError(f"no .coffea files in {directory}")
@@ -527,8 +642,8 @@ def data_control_regions(directory):
         for sample, out in dt.read_coffea(url).items():
             if dt.is_simulation(sample, out):
                 raise ValueError(f"{url}: {sample} is simulation, not data")
-            for channel, selection in WORKING_POINTS.items():
-                regions = st.region_shapes_6d(out, channel, PLANE, sample, selection=selection)
+            for channel in WORKING_POINTS:
+                regions = limit_regions(out, channel, sample)
                 if not regions:
                     continue
                 if dt.SR_ABCD_REGION in regions:
@@ -539,29 +654,39 @@ def data_control_regions(directory):
     return total
 
 
+def limit_selection(channel):
+    """The selection of a channel's plane of the limits, as text: the working point, and for the
+    isolation-displacement plane the prompt-prompt selection of regions C and D"""
+    text = WORKING_POINTS[channel].describe()
+    if LIMIT_PLANES[channel] == "iso_disp":
+        text += f"; regions C and D: {PROMPT_PROMPT.describe()}"
+    return text
+
+
 def write_payloads(outdir, background, signal, weights="nominal", data=None):
-    """shapes_<channel>.json for abcd_workspace.py, one per channel with its working point,
+    """shapes_<channel>.json for abcd_workspace.py, one per channel with its plane of the limits,
     recording the event weight (syst category) the shapes were made with. With data
     (data_control_regions), each payload also carries regions B, C and D of data, region A
     marked as never read, for abcd_workspace.py --sr-data-blinded."""
     grouped = st.group_shapes(background)
     paths = {}
-    for channel, selection in WORKING_POINTS.items():
-        observable = st.Observable(name=f"ljlj_mass_{PLANE}", hists={}, axis="ljlj_mass",
+    for channel in WORKING_POINTS:
+        plane = LIMIT_PLANES[channel]
+        observable = st.Observable(name=f"ljlj_mass_{plane}", hists={}, axis="ljlj_mass",
                                    label=r"$m_{LJLJ}$ [GeV]",
-                                   note=f"6D slice, plane {PLANE}, {selection.describe()}")
+                                   note=f"6D slice, plane {plane}, {limit_selection(channel)}")
         points = {s: per_channel for s, per_channel in signal.items() if channel in per_channel}
         paths[channel] = st.export_shapes(
             Path(outdir) / f"shapes_{channel}.json", grouped, points, observable,
             channels=[channel],
-            meta={"plane": PLANE, "selection": selection.describe(), "weights": weights,
+            meta={"plane": plane, "selection": limit_selection(channel), "weights": weights,
                   "normalisation": "signal normalised to 1 fb at 59.83 /fb (production "
                                    "cross section divided out), so r = sigma / 1 fb"})
         if data is not None:
             payload = json.loads(paths[channel].read_text())
             payload["mc_only"] = False
             payload["data"] = {
-                "A": SR_BLIND, "approved": DATA_APPROVAL,
+                "A": SR_BLIND, "approved": DATA_APPROVAL[channel], "regions": DATA_REGIONS[channel],
                 "channels": {channel: {name: data[channel][region].to_dict()
                                        for region, name in ((1, "B"), (2, "C"), (3, "D"))}}}
             paths[channel].write_text(json.dumps(payload, indent=1))
@@ -629,8 +754,9 @@ def download(directory, local_dir):
 
 def limits_outputs(limits_dir, registry):
     """The signal systematics 03_limits.ipynb wrote to limits_dir, {"sources", "kappas",
-    "registry"}, checked to come from the current registry, so that a notebook built on
-    the outputs of 03_limits stops when 03_limits needs a rerun"""
+    "registry", "planes"}, checked to come from the current registry and planes of the limits
+    (LIMIT_PLANES), so that a notebook built on the outputs of 03_limits stops when 03_limits
+    needs a rerun"""
     try:
         with fsspec.open(f"{eos_url(limits_dir)}/inputs/with/systematics.json") as f:
             systematics = json.load(f)
@@ -640,6 +766,9 @@ def limits_outputs(limits_dir, registry):
     if systematics.get("registry") != registry:
         raise RuntimeError(f"the outputs in {limits_dir} do not come from the current "
                            "systematics.yaml: rerun 03_limits.ipynb first")
+    if systematics.get("planes") != LIMIT_PLANES:
+        raise RuntimeError(f"the outputs in {limits_dir} do not come from the current planes "
+                           "of the limits (LIMIT_PLANES): rerun 03_limits.ipynb first")
     return systematics
 
 
@@ -1063,13 +1192,12 @@ def _slices(axis):
     return out
 
 
-def _heaviest_event(background, take):
-    """(weight, sample, flat bin) of the heaviest simulated background event in a region,
-    estimated per sample and bin as sumw2/sumw: exact for a bin of one event or of events of one
-    weight, a lower bound otherwise"""
+def _heaviest_event(background):
+    """(weight, sample, flat bin) of the heaviest simulated background event in a region, from
+    {sample: (sumw, sumw2)} over its flat bins, estimated per sample and bin as sumw2/sumw: exact
+    for a bin of one event or of events of one weight, a lower bound otherwise"""
     best = (0.0, None, None)
-    for sample, h in background.items():
-        w, w2 = take(h.values(flow=True)), take(h.variances(flow=True))
+    for sample, (w, w2) in background.items():
         with np.errstate(divide="ignore", invalid="ignore"):
             ratio = np.where(w > 0, w2 / w, 0.0)
         i = int(np.argmax(ratio))
@@ -1100,15 +1228,25 @@ def _judge(signal, b, b_w2):
 
 
 def _region_row(cr, region, take, ctx):
-    """One row of lj_cr_safety: the metrics of a region (take maps a flow=True array of the probe
-    histogram to the region's flat bins) and its verdicts, worst case over the points; ctx holds
-    the background histograms, the signal histograms and the model cross sections"""
-    total = sum(ctx["background"].values())
-    b, b_w2 = take(total.values(flow=True)), take(total.variances(flow=True))
+    """One row of lj_cr_safety (safety_row, the control sample first): take maps a flow=True
+    array of the probe histogram to the region's flat bins; ctx holds the background histograms,
+    the signal histograms and the model cross sections"""
+    background = {s: (take(h.values(flow=True)), take(h.variances(flow=True)))
+                  for s, h in ctx["background"].items()}
     signal = {p: take(h.values(flow=True)) * ctx["xs"][p] for p, h in ctx["signal"].items()}
+    return {"control sample": cr, **safety_row(region, background, signal)}
+
+
+def safety_row(region, background, signal):
+    """One row of a safety table: the metrics of a region and its verdicts, worst case over the
+    points, and the verdicts again with the heaviest simulated background event taken out of its
+    bin (the stress test). background is {sample: (sumw, sumw2)} and signal {point: sumw at its
+    model cross section}, all over the region's flat bins."""
+    b = sum(w for w, _ in background.values())
+    b_w2 = sum(w2 for _, w2 in background.values())
     metrics, worst, verdicts = _judge(signal, b, b_w2)
     worst_z = max(metrics, key=lambda p: metrics[p]["z_binned_all"])
-    row = {"control sample": cr, "region": region, "points": len(signal),
+    row = {"region": region, "points": len(signal),
            "B": metrics[worst]["B"], "neff": metrics[worst]["neff"], "worst point": worst,
            "S": metrics[worst]["S"], "contam": max(m["contam"] for m in metrics.values()),
            "z": max(m["z"] for m in metrics.values()),
@@ -1118,7 +1256,7 @@ def _region_row(cr, region, take, ctx):
     for use in ("counting", "shape", "sparse bins"):
         row[use], row[f"{use} branch"] = verdicts[use]
     # stress test: the heaviest simulated background event of the region taken out of its bin
-    weight, sample, i = _heaviest_event(ctx["background"], take)
+    weight, sample, i = _heaviest_event(background)
     b_cut = b.copy()
     if sample is not None:
         b_cut[i] = max(b_cut[i] - weight, 0.0)
