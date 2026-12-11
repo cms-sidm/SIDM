@@ -692,6 +692,36 @@ def trigger_gen_displacement(objs, mask):
     return ak.max(lxy(dark), axis=1), ak.max(ak.max(d0, axis=2), axis=1)
 
 
+def trigger_sf_inputs(objs):
+    """The inputs of the trigger corrections (sidm/configs/corrections.yaml, kind trigger) for
+    every event of objs, as numpy arrays keyed by the input names of their correctionlib file:
+    n_mu_ljs, the muon-type lepton jets of the candidate pair (2 for a 4mu pair, 1 for a 2mu2e
+    pair, 0 without a pair or for two egamma-type ones); abseta_1 and abseta_2, the |eta| of the two
+    lepton jets of a 4mu pair, or of the muon-type and the egamma-type one of a 2mu2e pair (0
+    without); and gen_d0, the largest generated |d0| (cm) of the muons of the dark photons
+    (trigger_gen_displacement; 0 without them, as in the background). The trigger fires on the
+    muons, so the |eta| of their lepton jets stands for theirs."""
+    n_events = len(objs["hlt"])
+    if "candidate_mu_ljs" in objs:
+        mu, egm = objs["candidate_mu_ljs"], objs["candidate_egm_ljs"]
+        n_mu = ak.num(mu, axis=1)
+        mu, egm = ak.pad_none(mu, 2, axis=1), ak.pad_none(egm, 1, axis=1)
+        abseta_1 = abs(mu[:, 0].eta)
+        abseta_2 = ak.where(n_mu == 2, abs(mu[:, 1].eta), abs(egm[:, 0].eta))
+    else:   # a channel without lepton jets has no pair
+        n_mu = np.zeros(n_events, dtype=np.int64)
+        abseta_1 = abseta_2 = np.zeros(n_events)
+    if "genAs_toMu" in objs:
+        gen_d0 = trigger_gen_displacement(objs, slice(None))[1]
+    else:   # a sample without generated dark photons
+        gen_d0 = np.zeros(n_events)
+
+    def column(values, dtype):
+        return np.asarray(ak.to_numpy(ak.fill_none(values, 0)), dtype=dtype)
+    return {"n_mu_ljs": column(n_mu, np.int64), "abseta_1": column(abseta_1, np.float64),
+            "abseta_2": column(abseta_2, np.float64), "gen_d0": column(gen_d0, np.float64)}
+
+
 def trigger_flag(objs, mask):
     """The analysis triggers, 0 or 1 per event of mask"""
     return ak.values_astype(evt_cut_defs["pass triggers"](objs)[mask], np.int32)

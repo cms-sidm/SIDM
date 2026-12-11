@@ -84,7 +84,7 @@ The weight categories, in the cutflows and on the `syst` axis:
   so a correction that changes the total (pileup reweighting does, slightly) shows up
   in the yields. The metadata key `scaled_sum_weights_corrected` holds the sums with
   each event-level correction, before any selection.
-* `syst_hists=True` stores one copy of every histogram per category, 17 with the
+* `syst_hists=True` stores one copy of every histogram per category, 32 with the
   default list, so use it with small collections.
 * **Histograms of the corrections themselves**: with corrections on, fill functions
   can read `objs["weight_factors"]` (one column per factor and shift, e.g. `pileup`,
@@ -261,6 +261,9 @@ the CMS analysis-corrections area that replaced jsonpog-integration.
 | `electron_reco` | yes | EGM `electron`, RecoBelow20/RecoAbove20 (2024-07-02) | GSF electron reconstruction | approximate: measured on prompt electrons |
 | `photon_pixel_veto` | yes | EGM `photon`, PixVeto, Loose (2024-07-02) | photon pixel-seed veto | approximate: measured on real photons; ours are mostly electron pairs, for which the veto asks the same question (see below) |
 | `dsa_muon_id` | yes | our own, `sidm/data/corrections/dsa_muon_sf_2018.json` (2026-11-24) | DSA muon reconstruction and displaced ID | approximate: measured on prompt muons of Z decays (2018C, Mu37_TkMu27); the displacement dependence is not measured |
+| `trigger_sf` | yes | our own, `sidm/data/corrections/trigger_sf_2018.json` (adopted 2026-12-08) | efficiency of the analysis triggers, per event: the Z→μμ map at the \|η\| of the two lepton jets of a 4mu pair, the J/ψ→μμ factor at the \|η\| of the muon-type lepton jet of a 2mu2e pair; up and down its statistical uncertainty | approximate: measured on prompt muons given HLT_Mu37_TkMu27 (2018C) |
+| `trigger_dR`, `trigger_reference` | yes | same file | a factor of one whose up and down are the ΔR dependence of the 2mu2e factor and the uncertainty from the reference trigger | as `trigger_sf` |
+| `trigger_displacement` | yes | same file | the EXO-21-006 correction of the trigger efficiency of displaced muons, both trigger muons at the event's largest generated \|d0\| | an upper estimate of the displacement effect |
 | `electron_id` | no | EGM `electron`, Loose (2024-07-02) | cut-based Loose ID | not used by the lepton-jet selections |
 | `photon_id` | no | EGM `photon`, Loose (2024-07-02) | cut-based Loose ID | not used by the lepton-jet selections |
 | `jet_energy` | helper | JME `jet_jerc` (2026-06-10), `jer_smear` (2026-09-18) | JEC check, JES uncertainty, JER smearing | see below |
@@ -290,6 +293,13 @@ measured range get an SF of one. Up and down move all the SFs of an event togeth
 `out[sample]["metadata"]["object_corrections"]` lists for each channel
 `<correction>:<working point>:<source>`, the source being the collection whose selected
 objects gave the SFs, or `ljs`.
+
+**How the trigger factors are applied.** The trigger corrections (`kind: trigger` in the config)
+are event factors tied to the event cut `pass triggers`: a channel whose event cuts include it gets
+them, at the lepton jets of the candidate pair (`hists.trigger_sf_inputs`). An event without a
+candidate pair gets a factor of one. The metadata lists them as
+`<correction>:pass triggers:candidate_ljs`. How they were measured, and their uncertainties, is in
+[`sidm/studies/systematics/trigger_efficiency.md`](../systematics/trigger_efficiency.md).
 
 **Already in NanoAODv9, not to be applied again:** the jet energy corrections
 (`Summer19UL18_V5`, the current tag; notebook 00 recomputes them and finds agreement
@@ -331,7 +341,11 @@ compared with DY muons in the Z $\to\mu\mu$ control region:
   more than 90% leptons (46–98% over the grid), and the JEC scales them up by about 7%.
   Using the raw energy instead changes the isolation decision for 0.1–2.6% of lepton
   jets; JER smearing for up to 1.3%; the JES variation for up to 1.2%.
-* **Triggers.** There is no POG SF for `DoubleL2Mu23NoVtx_2Cha` and its siblings.
+* **Triggers.** There is no POG SF for `DoubleL2Mu23NoVtx_2Cha` and its siblings. Since
+  2026-12-11 the default set includes our own (`trigger_sf` and the three factors of its
+  uncertainties), measured on prompt muons in
+  [`sidm/studies/systematics`](../systematics/trigger_efficiency.md), with the displacement
+  dependence of EXO-21-006.
 
 The last section of notebook 02 has the full table: every requirement of the
 selection, the correction that covers it, and its status.
@@ -486,9 +500,12 @@ was also installed into `.python_userbase` to run the CI lint locally.
 
 In rough order of how much they matter for the limits:
 
-1. **Trigger efficiency.** No standard SF exists for the displaced-dimuon triggers;
-   it has to be measured (orthogonal triggers, or the cosmic-seeded paths) and
-   entered as a correction of our own.
+1. **Trigger efficiency.** No standard SF exists for the displaced-dimuon triggers.
+   Measured on prompt muons given HLT_Mu37_TkMu27 (2018C) and adopted 2026-12-08:
+   `trigger_sf` and its uncertainties, in the default set, with the displacement
+   dependence of EXO-21-006 ([`trigger_efficiency.md`](../systematics/trigger_efficiency.md)).
+   A displacement estimate from the d0 of each trigger muon, rather than the largest
+   of the event, is open.
 2. **DSA muons**: identification and reconstruction efficiency, e.g. from cosmics or
    standalone-track tag-and-probe. Done for prompt muons (Z tag and probe, 2018C):
    `dsa_muon_id`, in the default set; the dependence on the displacement is open.

@@ -5,7 +5,137 @@ methods and results. Update it as part of every piece of work on the study: the 
 state below, and a dated entry in the log (newest first). [`AGENTS.md`](../../../AGENTS.md)
 asks for this.
 
-## Current state (2026-12-10, evening): the limits in the ABCD planes the group chose
+## Current state (2026-12-11): the trigger factors in the limits
+
+**What changed.** The user asked to put the trigger factors adopted on 2026-12-08 into the limits
+and to submit the signal campaign this needs. Everything below is done and uncommitted, on top of
+c08608a (the remote branch is still at 3591062, so the next push is a force push, by the user).
+- **Correction file:** `systematics_study.write_trigger_correction` writes
+  `sidm/data/corrections/trigger_sf_2018.json` from notebook 14's `trigger_sf_proposal.json`;
+  notebook 14 calls it and checks the file against the proposal. Four corrections, one per factor
+  of the event weight: `trigger_sf` (the factor; up and down its statistical uncertainty, every bin
+  shifted together), `trigger_dR` (2mu2e), `trigger_reference` and `trigger_displacement` (the
+  EXO-21-006 rule at the event's largest generated |d0|, the adopted upper estimate).
+- **Framework:** a new kind of correction, `trigger`, tied to the event cut `pass triggers`
+  (`corrections.yaml`, `Corrections.trigger_corrections` and `add_trigger_weights`);
+  `hists.trigger_sf_inputs` gives the inputs from the candidate pair and the generated dark
+  photons; `SidmProcessor` applies the factors in every channel with `pass triggers`. All four are
+  in the default list, so the `syst` axis now has 32 categories.
+- **Registry:** five entries in `systematics.yaml`: `CMS_trigger_stat`, `CMS_trigger_dR`,
+  `CMS_trigger_ref` and `CMS_trigger_d0` read the weight variations; `CMS_trigger_l1` is of a new
+  kind, `per_point`, the value of each signal point read from notebook 14's
+  `trigger_sf_signal.csv` (column `L1`), since f/(1 − f) is a property of the point, not of an
+  event. The table covers the 96 points of the limit grid; the other 84 samples (shorter lifetimes,
+  and m_B = 100 and 150 GeV) take the largest value of their final state and m_Zd at the nearest
+  m_B (`scale_factor`): L1 varies by at most 1.5 percentage points with the lifetime and grows with
+  m_B. `acts_in` takes the point: Combine drops a row of ones (L1 is 0 at one 4Mu point) but keeps
+  a row of `1/1` (the ΔR term in 4mu), as for the electron factors there.
+- **Campaign:** `condor/campaign_configs/systematics_v5.yaml`, the signal of `systematics_v4` with
+  the trigger factors, and the `datacard_tools` Campaign `systematics_v5` (background
+  `systematics_v3`, data `systematics_data_v2`). It ran in full: 422 jobs, submitted at 07:27 and
+  done by 08:28, none moved by the watcher; the 4 empty files of v4 skipped; 180 samples merged in
+  `/store/user/scampbel/sidm_coffea_outputs/systematics_v5`. Job time median 16 min (v4 10.5),
+  peak memory median 1.36 GB, at most 1.75 GB, under the 2 GB request.
+- **Notebooks:** 14 rerun (writes the correction file); 03 (20 min), 04 (48 min) and 05 (9 min)
+  rerun on `systematics_v5`, outputs in `systematics_v5_limits_data` on EOS
+  (`systematics_v4_limits_data` keeps the same without the trigger factors); interpretations
+  rewritten. 04 skips the size map of a systematic that is zero at every point of a final state (the
+  ΔR term in 4Mu), which its log colour scale cannot draw.
+- **Docs:** README (the table "In short", the limits and the effects of the systematics),
+  `trigger_efficiency.md` ("In the limits"), the corrections README. Deck
+  `slides/limits_2026-12-11.pdf` and `slides/limits_2026-12-11_mattermost.md` (local, figures by
+  `slides/deck_limits_2026-12-11_figs.py`); the PR description was given in chat.
+
+**Results** (the 48 points of the limit grid per final state; details in the README):
+- The trigger factors change the region-A yield by 0.842 to 0.875 (2Mu2E) and 0.935 to 0.954
+  (4Mu), within +0.3 to +2.2% and +0.05 to +0.9% of notebook 14's estimate. Uncertainties, medians
+  (largest): ΔR 14.1% (14.7%) and none; statistical 3.8% (4.5%) and 0.07%; reference 2.9% (4.2%)
+  and 3.0% (3.3%); displacement 0.3% (9.6%) and 0.5% (16.3%); L1 3.6% (5.5%) and 0.07% (0.19%).
+  The fifteen systematics come to 16.2% (2Mu2E) and 5.7% (4Mu) in quadrature (5.2% and 4.8%
+  before).
+- The 4mu regions C and D stay safe: region C expects at most 0.30 signal events (0.32 before).
+- Limits with corrections and systematics, over those of 2026-12-10: 2Mu2E a median 1.22 (1.21 to
+  1.28, integrated) and 1.20 (binned), 4Mu 1.06 (1.04 to 1.14). Exclusions 3 and 6 (integrated), 10
+  and 17 (binned; 2Mu2E was 14); best limits 4.6 and 1.4 fb (integrated), 0.77 and 0.29 fb
+  (binned). With the Z_d branching factors: 0 and 0 (integrated), 3 and 4 (binned).
+- The systematics alone raise the limits by a median 6.4% (2Mu2E) and 0.6% (4Mu), at most 8.9% and
+  7.1%; the ΔR term alone 4.9% (2Mu2E), the displacement term up to 6.0% (4Mu, 200 GeV, 5 GeV,
+  300 cm). Impacts at 500 GeV, 1.2 GeV, 30 cm: ΔR −12.4/+16.4% (2Mu2E); the uncertainty of r is
+  +62/−69% (2Mu2E) and +57/−58% (4Mu).
+- Fit checks (05, at 500 GeV, 1.2 GeV, 30 cm): every fit of the 4 x 504 toys converges, and the
+  fit is unbiased with the right uncertainty in both channels (at three times the expected limit
+  the mean fitted r is 1.1% low in 2Mu2E and 0.6% high in 4Mu, and the 68% half-widths of the pull
+  are 1.01). In 2Mu2E the systematics now widen the scan of r: the background-only scan crosses
+  3.84 at 6.5 fb, against 6.1 fb with statistics only, and `CMS_trigger_dR` correlates with r at
+  −0.22, about its size over the uncertainty of r. Every nuisance scan lies on θ².
+
+**Next:** the user commits (explicit paths, no agent trailer) and force-pushes
+(`git push --force-with-lease origin systematicsStudy`), and updates the PR description.
+
+**Still open:** the reference trigger, to be discussed with the group; the L1 stage to be
+cross-checked in EGamma data (it needs EGamma ntuples and the group's approval); a displacement
+estimate from the d0 of each trigger muon (it needs a new signal histogram); the AN's trigger
+paragraph (Sec. 7, local `an_systematics/`) still says the study is in progress.
+
+## State of 2026-12-11 (morning): the trigger factors on their way into the limits
+
+**What changed.** The user asked to put the trigger factors adopted on 2026-12-08 into the limits
+and to submit the signal campaign this needs.
+- **Correction file:** `systematics_study.write_trigger_correction` writes
+  `sidm/data/corrections/trigger_sf_2018.json` from notebook 14's `trigger_sf_proposal.json`;
+  notebook 14 calls it and checks the file against the proposal. Four corrections, one per factor
+  of the event weight: `trigger_sf` (the factor; up and down its statistical uncertainty, every bin
+  shifted together), `trigger_dR` (2mu2e), `trigger_reference` and `trigger_displacement` (the
+  EXO-21-006 rule at the event's largest generated |d0|, the adopted upper estimate).
+- **Framework:** a new kind of correction, `trigger`, tied to the event cut `pass triggers`
+  (`corrections.yaml`, `Corrections.trigger_corrections` and `add_trigger_weights`);
+  `hists.trigger_sf_inputs` gives the inputs from the candidate pair and the generated dark
+  photons; `SidmProcessor` applies the factors in every channel with `pass triggers`. All four are
+  in the default list, so the `syst` axis now has 32 categories.
+- **Registry:** five entries in `systematics.yaml`: `CMS_trigger_stat`, `CMS_trigger_dR`,
+  `CMS_trigger_ref` and `CMS_trigger_d0` read the weight variations; `CMS_trigger_l1` is of a new
+  kind, `per_point`, the value of each signal point read from notebook 14's
+  `trigger_sf_signal.csv` (column `L1`), since f/(1 − f) is a property of the point, not of an
+  event. The table covers the 96 points of the limit grid; the other 84 samples (shorter lifetimes,
+  and m_B = 100 and 150 GeV) take the largest value of their final state and m_Zd at the nearest
+  m_B (`scale_factor`): L1 varies by at most 1.5 percentage points with the lifetime and grows with
+  m_B. Notebook 03 builds every sample, so it stopped on the first missing point twice before this
+  rule. `acts_in` takes the point: Combine drops a row of ones (L1 is 0 at one 4Mu point) but
+  keeps a row of `1/1` (the ΔR term in 4mu), as for the electron factors there.
+- **Campaign:** `condor/campaign_configs/systematics_v5.yaml`, the signal of `systematics_v4` with
+  the trigger factors (180 + 242 jobs, job lists made, tarball rebuilt), and the `datacard_tools`
+  Campaign `systematics_v5` (background `systematics_v3`, data `systematics_data_v2`). Notebooks
+  03 to 05 point to it; 04 names the trigger terms; 05 passes the point to `acts_in`.
+- **Checks:** the processor on one file each of `4Mu_500GeV_5p0GeV_80p0mm` and
+  `2Mu2E_500GeV_1p2GeV_9p6mm` gives region-A kappas of 0.08%, 3.2%, 9.4% and 0.08% for the
+  statistical, reference, displacement and L1 terms (4Mu; ΔR a row of `1/1`), and 3.6%, 14.2%,
+  2.9%, 0.7% and 2.7% with ΔR (2Mu2E), close to notebook 14 (the statistical term there is
+  added in quadrature over the bins, the displacement taken at the upper bin edge). 200 tests
+  pass (every tracked test file but `tests/test_lj_vertex_chi2.py`); pylint shows no new errors,
+  one more too-many-locals in `systematics_study.py` and too-many-public-methods (22) in
+  `corrections.py`.
+
+**Running:** `systematics_v5`, submitted 2026-12-11 at 07:27 to lpcschedd6: cluster 86806668
+(2mu2e, 180 jobs) and 86806669 (4mu, 242 jobs). The known-slow nodes were excluded from every idle
+job at once, and the three jobs that had started on them were moved. A watcher runs detached on
+cmslpc341 (`condor/campaigns/systematics_v5/watch_campaign.py`, log `watch.log` in the same
+directory, out of git): every 30 minutes (10 once 25 jobs or fewer remain) it keeps the slow nodes
+out of idle jobs, moves a job running past max(2x, +30 min) of its chunk's `systematics_v4` time
+times 1.3, gives a job held for memory 1.5 times its request, and stops when both clusters are
+empty. The LPC wrappers of `condor_qedit`, `condor_hold` and `condor_release` need
+`-name <schedd>`. Proxy: `/uscms_data/d3/scampbel/x509_proxy.pem`, valid until about
+2026-12-18 23:30.
+
+**How to resume:** with `export X509_USER_PROXY=/uscms_data/d3/scampbel/x509_proxy.pem`, from the
+repository root: `python condor/campaign.py systematics_v5 status`, then `retry --submit` and
+`skipped --submit` until every chunk is DONE, then `merge`. Then rerun 03, 04 and 05
+(`CAMPAIGN = "systematics_v5"` already) and rewrite their interpretations; then the README,
+`trigger_efficiency.md`, the deck and the PR description.
+
+**Still open:** a displacement estimate from the d0 of each trigger muon (it needs a new signal
+histogram); the L1 stage to be checked in EGamma data if possible.
+
+## State of 2026-12-10 (evening): the limits in the ABCD planes the group chose
 
 **What changed.** The user asked to remake the limits, with every correction and systematic, in
 the planes the group chose on 2026-11-25 (recorded in the `vr_abcd_4mu` log, on the local branch
@@ -701,6 +831,43 @@ only.
   --inplace --ExecutePreprocessor.timeout=7200 --ExecutePreprocessor.kernel_name=python3 <notebook>`.
 
 ## Log (newest first)
+
+### 2026-12-11
+
+- (From the night of 2026-12-10) The user asked to put the trigger factors adopted on 2026-12-08 into
+  the limits and to submit the signal campaign this needs. Built the correction file, the
+  correction kind `trigger`, the registry kind `per_point` and the five `CMS_trigger_*` entries
+  (current state above). Checks before the campaign: the processor on one file each of
+  `4Mu_500GeV_5p0GeV_80p0mm` and `2Mu2E_500GeV_1p2GeV_9p6mm` gave region-A kappas close to notebook
+  14; 200 tests passed.
+- `systematics_v5` submitted at 07:27 (lpcschedd6, clusters 86806668 and 86806669), after the user
+  made the proxy. The watcher's first `condor_qedit` failed: the LPC wrappers of `condor_qedit`,
+  `condor_hold` and `condor_release` need `-name <schedd>`, which it now reads from each job's
+  GlobalJobId. By then 111 jobs had started, three of them on known-slow nodes, which were moved by
+  hand. The user disconnected after the submit.
+- After the user came back: every chunk DONE by 08:28, the watcher had moved none; `skipped` found
+  the 4 empty files of v4 and nothing to retry; merged.
+- Validation on the 96 points of the limit grid: region A of v5 over v4 is 0.842 to 0.875 (2Mu2E)
+  and 0.935 to 0.954 (4Mu), +0.3 to +2.2% and +0.05 to +0.9% from notebook 14's correction (the
+  |η| of the lepton jets instead of the muons, and the exact d0 instead of the upper bin edge).
+- 03 stopped twice: the L1 table covers the 96 points of the limit grid, while 03 builds the
+  kappas of all 180 samples. `scale_factor` first filled a missing point from its final state, m_B
+  and m_Zd, which failed at m_B = 100 and 150 GeV; it now takes the largest value of the final
+  state and m_Zd at the nearest m_B (all 180 samples checked: 96 measured, 84 filled; test
+  extended). The value of 200 GeV overestimates the L1 term at 100 and 150 GeV, since it grows
+  with m_B.
+- 04 stopped at the size maps: `plot_tools.exclusion_map` draws a log colour scale, which fails on
+  the all-zero map of `CMS_trigger_dR` in 4Mu. 04 now skips a map that is zero at every point of a
+  final state and says so; `plot_tools` is unchanged.
+- 03 (20 min), 04 (48 min) and 05 (9 min) rerun; results in the current state above. The text of 03 quoted
+  ±106 on r̂ in the pull plot, which the run of 2026-12-10 gave as ±99; it is ±37 now. The deck's
+  figures are drawn at slide size by `slides/deck_limits_2026-12-11_figs.py` (the limits of v5 and
+  v4 and the backup of the isolation-|Δφ| plane); the trigger figure needed a wider right margin
+  for its row labels.
+- 05 rerun (9 min); results in the current state above. The deck, checked slide by slide: five
+  slides ran over the page and were shortened, and the trigger figure was redrawn shorter, with
+  larger text. The Mattermost post had the change of the yield as 13 to 16% (2Mu2E) and 5 to 7%
+  (4Mu); the validation gives 12.5 to 15.8% and 4.6 to 6.5%, so it now says 12 to 16% and 5 to 6%.
 
 ### 2026-12-10
 

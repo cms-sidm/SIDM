@@ -208,6 +208,23 @@ CAMPAIGNS = {
              "and signal samples. Simulated background: systematics_v3 (without the DSA "
              "scale factor). Data: systematics_data_v2, signal-plane regions B, C and D only.",
     ),
+    "systematics_v5": Campaign(
+        name="systematics_v5",
+        # the limits of sidm/studies/systematics with the trigger corrections: the signal of
+        # systematics_v4 with the default corrections, which now include the trigger factors
+        # (trigger_sf, trigger_dR, trigger_reference, trigger_displacement); background and data
+        # as for systematics_v4
+        bkg_dir=f"{_EOS_SYST}/systematics_v3",
+        signal_dir=f"{_EOS_SYST}/systematics_v5",
+        data_dir=f"{_EOS_SYST}/systematics_data_v2",
+        channels=_channels("SR_2mu2e", "SR_4mu"),
+        note="the signal of systematics_v4 with the default corrections, which now include the "
+             "trigger factors measured in sidm/studies/systematics (14_trigger_corrections.ipynb) "
+             "and their variations; same channels, histograms and signal samples. Simulated "
+             "background: systematics_v3 (without the DSA and trigger factors). Data: "
+             "systematics_data_v2, read in regions B, C and D of 2mu2e and in region B and the "
+             "prompt-prompt regions of 4mu.",
+    ),
 }
 
 DEFAULT_CAMPAIGN = "golden_hotspot_iso025_v1"

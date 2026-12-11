@@ -1,7 +1,11 @@
-"""Synthetic checks of the helpers of the trigger-efficiency histograms
-(sidm/studies/systematics/trigger_efficiency.md); no files or dataset access."""
+"""Synthetic checks of the helpers of the trigger-efficiency histograms and of the trigger
+corrections (sidm/studies/systematics/trigger_efficiency.md); no dataset access. The corrections
+are checked on a correctionlib file written from a synthetic proposal and on the one in
+sidm/data/corrections."""
 
+import tempfile
 import unittest
+from pathlib import Path
 
 import awkward as ak
 import numpy as np
@@ -9,8 +13,29 @@ from coffea.nanoevents.methods import vector
 
 from sidm.definitions.hists import (TRIGGER_L1_DIMU, TRIGGER_L1_SINGLE, TRIGGER_NOL2MATCH, any_bit,
                                     has_two_lj_muons, levels_present, trigger_gen_displacement,
-                                    trigger_lj_muons)
+                                    trigger_lj_muons, trigger_sf_inputs)
 from sidm.definitions.objects import dsa_probe_muons
+from sidm.studies.systematics import systematics_study as sysstudy
+from sidm.tools.corrections import Corrections, EventWeights, import_correctionlib
+
+TRIGGER_CORRECTIONS = ["trigger_sf", "trigger_dR", "trigger_reference", "trigger_displacement"]
+
+
+def proposal():
+    """A trigger proposal in the layout of trigger_sf_proposal.json (14_trigger_corrections.ipynb)
+    with values that tell its bins apart: the 4mu map 0.9 - 0.01 * (i + j), the 2mu2e factors 0.8
+    to 0.5"""
+    i, j = np.indices((4, 4))
+    return {"abseta_edges": [0, 0.9, 1.2, 2.0, 2.4],
+            "4Mu": {"sf": (0.9 - 0.01 * (i + j)).tolist(), "stat": np.full((4, 4), 0.002).tolist(),
+                    "reference_relative": np.full((4, 4), 0.03).tolist()},
+            "2Mu2E": {"sf": [0.8, 0.7, 0.6, 0.5], "dR": [0.08, 0.07, 0.06, 0.05],
+                      "stat": [0.01, 0.02, 0.03, 0.04], "reference_relative": [0.02, 0.1, 0.05, 0.2]}}
+
+
+def dark_photon(vx, vy, muons):
+    """A generated dark photon produced at (vx, vy) that decays to the given muons"""
+    return {"vx": vx, "vy": vy, "children": muons}
 
 
 def lj_muon(pt, phi, eta=0.0):
@@ -97,6 +122,73 @@ class TriggerEfficiencyTest(unittest.TestCase):
         partial = {"l1": l1, "hlt": ak.Array([{TRIGGER_NOL2MATCH[1]: False}] * 2)}
         self.assertEqual(list(levels_present(partial)), [False, False])
 
+
+    def test_trigger_sf_inputs_follow_the_candidate_pair(self):
+        """A 4mu pair gives the |eta| of its two lepton jets, a 2mu2e pair those of its muon-type and
+        egamma-type lepton jets, an event without a pair zeros; gen_d0 is the largest |d0| of the
+        muons of the dark photons, 0 without them"""
+        # d0 = 8 cm for the second muon (see test_gen_displacement_takes_the_largest_lxy_and_d0)
+        displaced = dark_photon(0.1, 0.0, [gen_muon(10.1, 0.0, 50.0, 0.0), gen_muon(10.1, 0.0, 30.0, 40.0)])
+        prompt = dark_photon(0.0, 0.0, [gen_muon(0.0, 3.0, 0.0, 20.0), gen_muon(0.0, 3.0, 0.0, 30.0)])
+        objs = {"hlt": ak.Array([{"A": True}] * 3),
+                "candidate_mu_ljs": ak.Array([[{"eta": 0.5}, {"eta": -2.3}], [{"eta": 1.0}], []]),
+                "candidate_egm_ljs": ak.Array([[], [{"eta": -0.1}], []]),
+                "genAs_toMu": ak.Array([[displaced], [], [prompt]])}
+        inputs = trigger_sf_inputs(objs)
+        self.assertEqual(inputs["n_mu_ljs"].tolist(), [2, 1, 0])
+        np.testing.assert_allclose(inputs["abseta_1"], [0.5, 1.0, 0.0])
+        np.testing.assert_allclose(inputs["abseta_2"], [2.3, 0.1, 0.0])
+        np.testing.assert_allclose(inputs["gen_d0"], [8.0, 0.0, 0.0], atol=1e-9)
+        self.assertEqual(inputs["n_mu_ljs"].dtype, np.int64)
+
+    def test_trigger_correction_file_holds_the_proposal(self):
+        """The four corrections of the file: the 4mu map and the 2mu2e factor by pair type (1
+        otherwise, |eta| clamped), their shifts, and the EXO-21-006 rule in d0"""
+        import_correctionlib()
+        import correctionlib  # pylint: disable=import-outside-toplevel,import-error
+        with tempfile.TemporaryDirectory() as tmp:
+            path = sysstudy.write_trigger_correction(proposal(), Path(tmp) / "trigger.json")
+            cset = correctionlib.CorrectionSet.from_file(str(path))
+        n = np.array([2, 2, 1, 1, 0])
+        a1, a2 = np.array([0.5, 2.6, 1.0, 2.6, 0.5]), np.array([2.2, 1.0, 0.3, 0.3, 0.5])
+        np.testing.assert_allclose(cset["trigger_sf"].evaluate(n, a1, a2, "nominal"),
+                                   [0.87, 0.86, 0.7, 0.5, 1.0])
+        np.testing.assert_allclose(cset["trigger_sf"].evaluate(n, a1, a2, "up"),
+                                   [0.872, 0.862, 0.72, 0.54, 1.0])
+        np.testing.assert_allclose(cset["trigger_dR"].evaluate(n, a1, a2, "nominal"), np.ones(5))
+        np.testing.assert_allclose(cset["trigger_dR"].evaluate(n, a1, a2, "down"),
+                                   [1.0, 1.0, 0.63 / 0.7, 0.45 / 0.5, 1.0])
+        np.testing.assert_allclose(cset["trigger_reference"].evaluate(n, a1, a2, "up"),
+                                   [1.03, 1.03, 1.1, 1.2, 1.0])
+        d0 = np.array([0.0, 10.0, 55.0, 100.0, 300.0])
+        c = np.array([1.0, 0.99, 0.975, 0.96, 0.96])
+        u = np.array([0.0, 0.10, 0.225, 0.35, 0.35])
+        disp = cset["trigger_displacement"]
+        np.testing.assert_allclose(disp.evaluate(d0, "nominal"), c ** 2)
+        np.testing.assert_allclose(disp.evaluate(d0, "up"), c ** 2 * (1 + 2 * u))
+        np.testing.assert_allclose(disp.evaluate(d0, "down"), c ** 2 * (1 - 2 * u))
+
+    def test_trigger_corrections_apply_where_the_channel_requires_the_trigger(self):
+        """Only channels whose event cuts include the trigger get the trigger factors; an event
+        without a pair or dark photons gets 1 in every variation, and the shifts of the 2mu2e dR
+        dependence leave a 4mu pair alone"""
+        corrector = Corrections("2018", names=TRIGGER_CORRECTIONS)
+        self.assertEqual(corrector.trigger_corrections(["pass triggers", "PV filter", "4mu"]),
+                         TRIGGER_CORRECTIONS)
+        self.assertEqual(corrector.trigger_corrections(["PV filter", "4mu"]), [])
+        inputs = {"n_mu_ljs": np.array([2, 1, 0]), "abseta_1": np.array([0.5, 0.5, 0.5]),
+                  "abseta_2": np.array([0.5, 0.0, 0.5]), "gen_d0": np.array([0.0, 0.0, 0.0])}
+        weights = EventWeights(3)
+        corrector.add_trigger_weights(weights, inputs, TRIGGER_CORRECTIONS)
+        self.assertEqual(weights.names, TRIGGER_CORRECTIONS)
+        for name in TRIGGER_CORRECTIONS:
+            for shift in (None, "Up", "Down"):
+                self.assertAlmostEqual(weights.factor(name, shift)[2], 1.0)
+        self.assertLess(weights.factor("trigger_sf")[1], weights.factor("trigger_sf")[0])
+        self.assertAlmostEqual(weights.factor("trigger_dR", "Up")[0], 1.0)
+        self.assertGreater(weights.factor("trigger_dR", "Up")[1], 1.0)
+        with self.assertRaises(KeyError):
+            corrector.add_trigger_weights(EventWeights(3), {"n_mu_ljs": inputs["n_mu_ljs"]}, ["trigger_sf"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

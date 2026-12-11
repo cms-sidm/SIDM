@@ -2,8 +2,11 @@
 
 This is the correction and uncertainty that AN Sec. 7 announces as "Trigger efficiency": how well the
 simulation describes the efficiency of the analysis triggers for the signal. The group adopted the
-factors and uncertainties below on 2026-12-08. They are not applied yet: the signal simulation is
-still used with its trigger decision as it is (step 3 of the plan).
+factors and uncertainties below on 2026-12-08. Since 2026-12-11 they are applied to the simulation
+(`trigger_sf`, `trigger_dR`, `trigger_reference` and `trigger_displacement` in the default list of
+`corrections.yaml`, from `sidm/data/corrections/trigger_sf_2018.json`) and are in the limits (five
+entries `CMS_trigger_*` of `systematics.yaml`, signal campaign `systematics_v5`; see "In the limits"
+below).
 
 Two notebooks derive them:
 - [`13_trigger_efficiency.ipynb`](13_trigger_efficiency.ipynb): the efficiency in simulation
@@ -337,6 +340,64 @@ factor.
     The overlap and above 2.0 (5 to 8%) are low at all ΔR, 0.08 to 0.43 below 0.03.
 - **Conclusion:** no change to the adopted factors and uncertainties.
 
+## In the limits (2026-12-11, campaign `systematics_v5`, notebooks 03 to 05)
+
+**How they are applied.** Notebook 14 writes the adopted factors as a correctionlib file,
+`sidm/data/corrections/trigger_sf_2018.json` (`systematics_study.write_trigger_correction`), with
+four corrections, one per factor of the event weight:
+- `trigger_sf`: the factor; up and down its statistical uncertainty, every bin shifted together;
+- `trigger_dR`: one, with up and down (factor ± ΔR uncertainty) / factor, for 2mu2e only;
+- `trigger_reference`: one, with up and down 1 ± the reference uncertainty;
+- `trigger_displacement`: the EXO-21-006 rule at the event's largest generated |d0|, c², with up
+  and down c² (1 ± 2u).
+
+They are corrections of kind `trigger` in `sidm/configs/corrections.yaml`, in the default list, tied
+to the event cut `pass triggers`. `SidmProcessor` evaluates them at the lepton jets of the candidate
+pair (`hists.trigger_sf_inputs`): the Z map at the |η| of the two lepton jets of a 4mu pair, the
+J/ψ factor at the |η| of the muon-type lepton jet of a 2mu2e pair, and one for an event without a
+pair. The uncertainties are five entries of `systematics.yaml`: `CMS_trigger_stat`,
+`CMS_trigger_dR`, `CMS_trigger_ref` and `CMS_trigger_d0` read the weight variations, and
+`CMS_trigger_l1` reads f/(1 − f) per point from `trigger_sf_signal.csv` (kind `per_point`).
+
+**Differences from notebook 14's estimate**, which used the two leading lepton-jet muons:
+- Here the |η| is that of the lepton jets, and the displacement rule takes each event's exact d0
+  rather than the upper edge of its bin.
+- The statistical uncertainty shifts every bin together, where notebook 14 added the bins in
+  quadrature; this is the conservative choice.
+- The per-muon match for the displacement estimate, which the plan mentioned, is not done: the
+  displacement keeps the adopted upper estimate.
+- The L1 term is measured on the 96 points of the limit grid only. The other 84 samples (shorter
+  lifetimes, and m_B = 100 and 150 GeV) take the largest value of their final state and m_Zd at the
+  nearest m_B: it varies by at most 1.5 percentage points with the lifetime, and grows with m_B.
+
+**On the signal in region A** (the 48 points of the limit grid per final state; the yield of
+`systematics_v5` over that of `systematics_v4`, the same signal without the trigger factors):
+
+| | 2Mu2E | 4Mu |
+|---|---|---|
+| correction of the yield | 0.842 to 0.875 | 0.935 to 0.954 |
+| against notebook 14's correction | +0.3 to +2.2% (median +0.8%) | +0.05 to +0.9% (median +0.3%) |
+| statistical | 3.8% (at most 4.5%) | 0.07% (0.09%) |
+| ΔR dependence | 14.1% (14.7%) | none |
+| reference trigger | 2.9% (4.2%) | 3.0% (3.3%) |
+| displacement | 0.3% (9.6%) | 0.5% (16.3%) |
+| L1 stage | 3.6% (5.5%) | 0.07% (0.19%) |
+
+The uncertainties are medians, with the largest value in brackets. Notebook 14 gives 2.5% for the
+statistical term of 2Mu2E (quadrature) and at most 11.9% and 20.9% for the displacement (upper bin
+edges); the other terms agree within 0.3 percentage points.
+
+**On the expected limits** (notebook 03, with every correction and systematic; `systematics_v5` over
+`systematics_v4`): the 2Mu2E limits rise by a median 22% (21 to 28%) with the integrated estimate
+and 20% (18 to 27%) with the binned one, the 4Mu limits by 6% (4 to 14%) with both. The largest
+rises are at m_B = 200 GeV, m_Zd = 5 GeV and the longest lifetimes, where the displacement term is
+largest. In 2Mu2E about 15% comes from the factor and about 6% from its uncertainties, most of it
+the ΔR term, which alone raises the limits by a median 4.9% (notebook 04); in 4Mu nearly all of it
+is the factor, apart from the long-lived points at m_Zd = 5 GeV, where the displacement term adds up
+to 6%. With the binned estimate four 2Mu2E points are no longer expected to be excluded (10 of 48
+instead of 14: 500 GeV, 1.2 GeV, 30 cm, and the three at 800 GeV and 300 cm); no other exclusion
+changes. Details in the [README](README.md#limits-with-and-without-the-corrections-and-systematics).
+
 ## Plan
 
 **Step 1: simulation (done, campaign `trigger_eff_v1`, 2026-12-01; results above).**
@@ -418,7 +479,8 @@ above).**
 
   Then a new signal campaign with the weight, which would also match each trigger muon to its
   generated muon within ΔR < 0.2 for the per-muon displacement estimate, and rerun notebooks 03, 04
-  and 05.
+  and 05. Done on 2026-12-11 (campaign `systematics_v5`; "In the limits" above), without the
+  per-muon match: the displacement keeps the adopted upper estimate.
 
 ## Questions for the group
 

@@ -1,10 +1,13 @@
 """Synthetic checks of the step-3 helpers of the systematics study (sidm/studies/systematics):
 the mass windows of the sideband subtraction, the passing fraction with scale factors, the merging
 of sparse bins of the DSA scale factor, the size of a per-lepton-jet systematic in each channel,
-the pixel-veto factor per photon against an efficiency reweighting of the veto, and the regions
-of the 4mu isolation-displacement plane of the limits; no files or dataset access."""
+the pixel-veto factor per photon against an efficiency reweighting of the veto, the regions
+of the 4mu isolation-displacement plane of the limits, and the per-point entries of the registry
+(read from a temporary table); no dataset access."""
 
+import tempfile
 import unittest
+from pathlib import Path
 
 import hist
 import numpy as np
@@ -131,6 +134,35 @@ class SystematicsHelpersTest(unittest.TestCase):
         self.assertTrue(sysstudy.acts_in(egm, "SR_2mu2e"))
         self.assertTrue(sysstudy.acts_in({"per_lj": 0.017, "lj_type": "muon"}, "SR_4mu"))
         self.assertTrue(sysstudy.acts_in({"syst": "pileup"}, "SR_4mu"))
+
+    def test_per_point_entry_takes_the_value_of_its_point(self):
+        """A per_point entry scales every region of a point by 1 + its row of the table, does not
+        act at a point where it is zero, takes for a point the table lacks the largest value of the
+        points of its final state and m_Zd at the nearest m_B, and stops on a point without any"""
+        with tempfile.TemporaryDirectory() as tmp:
+            table = Path(tmp) / "per_point.csv"
+            table.write_text("final state,point,L1\n2Mu2E,2Mu2E_500GeV_1p2GeV_2p0mm,0.05\n"
+                             "2Mu2E,2Mu2E_500GeV_1p2GeV_20p0mm,0.03\n4Mu,4Mu_500GeV_1p2GeV_2p0mm,0.0\n")
+            entry = {"per_point": str(table), "column": "L1"}
+            self.assertAlmostEqual(sysstudy.scale_factor(entry, "SR_2mu2e", "2Mu2E_500GeV_1p2GeV_20p0mm"), 1.03)
+            self.assertAlmostEqual(sysstudy.scale_factor(entry, "SR_2mu2e", "2Mu2E_500GeV_1p2GeV_0p2mm"), 1.05)
+            self.assertAlmostEqual(sysstudy.scale_factor(entry, "SR_2mu2e", "2Mu2E_150GeV_1p2GeV_1p3mm"), 1.05)
+            self.assertTrue(sysstudy.acts_in(entry, "SR_2mu2e", "2Mu2E_500GeV_1p2GeV_2p0mm"))
+            self.assertFalse(sysstudy.acts_in(entry, "SR_4mu", "4Mu_500GeV_1p2GeV_2p0mm"))
+            self.assertFalse(sysstudy.acts_in(entry, "SR_4mu", "4Mu_500GeV_1p2GeV_0p2mm"))
+            self.assertTrue(sysstudy.acts_in(entry, "SR_4mu"))
+            with self.assertRaises(KeyError):
+                sysstudy.scale_factor(entry, "SR_4mu", "4Mu_200GeV_5p0GeV_2p0mm")
+
+    def test_per_point_entry_needs_its_column(self):
+        """The registry refuses a per_point entry without the column to read"""
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = Path(tmp) / "systematics.yaml"
+            registry.write_text("CMS_x:\n  per_point: table.csv\n")
+            with self.assertRaises(ValueError):
+                sysstudy.load_registry(str(registry))
+            registry.write_text("CMS_x:\n  per_point: table.csv\n  column: L1\n")
+            self.assertEqual(sysstudy.load_registry(str(registry))["CMS_x"]["column"], "L1")
 
     def test_seeded_photons_pass_through_electrons(self):
         """Without a seed every probe has a lepton jet with its photon; with one, 8 of 20 have a

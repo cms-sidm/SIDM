@@ -11,6 +11,7 @@ running of the Combine scripts in sidm/scripts.
 
 import argparse
 import collections
+import csv
 import dataclasses
 import functools
 import json
@@ -354,17 +355,60 @@ EXCLUDED_BACKGROUNDS = ("DYJetsToMuMu_M10to50", "DYJetsToMuMu_M50")
 LJ_MULTIPLICITY = {"SR_2mu2e": {"muon": 1, "egamma": 1}, "SR_4mu": {"muon": 2, "egamma": 0}}
 
 
+REGISTRY_KINDS = ("flat", "syst", "variant", "per_lj", "per_point")
+# the kinds whose size is a number per point and channel, which scales the nominal shapes
+SCALE_KINDS = ("flat", "per_lj", "per_point")
+
+
 def load_registry(path=REGISTRY):
     """{nuisance: entry} of systematics.yaml, each entry checked to be of exactly one kind"""
     registry = load_yaml(path)
     for name, entry in registry.items():
-        kinds = [k for k in ("flat", "syst", "variant", "per_lj") if k in entry]
+        kinds = [k for k in REGISTRY_KINDS if k in entry]
         if len(kinds) != 1:
-            raise ValueError(f"{path}: {name} needs exactly one of flat, syst, variant, per_lj; "
+            raise ValueError(f"{path}: {name} needs exactly one of {', '.join(REGISTRY_KINDS)}; "
                              f"has {kinds}")
         if "per_lj" in entry and entry.get("lj_type") not in ("muon", "egamma"):
             raise ValueError(f"{path}: {name} needs lj_type muon or egamma")
+        if "per_point" in entry and "column" not in entry:
+            raise ValueError(f"{path}: {name} needs the column of its per_point table")
     return registry
+
+
+@functools.lru_cache(maxsize=None)
+def per_point_table(path, column):
+    """{signal point: value} of one column of the table of a per_point entry: a CSV with one row
+    per signal point (column "point"), on EOS (read through xrootd) or local"""
+    with fsspec.open(eos_url(path), "rt") as f:
+        return {row["point"]: float(row[column]) for row in csv.DictReader(f)}
+
+
+def _masses(point):
+    """(final state, m_B, m_Zd) of a signal point's name, None for another name"""
+    p = dt.parse_signal_name(point)
+    return (p["final_state"], p["m_mediator"], p["m_darkphoton"]) if p else None
+
+
+def scale_factor(entry, channel, point):
+    """1 + the relative size of a flat, per_lj or per_point entry of systematics.yaml for one
+    signal point in its channel: per_point the value of the point's row of its table or, for a
+    point the table lacks, the largest value of the rows with its final state and m_Zd at the
+    nearest m_B (the L1 term of the trigger is measured on the limit grid only, m_B from 200 to
+    1000 GeV; it depends on the lifetime far less than on m_B, with which it grows); the others as
+    flat_factor gives them"""
+    if "per_point" in entry:
+        values = per_point_table(entry["per_point"], entry["column"])
+        if point in values:
+            return 1 + values[point]
+        masses = _masses(point)
+        rows = [(_masses(p), v) for p, v in values.items()]
+        rows = [(m[1], v) for m, v in rows
+                if masses is not None and m is not None and (m[0], m[2]) == (masses[0], masses[2])]
+        if not rows:
+            raise KeyError(f"{entry['per_point']} has no row for {point} nor for its final state and m_Zd")
+        nearest = min(abs(m_b - masses[1]) for m_b, _ in rows)
+        return 1 + max(v for m_b, v in rows if abs(m_b - masses[1]) == nearest)
+    return flat_factor(entry, channel)
 
 
 def flat_factor(entry, channel):
@@ -376,10 +420,13 @@ def flat_factor(entry, channel):
     return (1 + entry["per_lj"]) ** LJ_MULTIPLICITY[channel][entry["lj_type"]]
 
 
-def acts_in(entry, channel):
-    """Whether an entry of systematics.yaml can change the signal in a channel: a per_lj entry
-    cannot where the channel has no lepton jets of its type, and Combine leaves its row of ones
-    out of the workspace, so it can be neither scanned nor fitted there"""
+def acts_in(entry, channel, point=None):
+    """Whether an entry of systematics.yaml can change the signal in a channel (at one signal
+    point, if given): a per_lj entry cannot where the channel has no lepton jets of its type, nor
+    a per_point entry at a point where its value is zero, and Combine leaves such a row of ones out
+    of the workspace, so it can be neither scanned nor fitted there"""
+    if "per_point" in entry:
+        return point is None or scale_factor(entry, channel, point) != 1
     return "per_lj" not in entry or LJ_MULTIPLICITY[channel][entry["lj_type"]] > 0
 
 
@@ -432,12 +479,12 @@ def variations(out, sample, channel, entry, nominal):
     """{"up": {region index: Shape}, "down": ...} of one systematics.yaml entry for one
     signal sample in its channel, nominal being its {region index: Shape}
 
-    A flat or per_lj entry scales the nominal shapes (flat_factor), a syst entry takes the Up
-    and Down weight categories of the syst axis, and a variant has an up variation only: the
-    histogram filled with the varied input.
+    A flat, per_lj or per_point entry scales the nominal shapes (scale_factor), a syst entry
+    takes the Up and Down weight categories of the syst axis, and a variant has an up variation
+    only: the histogram filled with the varied input.
     """
-    if "flat" in entry or "per_lj" in entry:
-        factor = flat_factor(entry, channel)
+    if any(kind in entry for kind in SCALE_KINDS):
+        factor = scale_factor(entry, channel, sample)
         return {"up": {r: s.scaled(factor) for r, s in nominal.items()},
                 "down": {r: s.scaled(1 / factor) for r, s in nominal.items()}}
 
@@ -454,13 +501,14 @@ def signal_kappas(out, sample, channel, nominal, registry):
     """{nuisance: {region name: kappa}} of one signal point, a kappa being a number or [down, up]
 
     nominal is the point's {region index: Shape} in its channel; the varied yields are
-    sliced the same way (variations). A flat or per_lj entry gives its value (flat_factor).
+    sliced the same way (variations). A flat, per_lj or per_point entry gives its value
+    (scale_factor), the same in every region.
     """
     nom = region_totals(nominal)
     kappas = {}
     for name, entry in registry.items():
-        if "flat" in entry or "per_lj" in entry:
-            values = {r: flat_factor(entry, channel) for r in nom}
+        if any(kind in entry for kind in SCALE_KINDS):
+            values = {r: scale_factor(entry, channel, sample) for r in nom}
         else:
             ratio = {}
             for direction, shapes in variations(out, sample, channel, entry, nominal).items():
@@ -2140,6 +2188,143 @@ def exo_d0_effect(h, edge="upper"):
     uncertainty = np.interp(at, EXO_D0_CM, EXO_D0_UNCERTAINTY)
     total = values.sum()
     return float((values * correction ** 2).sum() / total), float((values * 2 * uncertainty).sum() / total)
+
+
+# the correctionlib file of the trigger corrections, in the repository, which
+# sidm/configs/corrections.yaml registers as trigger_sf, trigger_dR, trigger_reference and
+# trigger_displacement; 14_trigger_corrections.ipynb writes it
+TRIGGER_SF_FILE = os.path.join(os.path.dirname(BASE_DIR), "sidm", "data", "corrections",
+                               "trigger_sf_2018.json")
+
+
+def _linear_formula(x0, y0, slope):
+    """y0 + slope * (x - x0) as a TFormula expression"""
+    sign = "-" if slope < 0 else "+"
+    return f"({y0!r}{sign}{abs(slope)!r}*(x-{x0!r}))"
+
+
+def write_trigger_correction(proposal, path=TRIGGER_SF_FILE):
+    """Write the trigger corrections adopted on 2026-12-08 as a correctionlib file, from proposal
+    (trigger_sf_proposal.json of 14_trigger_corrections.ipynb): per event, the factor of the
+    efficiency of the analysis triggers, chosen by n_mu_ljs, the muon-type lepton jets of the
+    candidate pair: the Z map at abseta_1 and abseta_2 for a 4mu pair (2), the J/psi factor at
+    abseta_1, the muon-type lepton jet, for a 2mu2e pair (1), 1 for any other event. Four
+    corrections, one per factor of the event weight, so that each uncertainty has its own
+    variation:
+      trigger_sf            the factor; up and down its statistical uncertainty, every bin
+                            shifted together
+      trigger_dR            1; up and down (factor +- dR uncertainty) / factor (2mu2e only)
+      trigger_reference     1; up and down 1 +- the reference uncertainty
+      trigger_displacement  the EXO-21-006 rule (EXO_D0_*) at gen_d0, both trigger muons at the
+                            event's largest generated |d0|: c^2, and c^2 (1 +- 2u), the two
+                            uncertainties added linearly
+    Every input is clamped to its outermost bins. The L1 uncertainty is per signal point
+    (systematics.yaml) and not here."""
+    # pylint: disable-next=import-outside-toplevel
+    from sidm.tools.corrections import import_correctionlib
+    import_correctionlib()
+    # pylint: disable-next=import-outside-toplevel,import-error
+    import correctionlib.schemav2 as cs
+
+    edges = [float(e) for e in proposal["abseta_edges"]]
+    z, j = proposal["4Mu"], proposal["2Mu2E"]
+    z_sf, z_stat, z_ref = (np.asarray(z[k], dtype=float) for k in ("sf", "stat", "reference_relative"))
+    j_sf, j_stat, j_dr, j_ref = (np.asarray(j[k], dtype=float)
+                                 for k in ("sf", "stat", "dR", "reference_relative"))
+    pair_inputs = [cs.Variable(name="n_mu_ljs", type="int",
+                               description="muon-type lepton jets of the candidate pair: 2 (4mu), "
+                                           "1 (2mu2e), 0 without a pair"),
+                   cs.Variable(name="abseta_1", type="real",
+                               description="|eta| of the first muon-type lepton jet"),
+                   cs.Variable(name="abseta_2", type="real",
+                               description="|eta| of the second lepton jet of the pair")]
+    val_type = cs.Variable(name="ValType", type="string", description="nominal, up or down")
+    weight = cs.Variable(name="weight", type="real", description="factor of the event weight")
+
+    def by_pair(four_mu, two_mu2e):
+        """four_mu, a map in abseta_1 and abseta_2, for a 4mu pair; two_mu2e, a binning in
+        abseta_1, for a 2mu2e pair; 1 otherwise"""
+        return cs.Category(nodetype="category", input="n_mu_ljs", default=1.0, content=[
+            cs.CategoryItem(key=2, value=cs.MultiBinning(
+                nodetype="multibinning", inputs=["abseta_1", "abseta_2"], edges=[edges, edges],
+                content=[float(v) for v in np.asarray(four_mu).ravel()], flow="clamp")),
+            cs.CategoryItem(key=1, value=cs.Binning(
+                nodetype="binning", input="abseta_1", edges=edges,
+                content=[float(v) for v in two_mu2e], flow="clamp"))])
+
+    def by_val_type(nominal, up, down):
+        """the nominal, up and down nodes, chosen by ValType"""
+        return cs.Category(nodetype="category", input="ValType", content=[
+            cs.CategoryItem(key=key, value=value)
+            for key, value in (("nominal", nominal), ("up", up), ("down", down))])
+
+    source = ("the data/simulation ratio of the efficiency of the analysis triggers given "
+              "HLT_Mu37_TkMu27, 2018C DoubleMuon data against simulation "
+              "(sidm/studies/systematics, 14_trigger_corrections.ipynb, adopted 2026-12-08)")
+    ones = np.ones_like(z_sf)
+    corrections = [
+        cs.Correction(
+            name="trigger_sf", version=1, inputs=pair_inputs + [val_type], output=weight,
+            description=(f"Trigger factor per event, {source}: the Z -> mumu map at the |eta| of the "
+                         "two lepton jets of a 4mu pair, the J/psi -> mumu factor (dR 0.03 to 0.12) "
+                         "at the |eta| of the muon-type lepton jet of a 2mu2e pair, 1 otherwise. Up "
+                         "and down: the statistical uncertainty, every bin shifted together."),
+            data=by_val_type(by_pair(z_sf, j_sf), by_pair(z_sf + z_stat, j_sf + j_stat),
+                            by_pair(z_sf - z_stat, j_sf - j_stat))),
+        cs.Correction(
+            name="trigger_dR", version=1, inputs=pair_inputs + [val_type], output=weight,
+            description=("The dR dependence of the 2mu2e trigger factor (half the range of the "
+                         "J/psi ratio from dR 0.03 to 0.12) as a factor of 1 with up and down "
+                         "(factor +- uncertainty) / factor; 1 for a 4mu pair and other events."),
+            data=by_val_type(1.0, by_pair(ones, (j_sf + j_dr) / j_sf),
+                            by_pair(ones, (j_sf - j_dr) / j_sf))),
+        cs.Correction(
+            name="trigger_reference", version=1, inputs=pair_inputs + [val_type], output=weight,
+            description=("The uncertainty of the trigger factor from the reference trigger, "
+                         "max(|1 - alpha|, sigma_alpha), alpha the efficiency given "
+                         "HLT_Mu37_TkMu27 over that without it in simulation, as a factor of 1 "
+                         "with up and down 1 +- uncertainty."),
+            data=by_val_type(1.0, by_pair(1 + z_ref, 1 + j_ref), by_pair(1 - z_ref, 1 - j_ref))),
+    ]
+
+    # the EXO-21-006 rule: per muon c(d0) and u(d0), linear between EXO_D0_CM and constant
+    # beyond; the event takes c^2 and c^2 (1 +- 2u)
+    def displacement(sign):
+        """the rule at gen_d0: c^2 without a sign, c^2 (1 + 2u) for +, c^2 (1 - 2u) for -"""
+        content = []
+        for (x0, x1), (c0, c1), (u0, u1) in zip(zip(EXO_D0_CM, EXO_D0_CM[1:]),
+                                                 zip(EXO_D0_CORRECTION, EXO_D0_CORRECTION[1:]),
+                                                 zip(EXO_D0_UNCERTAINTY, EXO_D0_UNCERTAINTY[1:])):
+            c = _linear_formula(x0, c0, (c1 - c0) / (x1 - x0))
+            u = _linear_formula(x0, u0, (u1 - u0) / (x1 - x0))
+            expression = f"{c}*{c}" + (f"*(1{sign}2*{u})" if sign else "")
+            content.append(cs.Formula(nodetype="formula", expression=expression, parser="TFormula",
+                                      variables=["gen_d0"]))
+        c, u = EXO_D0_CORRECTION[-1], EXO_D0_UNCERTAINTY[-1]
+        content.append(c * c * (1 + {"": 0, "+": 2 * u, "-": -2 * u}[sign]))
+        return cs.Binning(nodetype="binning", input="gen_d0",
+                          edges=[float(e) for e in EXO_D0_CM] + [1.0e4], content=content,
+                          flow="clamp")
+
+    corrections.append(cs.Correction(
+        name="trigger_displacement", version=1,
+        inputs=[cs.Variable(name="gen_d0", type="real",
+                            description="largest generated |d0| of the muons of the dark photons (cm)"),
+                val_type],
+        output=weight,
+        description=("The EXO-21-006 correction of the trigger efficiency of displaced muons "
+                     "(arXiv:2205.08582, section 6): per muon 0.99 (0.96) at d0 = 10 (100) cm with "
+                     "10% (35%) uncertainty, linear in d0 from none at 0 and constant beyond 100 cm, "
+                     "both trigger muons at the event's largest generated |d0| (an upper estimate). "
+                     "Nominal c^2, up and down c^2 (1 +- 2u)."),
+        data=by_val_type(displacement(""), displacement("+"), displacement("-"))))
+
+    cset = cs.CorrectionSet(schema_version=2, corrections=corrections,
+                            description="Trigger corrections measured by the SIDM analysis, 2018")
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(cset.model_dump_json(indent=1, exclude_unset=True) + "\n",
+                          encoding="utf8")
+    return path
 
 
 def selection_fraction(h, selection, axis, spec=None):

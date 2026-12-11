@@ -17,7 +17,8 @@ from sidm import BASE_DIR
 from sidm.tools import selection, cutflow, utilities
 from sidm.tools.corrections import Corrections, resolve_names, weight_categories
 from sidm.tools.lj_vertex_chi2 import lj_best_vertex_chi2
-from sidm.definitions.hists import hist_defs, counter_defs, vtx_chi2_or_raw_dsa_hists, probe_hists
+from sidm.definitions.hists import (hist_defs, counter_defs, vtx_chi2_or_raw_dsa_hists, probe_hists,
+                                    trigger_sf_inputs)
 from sidm.definitions.objects import (preLj_objs, postLj_objs, postLj_objs_MC, on_demand_preLj_objs,
                                      on_demand_probe_objs, add_lj_candidates)
 
@@ -295,9 +296,17 @@ class SidmProcessor(processor.ProcessorABC):
                     sources = corrector.sf_sources(
                         cuts["obj"], evt_selection.collections_read(sel_objs, built_from))
                     corrector.add_object_weights(ch_weights, sel_objs, sources)
+                    # the trigger corrections of a channel that requires the trigger,
+                    # per event from its candidate pair of lepton jets
+                    triggers = corrector.trigger_corrections(cuts["evt"])
+                    if triggers:
+                        corrector.add_trigger_weights(ch_weights, trigger_sf_inputs(sel_objs),
+                                                      triggers)
                     applied = {name: wp for name, (wp, _) in sources.items()}
                     object_corrections[channel] = processor.set_accumulator(
-                        f"{name}:{wp}:{source}" for name, (wp, source) in sources.items())
+                        [f"{name}:{wp}:{source}" for name, (wp, source) in sources.items()]
+                        + [f"{name}:{corrector.entry(name)['event_cut']}:candidate_ljs"
+                           for name in triggers])
                     sel_objs["evt_weights"] = ak.Array(ch_weights.category("nominal", self.monitored))
                     sel_objs["evt_weight_variations"] = ak.zip({
                         c: ch_weights.category(c, self.monitored) for c in self.weight_categories
@@ -401,7 +410,9 @@ class SidmProcessor(processor.ProcessorABC):
                 out["metadata"]["scaled_sum_weights_corrected"] = corrected
                 # {channel: {"<correction>:<working point>:<source>"}}, source
                 # being the collection whose selected objects gave the SFs
-                # (e.g. "muons") or "ljs" for the lepton-jet constituents
+                # (e.g. "muons") or "ljs" for the lepton-jet constituents; a
+                # trigger correction has its event cut as the working point and
+                # the candidate pair (candidate_ljs) as the source
                 out["metadata"]["object_corrections"] = object_corrections
 
         # optional debug output: keep the standard return shape, add one key

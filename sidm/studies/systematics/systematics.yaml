@@ -12,6 +12,10 @@
 #   per_lj:   relative uncertainty per lepton jet of the type lj_type (muon or egamma), the
 #             same for every point and region; a 2mu2e event has one lepton jet of each type
 #             and a 4mu event two muon-type ones, which shift together
+#   per_point: a table (CSV, on EOS or local) with one row per signal point (column "point"):
+#             the relative uncertainty in its `column`, the same in every region of a point; a
+#             point without a row takes the largest value of the rows with its final state and
+#             m_Zd at the nearest m_B
 
 lumi_13TeV:
   flat: 0.0083
@@ -47,3 +51,24 @@ CMS_ljreco_mu:
 CMS_ljreco_egm:
   per_lj: 0.044
   lj_type: egamma
+# The efficiency of the analysis triggers (sidm/configs/corrections.yaml, trigger_*, applied by
+# default; trigger_efficiency.md, adopted 2026-12-08). The statistical uncertainty of the factors
+# (every bin shifted together, which is conservative: the bins are independent measurements), the
+# dR dependence of the 2mu2e factor, the reference trigger and the EXO-21-006 displacement rule are
+# variations of the event weight. The L1 stage is per signal point: f / (1 - f), f the share of the
+# selected signal without an L1 seed of the analysis triggers (14_trigger_corrections.ipynb,
+# section 6), which the triggered events, all seeded, cannot carry as a weight. It is measured on
+# the 96 points of the limit grid; the other points take the largest value of their final state
+# and m_Zd at the nearest m_B: it varies by at most 1.5 percentage points with the lifetime, and
+# grows with m_B, so at m_B = 100 and 150 GeV the value of 200 GeV overestimates it.
+CMS_trigger_stat:
+  syst: trigger_sf
+CMS_trigger_dR:
+  syst: trigger_dR
+CMS_trigger_ref:
+  syst: trigger_reference
+CMS_trigger_d0:
+  syst: trigger_displacement
+CMS_trigger_l1:
+  per_point: /store/user/scampbel/sidm_coffea_outputs/trigger_corrections_results/trigger_sf_signal.csv
+  column: L1
