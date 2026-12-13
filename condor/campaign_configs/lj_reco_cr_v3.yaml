@@ -13,7 +13,7 @@
 # - dsa_prompt_probes, the DSA-muon reconstruction and selection of prompt muons (Z -> mumu and
 #   J/psi -> mumu), in the channels dsa_cr_*, which have no trigger: the histograms carry the
 #   trigger decisions as axes.
-# The provisional lepton scale factors stay applied (corrections: default), as in v2.
+# The provisional lepton scale factors stay applied (the default corrections of the time), as in v2.
 #
 #     python condor/campaign.py lj_reco_cr_v3 jobs
 #     python condor/campaign.py lj_reco_cr_v3 submit   # after packaging the code (condor/README.md, section 8)
@@ -26,7 +26,8 @@ merged_dir: /store/user/$USER/sidm_coffea_outputs/lj_reco_cr_v3
 
 channels: [lj_cr_Z_to_mumugamma_alone, lj_cr_JPsi_to_mumu_alone, dsa_cr_Z_to_mumu_alone, dsa_cr_JPsi_to_mumu_alone]
 hist_collections: [lj_reco_control_samples_v3, lj_reco_control_samples_gen, dsa_prompt_probes]
-corrections: default
+# the default list when it ran, as its sidecars record (sidm/configs/corrections.yaml, default)
+corrections: [pileup, l1_prefiring, muon_id, electron_reco, photon_pixel_veto]
 hist_mode: weighted
 
 job_lists:

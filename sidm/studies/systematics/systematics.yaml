@@ -56,11 +56,18 @@ CMS_ljreco_egm:
 # (every bin shifted together, which is conservative: the bins are independent measurements), the
 # dR dependence of the 2mu2e factor, the reference trigger and the EXO-21-006 displacement rule are
 # variations of the event weight. The L1 stage is per signal point: f / (1 - f), f the share of the
-# selected signal without an L1 seed of the analysis triggers (14_trigger_corrections.ipynb,
-# section 6), which the triggered events, all seeded, cannot carry as a weight. It is measured on
+# selected signal with no L1 muon seed of either kind (14_trigger_corrections.ipynb, section 6),
+# which the reference sample of the factors, all with a single-muon seed, cannot contain (the
+# factors measure the second L1 muon and the HLT) and the triggered events, all seeded, cannot
+# carry as a weight. f was counted with an earlier seed list (trigger_efficiency.md, "The L1 seeds
+# of the analysis triggers"). It is measured on
 # the 96 points of the limit grid; the other points take the largest value of their final state
 # and m_Zd at the nearest m_B: it varies by at most 1.5 percentage points with the lifetime, and
 # grows with m_B, so at m_B = 100 and 150 GeV the value of 200 GeV overestimates it.
+# Like every entry, each has one name in the 2mu2e and the 4mu cards. CMS_trigger_stat and
+# CMS_trigger_ref come from independent measurements in the two (the J/psi pairs for 2mu2e, the Z
+# probes for 4mu); no card combines the two final states, and a combined fit would need a name per
+# final state for these two.
 CMS_trigger_stat:
   syst: trigger_sf
 CMS_trigger_dR:

@@ -20,7 +20,8 @@ merged_dir: /store/user/$USER/sidm_coffea_outputs/systematics_v3
 
 channels: [SR_2mu2e, SR_4mu]
 hist_collections: [abcd_limits]
-corrections: default
+# the default list when it ran, as its sidecars record (sidm/configs/corrections.yaml, default)
+corrections: [pileup, l1_prefiring, muon_id, electron_reco, photon_pixel_veto]
 hist_mode: syst
 
 # the same samples and files per job as the corrections campaign

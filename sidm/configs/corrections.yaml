@@ -36,7 +36,12 @@
 
 json_root: /cvmfs/cms-griddata.cern.ch/cat/metadata
 
-# What SidmProcessor applies by default (corrections=True)
+# What SidmProcessor applies by default (corrections=True). The list changes over time: a campaign
+# config that has run names the list it ran with (its sidecars record it), so that a rerun
+# reproduces it. The four trigger_* corrections are the signal's trigger factors: any channel whose
+# event cuts include "pass triggers" gets them, simulated background and control samples included,
+# trigger_sf, trigger_dR and trigger_reference once a candidate pair of lepton jets forms and
+# trigger_displacement whenever the event holds generated dark-photon muons.
 default:
   - pileup
   - l1_prefiring
@@ -207,8 +212,9 @@ default:
       lepton jet (2mu2e) the J/psi -> mumu factor at the |eta| of the muon-type one, 0.39 to
       0.90, measured from dR = 0.03 to 0.12 between the muons and applied below 0.03 too, where
       most 2mu2e signal at m_Zd = 0.25 and 1.2 GeV lies; any other event 1. The factors measure
-      the HLT only (an L1 seed always fires given the reference). Up and down: the statistical
-      uncertainty, every bin shifted together.
+      the second L1 muon and the HLT (the reference's seeds, L1_SingleMu22 and L1_SingleMu25, do
+      not seed the analysis triggers; events with no L1 muon seed are the CMS_trigger_l1
+      uncertainty). Up and down: the statistical uncertainty, every bin shifted together.
 
   trigger_dR:
     kind: trigger

@@ -11,6 +11,10 @@
 # carries them and their up and down shifts. The background is not remade: the limits take it
 # from data, and the simulated background enters only as a printed comparison.
 #
+# Provenance: the sidecars record c08608a, the commit checked out when the chunks were merged. The
+# jobs (2026-12-11) ran from the working tree that 7f7c509 then committed, and the sidecars record
+# the checksum of the committed trigger_sf_2018.json.
+#
 #     python condor/campaign.py systematics_v5 jobs
 #     python condor/campaign.py systematics_v5 submit   # after packaging the code (condor/README.md, section 8)
 #     python condor/campaign.py systematics_v5 status   # then retry --submit / skipped --submit until done
@@ -22,7 +26,9 @@ merged_dir: /store/user/$USER/sidm_coffea_outputs/systematics_v5
 
 channels: [SR_2mu2e, SR_4mu]
 hist_collections: [abcd_limits]
-corrections: default
+# the default list when it ran, as its sidecars record (sidm/configs/corrections.yaml, default)
+corrections: [pileup, l1_prefiring, muon_id, dsa_muon_id, electron_reco, photon_pixel_veto, trigger_sf,
+              trigger_dR, trigger_reference, trigger_displacement]
 hist_mode: syst
 
 # the same signal samples and files per job as systematics_v4

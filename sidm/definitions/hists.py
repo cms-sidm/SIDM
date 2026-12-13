@@ -341,7 +341,8 @@ probe_hists = {"lj_cr_zmmg_probes", "lj_cr_jpsi_probes", "lj_cr_zmmg_probes_alon
                "lj_cr_jpsi_probes_alone_sf", "lj_cr_jpsi_vertex_probes_alone_sf",
                "lj_cr_zmmg_fsr_probes_alone_sf", "dsa_cr_z_probes_alone_sf",
                "dsa_cr_jpsi_probes_alone_sf", "lj_cr_zmmg_fsr_probes_alone_seed",
-               "trigger_z_probes_alone", "trigger_jpsi_probes_alone"}
+               "trigger_z_probes_alone", "trigger_jpsi_probes_alone",
+               "trigger_z_probes_egamma", "trigger_jpsi_probes_egamma"}
 
 
 def zmmg_probe_hist(alone=False, fsr=False, gen=False, sf=False):
@@ -776,7 +777,8 @@ def trigger_z_probe_hist():
     """The analysis triggers in Z -> mumu events (objects.dsa_probe_muons, alone), one entry per
     tag and probe, against the probe's pT and |eta| and the tag's |eta|, with the reference
     triggers of trigger_axes: the efficiency of both legs of prompt, well-separated muons. The
-    pairs of two tags fill both (tag, probe) orders, so the map in |eta| is symmetric."""
+    pairs of two tags fill both (tag, probe) orders and a probe that is not a tag fills one, so the
+    map in |eta| is not symmetric; 14_trigger_corrections.ipynb averages it with its transpose."""
     def probes(objs, mask):
         return derived_objs["dsa_probe_muons"](objs, True)[mask]
     return h.Histogram([
@@ -819,12 +821,16 @@ def trigger_jpsi_probe_hist():
 
 
 # The trigger efficiency, version 2 (trigger_efficiency.md), for the signal: its stages (the L1
-# seeds of the analysis triggers and the 23 GeV paths without the L2-L1 matching) and the dR of its
-# two leading muons in fine bins, reconstructed and generated. The L1 seeds were found in
-# simulation: every event that fires one of the four analysis paths fires one of these dimuon or
-# single-muon seeds.
-TRIGGER_L1_DIMU = ("DoubleMu_12_5", "DoubleMu_15_7", "DoubleMu_15_5_SQ", "DoubleMu_15_7_SQ",
-                   "DoubleMu_15_7_Mass_Min1", "DoubleMu18er2p1")
+# seeds of the analysis triggers, the single-muon seeds of the reference Mu37_TkMu27, and the 23 GeV
+# paths without the L2-L1 matching) and the dR of its two leading muons in fine bins, reconstructed
+# and generated. The seeds are those of the 2018 HLT menu (GRun V83, and the frozen menu of the
+# simulation, /frozen/2018/2e34/v3.2/HLT/V1): the four analysis paths are seeded by
+# L1_DoubleMu_12_5, L1_DoubleMu_15_5_SQ, L1_DoubleMu_15_7 or L1_TripleMu_5_3_3, and Mu37_TkMu27 by
+# L1_SingleMu22 or L1_SingleMu25; they share no seed. The campaigns up to trigger_eff_v3 and
+# trigger_eff_egamma_data_v1 used an earlier list without L1_TripleMu_5_3_3 and with
+# L1_DoubleMu_15_7_SQ, L1_DoubleMu_15_7_Mass_Min1 and L1_DoubleMu18er2p1, which seed none of these
+# paths; in simulation L1_DoubleMu_15_7_Mass_Min1 fires without the four (trigger_efficiency.md).
+TRIGGER_L1_DIMU = ("DoubleMu_12_5", "DoubleMu_15_5_SQ", "DoubleMu_15_7", "TripleMu_5_3_3")
 TRIGGER_L1_SINGLE = ("SingleMu22", "SingleMu25")
 # the variants of the 23 GeV paths without the matching of the L2 muons to the L1 candidates
 TRIGGER_NOL2MATCH = ("DoubleL2Mu23NoVtx_2Cha_NoL2Matched", "DoubleL2Mu23NoVtx_2Cha_CosmicSeed_NoL2Matched")
@@ -863,8 +869,8 @@ def levels_present(objs):
 
 # (axis name, label, event-level function) of the trigger stages
 TRIGGER_LEVELS = (
-    ("l1_dimu", "L1 dimuon seeds of the analysis triggers", any_bit("l1", TRIGGER_L1_DIMU)),
-    ("l1_single", "L1 single-muon seeds of the analysis triggers", any_bit("l1", TRIGGER_L1_SINGLE)),
+    ("l1_dimu", "L1 seeds of the analysis triggers", any_bit("l1", TRIGGER_L1_DIMU)),
+    ("l1_single", "L1 single-muon seeds (those of Mu37_TkMu27)", any_bit("l1", TRIGGER_L1_SINGLE)),
     ("hlt_nol2match", "Analysis paths without the L2-L1 matching", any_bit("hlt", TRIGGER_NOL2MATCH)),
 )
 
@@ -945,6 +951,156 @@ def trigger_sr_levels_hist():
     its two leading muons and the leading muon's |eta|"""
     return h.Histogram([_sr_trigger_axis()] + flag_axes(TRIGGER_LEVELS) + [_sr_dr_axis(), _sr_lead_abseta_axis()],
                        evt_mask=_sr_levels_mask)
+
+
+# The EGamma cross-check of the trigger efficiency (trigger_efficiency.md): the efficiency of the
+# analysis triggers measured with a reference of electron and photon paths. They are seeded by
+# calorimeter seeds and share no muon leg and no L1 seed with the analysis triggers, so their events
+# measure the L1 and HLT stages together, free of the correlation of a muon reference. The paths:
+# unprescaled in 2018, in the EGamma dataset, with no muon in an HLT leg or the L1 seed; in three
+# groups, each a reference of its own.
+TRIGGER_EGAMMA_REFERENCE = (
+    ("single electron", ("Ele32_WPTight_Gsf", "Ele35_WPTight_Gsf", "Ele115_CaloIdVT_GsfTrkIdT")),
+    ("double electron", ("DoubleEle25_CaloIdL_MW", "Ele23_Ele12_CaloIdL_TrackIdL_IsoVL")),
+    ("photon", ("Photon200", "DoublePhoton70")),
+)
+# the values of the l1_seeds axis (trigger_l1_code)
+TRIGGER_L1_CODES = ("none", "analysis-trigger seed only", "single-muon seed only", "both", "menu lacks a seed")
+# the egamma_dR axis: no EGamma trigger object, within 0.1 of a probe muon, 0.1 to 0.4, beyond
+EGAMMA_OBJECT_DR_EDGES = [-1, 0, 0.1, 0.4]
+# the first run of each run period of 2018, A to D (the run ranges of the 2018 datasets), for the
+# period axis of the EGamma cross-check
+RUN_PERIOD_FIRST_RUNS_2018 = (315252, 316998, 319313, 320394)
+
+
+def run_period_code(objs):
+    """Per event, 0 in simulation (run 1) and 1 to 4 in the run periods 2018A to 2018D
+    (RUN_PERIOD_FIRST_RUNS_2018), so that the EGamma data of one period, 2018C for the comparison
+    with the adopted factors, can be read on their own"""
+    run = ak.to_numpy(objs["run_number"])
+    return np.searchsorted(RUN_PERIOD_FIRST_RUNS_2018, run, side="right").astype(np.int32)
+
+
+def egamma_reference_code(objs):
+    """Per event, 0 when no path of TRIGGER_EGAMMA_REFERENCE fired, else 1 + the index of the
+    first group that did: disjoint categories, so that each group is a reference of its own"""
+    code = np.zeros(len(objs["hlt"]), dtype=np.int32)
+    for i, (_, paths) in reversed(list(enumerate(TRIGGER_EGAMMA_REFERENCE))):
+        code[ak.to_numpy(any_bit("hlt", paths)(objs))] = i + 1
+    return code
+
+
+def trigger_l1_code(objs):
+    """Per event, which L1 muon seeds fired (TRIGGER_L1_CODES): 0 none, 1 a seed of the analysis
+    triggers only (TRIGGER_L1_DIMU), 2 a single-muon seed only (TRIGGER_L1_SINGLE, those of
+    Mu37_TkMu27, which do not seed the analysis triggers), 3 both; 4 in a file whose menu lacks one
+    of them (bits_present), so that such runs are not counted as failing"""
+    if not bits_present(objs, "l1", TRIGGER_L1_DIMU + TRIGGER_L1_SINGLE):
+        return np.full(len(objs["l1"]), 4, dtype=np.int32)
+    dimu = ak.to_numpy(any_bit("l1", TRIGGER_L1_DIMU)(objs)).astype(np.int32)
+    single = ak.to_numpy(any_bit("l1", TRIGGER_L1_SINGLE)(objs)).astype(np.int32)
+    return dimu + 2 * single
+
+
+def _delta_r(eta1, phi1, eta2, phi2):
+    """dR from eta and phi, for records without vector behavior"""
+    dphi = (phi1 - phi2 + np.pi) % (2 * np.pi) - np.pi
+    return np.hypot(eta1 - eta2, dphi)
+
+
+def egamma_object_dR(objs, mask, probes, legs):
+    """Per probe, how far the EGamma trigger objects lie from its muons: the largest, over the
+    electron and photon trigger objects (TrigObj id 11 or 22) above 10 GeV, of the distance to the
+    nearer muon of the probe; -1 without such an object. legs(probes) gives the (eta, phi) of each
+    muon of a probe. Above 0.4, something other than the probe's muons and their radiation can
+    have fired the reference."""
+    if "trigObjs" not in objs:
+        return ak.full_like(probes.pt, -1.0)
+    trig = objs["trigObjs"][mask]
+    egamma = trig[((trig.id == 11) | (trig.id == 22)) & (trig.pt > 10)]
+    pairs = ak.cartesian({"p": probes, "g": egamma}, nested=True)
+    dr = None
+    for eta, phi in legs(pairs.p):
+        d = _delta_r(eta, phi, pairs.g.eta, pairs.g.phi)
+        dr = d if dr is None else np.minimum(dr, d)
+    return ak.fill_none(ak.max(dr, axis=-1), -1.0)
+
+
+def _egamma_axes(probes, legs, period=False):
+    """The axes of the EGamma cross-check common to both probe histograms: the probe's environment
+    (objects.egamma_environment), the analysis triggers, Mu37_TkMu27, the EGamma reference
+    (egamma_reference_code), the L1 muon seeds (trigger_l1_code), and the
+    distance of the EGamma trigger objects from the probe's muons (egamma_object_dR); with period,
+    also the run period (run_period_code)"""
+    def code_axis(name, label, n, get):
+        return h.Axis(hist.axis.Integer(0, n, name=name, underflow=False, overflow=False, label=label),
+                      lambda objs, mask: ak.values_astype(ak.broadcast_arrays(
+                          ak.Array(get(objs))[mask], probes(objs, mask).pt)[0], np.int32))
+    extra = [code_axis("period", "Run period (0 simulation, 1 to 4: 2018A to 2018D)", 5,
+                       run_period_code)] if period else []
+    return extra + [
+        h.Axis(hist.axis.Integer(0, 2, name="environment", underflow=False, overflow=False,
+                                 label="Probe environment (0 alone, 1 egamma-type lepton jet)"),
+               lambda objs, mask: probes(objs, mask).environment),
+        code_axis("trig_analysis", "Analysis triggers", 2, evt_cut_defs["pass triggers"]),
+        code_axis("trig_tkmu", "HLT_Mu37_TkMu27", 2, lambda objs: objs["hlt"].Mu37_TkMu27),
+        code_axis("egamma_ref", "EGamma reference (0 none, 1 single e, 2 double e, 3 photon)", 4,
+                  egamma_reference_code),
+        code_axis("l1_seeds", "L1 muon seeds (0 none, 1 analysis triggers, 2 single-muon, 3 both)", 5,
+                  trigger_l1_code),
+        h.Axis(hist.axis.Variable(EGAMMA_OBJECT_DR_EDGES, name="egamma_dR", underflow=False, overflow=True,
+                                  label=r"$\Delta R$(EGamma trigger object, nearer probe muon)"),
+               lambda objs, mask: egamma_object_dR(objs, mask, probes(objs, mask), legs)),
+    ]
+
+
+def trigger_z_egamma_hist():
+    """The analysis triggers in Z -> mumu events for the EGamma cross-check
+    (objects.dsa_probe_muons_egamma), one entry per tag and probe, against the probe's pT and
+    |eta| and the tag's |eta| (coarser than trigger_z_probes_alone), with _egamma_axes and the run
+    period (the J/psi pairs are too few to split by period)"""
+    def probes(objs, mask):
+        return derived_objs["dsa_probe_muons_egamma"](objs)[mask]
+    return h.Histogram([
+        h.Axis(hist.axis.Variable([10, 20, 26, 30, 40, 60, 200], name="probe_pt", underflow=False,
+                                  label=r"Probe muon $p_T$ (GeV)"),
+               lambda objs, mask: probes(objs, mask).pt),
+        h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="probe_abseta", underflow=False,
+                                  overflow=False, label=r"Probe muon $|\eta|$"),
+               lambda objs, mask: abs(probes(objs, mask).eta)),
+        h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="tag_abseta", underflow=False,
+                                  overflow=False, label=r"Tag muon $|\eta|$"),
+               lambda objs, mask: abs(probes(objs, mask).tag_eta)),
+        h.Axis(hist.axis.Variable([71, 81, 101, 111], name="m_tp", underflow=False, overflow=False,
+                                  label=r"$m$(tag, probe) (GeV)"),
+               lambda objs, mask: probes(objs, mask).m_tp),
+    ] + _egamma_axes(probes, lambda p: [(p.eta, p.phi), (p.tag_eta, p.tag_phi)], period=True))
+
+
+def trigger_jpsi_egamma_hist():
+    """The analysis triggers in J/psi -> mumu events for the EGamma cross-check
+    (objects.jpsi_probe_dimuons_egamma), one entry per muon pair, against its pT, dR and |eta| and
+    whether its softer muon is above 26 GeV (coarser than trigger_jpsi_probes_alone), with
+    _egamma_axes"""
+    def probes(objs, mask):
+        return derived_objs["jpsi_probe_dimuons_egamma"](objs)[mask]
+    return h.Histogram([
+        h.Axis(hist.axis.Variable([20, 50, 64, 100, 150], name="probe_pt", underflow=False,
+                                  label=r"Probe dimuon $p_T$ (GeV)"),
+               lambda objs, mask: probes(objs, mask).pt),
+        h.Axis(hist.axis.Variable([0, 0.03, 0.05, 0.08, 0.12, 0.4], name="probe_dR", underflow=False,
+                                  overflow=False, label=r"Probe $\Delta R(\mu, \mu)$"),
+               lambda objs, mask: probes(objs, mask).dR),
+        h.Axis(hist.axis.Variable(TRIGGER_ABSETA_EDGES, name="probe_abseta", underflow=False,
+                                  label=r"Probe dimuon $|\eta|$"),
+               lambda objs, mask: abs(probes(objs, mask).eta)),
+        h.Axis(hist.axis.Variable(JPSI_WINDOW_EDGES, name="m_mumu", underflow=False, overflow=False,
+                                  label=r"$m(\mu\mu)$ (GeV)"),
+               lambda objs, mask: probes(objs, mask).mass),
+        h.Axis(hist.axis.Variable([0, 26], name="probe_min_pt", underflow=False,
+                                  label=r"Softer probe muon $p_T$ (GeV)"),
+               lambda objs, mask: probes(objs, mask).min_pt),
+    ] + _egamma_axes(probes, lambda p: [(p.mu0.eta, p.mu0.phi), (p.mu1.eta, p.mu1.phi)]))
 
 
 # helpers for the corrections study (sidm/studies/corrections). The weight
@@ -4973,6 +5129,10 @@ hist_defs = {
     "trigger_sr_dR_fine": trigger_sr_dR_fine_hist(),
     "trigger_sr_gen_dR": trigger_sr_gen_dR_hist(),
     "trigger_sr_levels": trigger_sr_levels_hist(),
+    # the EGamma cross-check: Z -> mumu and J/psi -> mumu against the EGamma reference, in data
+    # (the EGamma dataset) and simulation
+    "trigger_z_probes_egamma": trigger_z_egamma_hist(),
+    "trigger_jpsi_probes_egamma": trigger_jpsi_egamma_hist(),
     "genA_toE_daughters_dR": h.Histogram(
         [
             h.Axis(hist.axis.Regular(100, 0, 1.0, name="genA_toE_daughters_dR",

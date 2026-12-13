@@ -34,12 +34,15 @@ the next steps and a dated log of the work. Read it first, and update it with ev
 | trigger, ΔR dependence | `CMS_trigger_dR` | per point: a median 14.1% in 2Mu2E, at most 14.7%; none in 4Mu | the 2Mu2E factor does not follow ΔR: half the range of the J/ψ data/simulation ratio over ΔR from 0.03 to 0.12 | [`14_trigger_corrections.ipynb`](14_trigger_corrections.ipynb), [trigger efficiency](#trigger-efficiency) |
 | trigger, statistical | `CMS_trigger_stat` | per point: a median 3.8% (2Mu2E), at most 4.5%, and 0.07% (4Mu) | the statistical uncertainty of the trigger factor, every bin shifted together | [`14_trigger_corrections.ipynb`](14_trigger_corrections.ipynb) |
 | trigger, reference | `CMS_trigger_ref` | per point: a median 2.9% (2Mu2E) and 3.0% (4Mu), at most 4.2% | the factors are measured given Mu37_TkMu27: max(\|1 − α\|, σ_α), α the efficiency with it over that without it in simulation | [`14_trigger_corrections.ipynb`](14_trigger_corrections.ipynb) |
-| trigger, L1 stage | `CMS_trigger_l1` | per point: a median 3.6% (2Mu2E), at most 5.5%, and 0.07% (4Mu) | the factors measure the HLT only: f/(1 − f), f the share of the selected signal without an L1 seed in simulation | [`13_trigger_efficiency.ipynb`](13_trigger_efficiency.ipynb), section 9 |
+| trigger, L1 stage | `CMS_trigger_l1` | per point: a median 3.6% (2Mu2E), at most 5.5%, and 0.07% (4Mu) | the factors measure the second L1 muon and the HLT: f/(1 − f), f the share of the selected signal with no L1 muon seed of either kind in simulation | [`13_trigger_efficiency.ipynb`](13_trigger_efficiency.ipynb), section 9 |
 | trigger, displacement | `CMS_trigger_d0` | per point: a median 0.3% (2Mu2E) and 0.5% (4Mu), up to 9.6% and 16.3% at $m_{Z_d}$ = 5 GeV, $m_B$ = 200 GeV and long lifetimes | the EXO-21-006 uncertainty for displaced muons, both trigger muons at the event's largest generated \|d0\| (an upper estimate) | [`13_trigger_efficiency.ipynb`](13_trigger_efficiency.ipynb), section 8 |
 
 * Each is one log-normal (`lnN`) nuisance on the signal only, with the same name in every
   card: fully correlated between 2mu2e and 4mu, across signal points, and across the ABCD
-  regions and shape bins.
+  regions and shape bins. For `CMS_trigger_stat` and `CMS_trigger_ref` that is a
+  simplification: 2mu2e takes them from the J/ψ pairs and 4mu from the Z probes, independent
+  measurements. No card combines the two final states, so no fit is affected; a combined fit
+  would need a name per final state for these two.
 * "Limit grid" means the 48 points per final state the limits use: $m_\Phi$ = 200 to 1000 GeV
   (the masses with a model cross section), without the shortest lifetime (median
   $L_{xy}$ about 0.2 cm), which the group no longer considers
@@ -799,9 +802,10 @@ the corrections: `13_trigger_efficiency.ipynb` (the simulation, the safety of th
 the EXO-21-006 displacement correction, where the signal is lost) and `14_trigger_corrections.ipynb`
 (the data against the simulation, the scale factors and their uncertainties, and their checks). The
 data were approved on 2026-12-02, with the reference trigger Mu37_TkMu27 still to be discussed. The
-corrections and uncertainties were proposed and adopted on 2026-12-08.
+corrections and uncertainties were proposed and adopted on 2026-12-08. A third notebook,
+`15_trigger_egamma.ipynb`, cross-checks them with EGamma data (approved 2026-12-11, done 2026-12-12).
 
-### Results in simulation (2026-12-01, `13_trigger_efficiency.ipynb`, campaigns `trigger_eff_v1` and `trigger_eff_v2`)
+### Results in simulation (2026-12-01, `13_trigger_efficiency.ipynb`, campaigns `trigger_eff_v1` and `trigger_eff_v2`; section 9 on `trigger_eff_v4` since 2026-12-12)
 
 - **The signal:** over the 96 points of the limit grid the triggers keep 0.93 to 0.99 of the 4Mu
   signal of the offline selection (median 0.964), and 0.51 to 0.78 of the 2Mu2E signal (median
@@ -832,10 +836,15 @@ corrections and uncertainties were proposed and adopted on 2026-12-08.
   (4Mu). Its uncertainty is below 0.7% at m_Zd = 0.25 GeV, at most 2.6% and 6.2% at 1.2 GeV, and up
   to 12% and 21% at 5 GeV (long-lived points at m_B = 200 GeV), so it matters there, through the rule
   below 10 cm that the paper does not give.
-- **Where the signal is lost** (section 9, `trigger_eff_v2`): at the HLT. In 2Mu2E an L1 seed of the
-  analysis triggers fires for 96% of the events and the HLT keeps two thirds of those; the L2-L1
-  matching is an eighth of that loss. The data cannot measure the L1 stage, since the L1 seeds of the
-  reference Mu37_TkMu27 are among those of the analysis triggers.
+- **Where the signal is lost** (section 9, `trigger_eff_v4`, with the L1 seeds of the 2018 menu):
+  2Mu2E mostly at L1. A seed of the analysis triggers fires for 74 to 76% of the events (20 to 22%
+  have a single-muon seed alone, 3.7 to 3.9% no L1 muon seed), and the HLT keeps 0.83 to 0.87 of the
+  seeded ones, so L1 holds 66 to 72% of the loss. The paths without the L2-L1 matching add at most
+  0.1% given a seed of the analysis triggers. Given Mu37_TkMu27 the data measure the second L1 muon
+  and the HLT; the events with no L1 muon seed are the L1 term. (Until 2026-12-12 this said that
+  2Mu2E is lost at the HLT and that the reference's seeds are among those of the analysis triggers:
+  the earlier seed list counted the single-muon seeds; "The L1 seeds of the analysis triggers"
+  below.)
 
 ### Results in data (2026-12-02, `14_trigger_corrections.ipynb` sections 2 and 4, campaign `trigger_eff_data_v1`)
 
@@ -866,10 +875,11 @@ the deck of 2026-12-04). Proposed to the group (details, tables and questions in
   |η| bins 0 to 0.9, 0.9 to 1.2, 1.2 to 2.0 and 2.0 to 2.4. It lowers the yield by 13 to 17%.
 - **Uncertainties on the yield** (over the 48 points of each final state, 2Mu2E and 4Mu): the ΔR
   dependence (half the range) 13.5 to 14.5% and none; statistical 2.5 to 2.7% and below 0.1%; the
-  reference trigger, max(|1 − α|, σ_α), 2.8 to 4.5% and 2.8 to 3.3%; the L1 stage, which the
-  reference cannot measure, as large as the signal's L1 loss in simulation, 1.5 to 5.5% and below
-  0.2%; the displacement (EXO-21-006, upper estimate) below 0.7% at m_Zd = 0.25 GeV, up to 12% and
-  21% at 5 GeV. Without the displacement they total 14.6 to 15.6% and 2.8 to 3.3%.
+  reference trigger, max(|1 − α|, σ_α), 2.8 to 4.5% and 2.8 to 3.3%; the L1 stage, the events
+  with no L1 muon seed, which the reference sample cannot contain, as large as their share in the
+  signal simulation, 1.5 to 5.5% and below 0.2%; the displacement (EXO-21-006, upper estimate)
+  below 0.7% at m_Zd = 0.25 GeV, up to 12% and 21% at 5 GeV. Without the displacement they total
+  14.6 to 15.6% and 2.8 to 3.3%.
 - **Run periods:** the factors measured in 2018C serve all of 2018 (decided 2026-12-08).
 - **Adopted (2026-12-08)** as proposed:
   - below ΔR = 0.03, where the J/ψ pairs give no measurement, is a limitation we accept;
@@ -897,6 +907,54 @@ Details in [`trigger_efficiency.md`](trigger_efficiency.md), "Checks of the adop
   - In the barrel (72% of the triggered events) it stays between 0.68 and 0.82 down to ΔR = 0.
   - It is low in the overlap and above |η| = 2.0 (5 to 8% of the triggered events) at all ΔR.
 - No change to the adopted factors and uncertainties follows.
+
+### The L1 seeds of the analysis triggers (corrected 2026-12-12)
+
+Details in [`trigger_efficiency.md`](trigger_efficiency.md), "The L1 seeds of the analysis
+triggers". In the 2018 HLT menu the four analysis paths are seeded by L1_DoubleMu_12_5,
+L1_DoubleMu_15_5_SQ, L1_DoubleMu_15_7 and L1_TripleMu_5_3_3, and Mu37_TkMu27 by L1_SingleMu22 and
+L1_SingleMu25; they share no seed. The study had taken the seeds from simulation, counted the
+single-muon seeds among those of the analysis triggers, and held L1_DoubleMu_15_7_SQ,
+L1_DoubleMu_15_7_Mass_Min1 and L1_DoubleMu18er2p1, which seed none of the paths (Mass_Min1 fires in
+simulation without the four). `hists.TRIGGER_L1_DIMU` now holds the four, and campaign
+`trigger_eff_v4` reran the signal by trigger stage.
+- **The factors** measure the second L1 muon and the HLT, given a first L1 muon above 22 GeV, not
+  the HLT only; their values do not change.
+- **`CMS_trigger_l1`** stands for the events with no L1 muon seed of either kind. With the four
+  seeds, f/(1 − f) of 2Mu2E is 1.73 to 5.84% (median 3.87%) instead of 1.51 to 5.54% (median
+  3.61%), 0.10 to 0.47 points more; 4Mu stays below 0.23%. The cards keep the adopted values until
+  the group decides (notebook 14 is not rerun).
+- **2Mu2E is lost mostly at L1** (above), not at the HLT.
+
+### The EGamma cross-check (approved 2026-12-11, `15_trigger_egamma.ipynb`, done 2026-12-12)
+
+Details in [`trigger_efficiency.md`](trigger_efficiency.md), "The EGamma cross-check". An OR of
+electron and photon paths as the reference involves no muon, at L1 or at the HLT, so given it the
+EGamma data measure both L1 muons and the HLT, free of the correlation of Mu37_TkMu27. It tests the
+L1 and reference uncertainties of the adopted factors: the full factor against the adopted one, the
+share of the probes with no L1 muon seed, and α in data, with Z → μμ probes and J/ψ pairs;
+not the displacement term. The data are read in two channels that keep the signal region out twice
+(an event veto on any 4mu or 2mu2e candidate pair at m_LJLJ ≥ 150 GeV, and probes only alone or in
+events that cannot be in the signal region), only for the probes of events that fired the reference,
+and only in the regions the safety check of the notebook marks safe (every Z bin, and the J/ψ pairs
+up to 150 GeV). Campaigns `trigger_eff_v3` (simulation) and `trigger_eff_egamma_data_v1` (data).
+- **The data** hold part of 2018D only (42 of the 71 blocks of the 2018D AOD, at most about 30% of
+  the luminosity of 2018: the share of processed events is not known): 1,307 Z probes above 30 GeV
+  and 98 J/ψ pairs after the sideband subtraction.
+- **The 4mu factor holds given a reference without muons:** the data differ from the simulation with the
+  adopted factor by −0.4 ± 2.5% above 30 GeV, and χ² = 5.3 for the 10 cells of the |η| map
+  (the Z uncertainties count an event with two tags, two probes with one trigger decision, once).
+- **`CMS_trigger_l1` agrees for separated muons:** the share of the Z probes with no L1 muon seed
+  is 1.2 ± 1.5 times that of the simulation (0.23 against 0.19%): consistent, though too few probes
+  lack a seed to tell the factor of two the uncertainty covers. The comparison of the seeds of the
+  analysis triggers alone (1.50 ± 0.26 times) is withdrawn, since its seed list was wrong (above).
+  The collimated pairs of 2mu2e, where the signal's share is larger, are not tested.
+- **`CMS_trigger_ref` is conservative for 4mu:** α_data/α_simulation − 1 = +0.3 ± 1.1%, against an
+  adopted uncertainty of 2.6% on average.
+- **Not tested:** the 2mu2e factor, its ΔR dependence and the L1 term of collimated pairs (98
+  J/ψ pairs: +6 ± 31%), the displacement term, and the run periods other than 2018D.
+- No change to the adopted factors and uncertainties is made; a smaller 4mu reference uncertainty
+  is for the group to decide.
 
 ## Open items
 
@@ -943,8 +1001,10 @@ Details in [`trigger_efficiency.md`](trigger_efficiency.md), "Checks of the adop
      uncertainties, adopted on 2026-12-08 and checked against pT and below ΔR = 0.03 (notebook 14).
    - Done (2026-12-11): the correctionlib file, five entries in `systematics.yaml`, the signal
      campaign `systematics_v5`, and notebooks 03, 04 and 05 on it.
-   - Open: the reference trigger is to be discussed. The L1 uncertainty is to be cross-checked in
-     EGamma data, which needs EGamma ntuples and the group's approval. The displacement uncertainty
+   - Done (2026-12-12): the EGamma cross-check (approved 2026-12-11, notebook 15). In 2018D the
+     4mu factor holds, the share of Z probes with no L1 muon seed agrees with the simulation, and
+     the 4mu reference uncertainty is conservative; the 2mu2e factor is not tested. Open for the group: a smaller 4mu reference uncertainty.
+   - Open: the reference trigger is to be discussed. The displacement uncertainty
      takes both trigger muons at the event's largest generated |d0| (an upper estimate); the d0 of
      each trigger muon would tighten it, with a new signal histogram.
 
@@ -966,6 +1026,7 @@ Details in [`trigger_efficiency.md`](trigger_efficiency.md), "Checks of the adop
 | [`12_lj_corrected_closure.ipynb`](12_lj_corrected_closure.ipynb) | step 3: the control samples in data against the simulation with the scale factors per constituent applied to each passing probe's lepton jet (J/ψ → μμ, J/ψ pairs with two DSA muons, FSR photons), the pixel-seed veto and a second Drell-Yan generator in the FSR closure (section 3.1), and the additional lepton-jet systematic per type | `lj_reco_cr_v4`, `fsr_pixel_seed_v1`, with the data of `lj_reco_cr_data_v1`, `lj_reco_cr_data_v2` and `dsa_prompt_data_v1` | about 5 min |
 | [`13_trigger_efficiency.ipynb`](13_trigger_efficiency.ipynb) | the trigger efficiency in simulation ([`trigger_efficiency.md`](trigger_efficiency.md)): the signal without the trigger at each point of the limit grid and against its two leading lepton-jet muons (\|η\|, pT, ΔR) and its generated displacement (L_xy, d0); Z → μμ tag and probe and J/ψ pairs with and without the reference Mu37_TkMu27; the safety check of both samples (table written to EOS); section 8, the EXO-21-006 d0 correction on each signal point; section 9, where the signal is lost (L1 seed or HLT) | `trigger_eff_v1`, `trigger_eff_v2` | about 1 min |
 | [`14_trigger_corrections.ipynb`](14_trigger_corrections.ipynb) | the trigger corrections: Z → μμ and J/ψ → μμ in data against the simulation, given Mu37_TkMu27, read through the safety table of 13 (with the purity of the J/ψ peak); the 4Mu factor from the Z map, the 2Mu2E factor from J/ψ pairs with both muons above 26 GeV with the ΔR dependence as an uncertainty, the reference-trigger, L1 and displacement uncertainties, and their size at each signal point (`trigger_sf_proposal.json`, `trigger_sf_signal.csv` on EOS); the checks of the adopted factors: the data/simulation ratio against pT after them, the residual's effect on the 4Mu yield, and the simulated 2Mu2E signal efficiency against ΔR below 0.03 (`trigger_sf_checks.json` on EOS) | `trigger_eff_data_v1` (data, unskimmed 2018C, through the safety table), `trigger_eff_v1`, `trigger_eff_v2` | about 1 min |
+| [`15_trigger_egamma.ipynb`](15_trigger_egamma.ipynb) | the EGamma cross-check of the trigger corrections ([`trigger_efficiency.md`](trigger_efficiency.md)): the probes given the EGamma reference in simulation against no reference, the L1 seeds and α in simulation, the safety check (table written to EOS); then the EGamma data of 2018D through it: the full factor (L1 and HLT) against the adopted one for Z → μμ (and its |η| map) and J/ψ → μμ (against ΔR), the share of the probes with no L1 muon seed and α in data against simulation, checks by reference group, probe environment and distance of the EGamma trigger objects, and a summary (`egamma_results.json` on EOS) | `trigger_eff_v3`, `trigger_eff_egamma_data_v1` (data, EGamma 2018D, through the safety table) | about 1 min |
 
 Notebooks 01 and 02 read the merged outputs of the corrections campaign
 (`corrections_study.CAMPAIGN_DIR`) through `corrections_study.load`, which copies them once

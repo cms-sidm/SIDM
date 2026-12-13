@@ -1,0 +1,3 @@
+# The EGamma data of 2018D (part of it), unskimmed (llpNanoAOD_v2, sidm/configs/ntuples/data_egamma_nanoaod.yaml).
+# Collision data: only for the approved uses named in the campaign configs.
+EGamma_2018

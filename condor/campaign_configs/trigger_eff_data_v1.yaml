@@ -23,6 +23,12 @@
 # pairs above a pair pT of 300 GeV (0.035%). The data step reads the outputs only through
 # systematics_study.lj_cr_data with that table.
 #
+# Provenance: the sidecars record 2f81b14 (2026-11-30, from the history before this branch was
+# rewritten), the commit checked out when the chunks were merged. The jobs ran from the uncommitted
+# working tree of the time; the trigger histograms were first committed in 387dd8b (2026-12-10). The
+# same histograms of trigger_eff_v1, re-filled in simulation with the code of 7f7c509, give every
+# bin back (review of PR #90, 2026-12-13); the data were not re-filled.
+#
 #     python condor/campaign.py trigger_eff_data_v1 jobs
 #     python condor/campaign.py trigger_eff_data_v1 submit   # after packaging the code (condor/README.md, section 8)
 #     python condor/campaign.py trigger_eff_data_v1 status   # then retry --submit / skipped --submit until done

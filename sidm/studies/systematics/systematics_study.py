@@ -1223,9 +1223,33 @@ def lj_cr_inputs(directory=LJ_CR_DIR, alone=True, specs=None):
             if not dt.is_simulation(sample, out):
                 raise ValueError(f"{url}: {sample} is data; the safety check reads simulation only")
             kind = "signal" if dt.parse_signal_name(sample) else "background"
-            inputs[kind][sample] = {cr: out["hists"][spec[name]][{"channel": spec[channel]}]
+            inputs[kind][sample] = {cr: keep_only(out["hists"][spec[name]][{"channel": spec[channel]}],
+                                                  spec.get("keep"))
                                     for cr, spec in specs.items()}
     return inputs
+
+
+def keep_only(h, keep):
+    """Set to zero, in place, every bin of h outside keep ({name of an integer axis: the values to
+    keep}; None keeps everything) and return h: a spec's "keep" selects the part of a histogram
+    that a safety check judges and a data step reads"""
+    if not keep:
+        return h
+    view = h.view(flow=True)
+    names = [a.name for a in h.axes]
+    for name, values in keep.items():
+        axis = h.axes[name]
+        offset = 1 if axis.traits.underflow else 0
+        kept = {int(axis.index(v)) + offset for v in values}
+        k = names.index(name)
+        index = [slice(None)] * view.ndim
+        index[k] = [i for i in range(view.shape[k]) if i not in kept]
+        if view.dtype.names:
+            for field in ("value", "variance"):
+                view[field][tuple(index)] = 0.0
+        else:
+            view[tuple(index)] = 0.0
+    return h
 
 
 def _slices(axis):
@@ -1632,10 +1656,11 @@ def readable_bins(rows, cr, axis):
 def lj_cr_data(rows, directory=LJ_CR_DATA_DIR, split_axis="probe_pt", specs=None, samples=None):
     """{control sample: probe histogram summed over the data samples} of the alone versions of
     specs (LJ_CR by default), with every bin of the split axis (split_axis, or the spec's
-    "split") that the safety table (rows, from lj_cr_verdicts) does not mark readable set to zero
-    before anything else is done with it; stops through require_safe unless at least one region
-    is readable, and at any simulated sample. samples, a function of the sample name, keeps some
-    of the data samples (one run period, say), and the files of the others are not read."""
+    "split") that the safety table (rows, from lj_cr_verdicts) does not mark readable, and every
+    bin outside the spec's "keep" (keep_only), set to zero before anything else is done with it;
+    stops through require_safe unless at least one region is readable, and at any simulated
+    sample. samples, a function of the sample name, keeps some of the data samples (one run
+    period, say), and the files of the others are not read."""
     specs = LJ_CR if specs is None else specs
     out = {}
     for url in list_coffea(directory):
@@ -1647,7 +1672,8 @@ def lj_cr_data(rows, directory=LJ_CR_DATA_DIR, split_axis="probe_pt", specs=None
             if dt.is_simulation(sample, sample_out):
                 raise ValueError(f"{url}: {sample} is simulation, not data")
             for cr, spec in specs.items():
-                h = sample_out["hists"][spec["hist"]][{"channel": spec["channel"]}]
+                h = keep_only(sample_out["hists"][spec["hist"]][{"channel": spec["channel"]}],
+                              spec.get("keep"))
                 out[cr] = h if cr not in out else out[cr] + h
     for cr, h in out.items():
         split = specs[cr].get("split", split_axis)
@@ -1735,18 +1761,18 @@ def plot_mass_data_mc(data, inputs, cr, sel=None, ax=None, specs=None, scale=1.0
     return ax
 
 
-def plot_efficiency_comparison(results, reference, top, bottom, categorical=False):
+def plot_efficiency_comparison(results, reference, top, bottom, categorical=False, numerator="data"):
     """Passing fractions ({label: probe_efficiency result}, the data under "data") in the top
-    panel, and in the bottom panel the ratio of the data to the curve named reference, or to each
-    curve of a list of references, drawn in that curve's colour and marker; categorical as for
-    plot_probe_efficiency"""
+    panel, and in the bottom panel the ratio of the data (or of the curve named numerator) to the
+    curve named reference, or to each curve of a list of references, drawn in that curve's colour
+    and marker; categorical as for plot_probe_efficiency"""
     plot_probe_efficiency(results, ax=top, categorical=categorical)
     references = [reference] if isinstance(reference, str) else list(reference)
     styles = dict(zip(results, CURVE_STYLES))
-    edges, axis = results["data"]["edges"], results["data"]["axis"]
+    edges, axis = results[numerator]["edges"], results[numerator]["axis"]
     x = np.arange(len(edges), dtype=float) if categorical else edges
     for ref in references:
-        ratio, err = efficiency_ratio(results["data"], results[ref])
+        ratio, err = efficiency_ratio(results[numerator], results[ref])
         errorbar(bottom, (0.5 * (x[1:] + x[:-1]), in_range(axis, ratio)),
                  (0.5 * np.diff(x), in_range(axis, err)),
                  CURVE_STYLES[0] if len(references) == 1 else styles[ref])
@@ -1754,7 +1780,7 @@ def plot_efficiency_comparison(results, reference, top, bottom, categorical=Fals
         bottom.set_xticks(x, [f"{e:g}" for e in edges], rotation=45, fontsize=13)
     bottom.axhline(1.0, color=study.GRAY, linestyle=":")
     bottom.set_ylim(0.6, 1.4)
-    bottom.set_ylabel(f"data / {reference}" if len(references) == 1 else "data / simulation",
+    bottom.set_ylabel(f"{numerator} / {reference}" if len(references) == 1 else f"{numerator} / simulation",
                       fontsize=12)
     bottom.set_xlabel(top.get_xlabel())
     top.set_xlabel("")
@@ -2162,6 +2188,29 @@ TRIGGER_CORRECTIONS_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_corr
 # the paths without the L2-L1 matching) and against the dR of its two leading muons in fine bins
 TRIGGER_V2_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v2"
 TRIGGER_SIGNAL_HISTS_V2 = ("trigger_sr_dR_fine", "trigger_sr_gen_dR", "trigger_sr_levels")
+# version 4 (campaign trigger_eff_v4, simulation only): version 2 with the L1 seeds of the analysis
+# triggers in the 2018 menu (hists.TRIGGER_L1_DIMU; version 2 used an earlier list)
+TRIGGER_V4_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v4"
+# The EGamma cross-check (trigger_efficiency.md, "The EGamma cross-check"; 15_trigger_egamma.ipynb):
+# the probes of TRIGGER_CR in the channels trigger_cr_*_egamma, which also allow an egamma-type
+# lepton jet and keep the signal region out, against the EGamma reference. The safety check and the
+# data read only the probes of events that fired it ("keep": egamma_ref 1 to 3), since the EGamma
+# dataset also holds events of other paths; TRIGGER_EGAMMA_CR_ALL keeps every event, for the
+# simulation alone (campaign trigger_eff_v3), where the efficiency without a reference is known.
+TRIGGER_EGAMMA_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v3"
+TRIGGER_EGAMMA_DATA_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_eff_egamma_data_v1"
+TRIGGER_EGAMMA_RESULTS_DIR = "/store/user/scampbel/sidm_coffea_outputs/trigger_egamma_results"
+EGAMMA_REFERENCE = {"egamma_ref": (1, 2, 3)}
+TRIGGER_EGAMMA_CR = {
+    "Z -> mumu, EGamma": {**TRIGGER_CR["Z -> mumu, trigger"], "channel": "trigger_cr_Z_to_mumu_egamma",
+                          "hist": "trigger_z_probes_egamma", "keep": EGAMMA_REFERENCE,
+                          "label": r"$Z \to \mu\mu$, EGamma reference"},
+    "J/psi -> mumu, EGamma": {**TRIGGER_CR["J/psi -> mumu, trigger"],
+                              "channel": "trigger_cr_JPsi_to_mumu_egamma",
+                              "hist": "trigger_jpsi_probes_egamma", "keep": EGAMMA_REFERENCE,
+                              "label": r"$J/\psi \to \mu\mu$, EGamma reference"},
+}
+TRIGGER_EGAMMA_CR_ALL = {cr: {**spec, "keep": None} for cr, spec in TRIGGER_EGAMMA_CR.items()}
 
 # EXO-21-006 (arXiv:2205.08582, section 6): the trigger efficiency of muons with a large d0, measured
 # with cosmic muons: per muon a correction of 0.99 (0.96) at d0 = 10 (100) cm, with an uncertainty of
@@ -2177,8 +2226,9 @@ def exo_d0_effect(h, edge="upper"):
     """(yield factor, relative uncertainty) of the EXO-21-006 d0 correction on the triggered events
     of h, the trigger_sr_displacement histogram of one signal point. Both trigger muons are taken at
     the event's largest generated |d0| (gen_d0), at the upper (or lower) edge of its bin, and their
-    uncertainties add linearly (fully correlated): with edge "upper" an upper bound of the effect,
-    with "lower" a lower one. Events beyond the last bin take the value at its upper edge."""
+    uncertainties add linearly (fully correlated): with edge "upper" an upper bound of the effect.
+    With "lower" it is the value at the lower bin edges, not a lower bound, since both muons still
+    sit at the largest |d0|. Events beyond the last bin take the value at its upper edge."""
     view = h[{"trig_analysis": 1}].project("gen_d0")
     edges = view.axes[0].edges
     inner = edges[1:] if edge == "upper" else edges[:-1]
@@ -2357,13 +2407,16 @@ def total_fraction(r):
 
 
 # the stages of the analysis triggers as disjoint selections of the flags of the version-2 "levels"
-# histograms (hists.TRIGGER_LEVELS), for selection_fraction
-_L1_ANY = ({"l1_dimu": 1, "l1_single": 0}, {"l1_dimu": 0, "l1_single": 1}, {"l1_dimu": 1, "l1_single": 1})
+# histograms (hists.TRIGGER_LEVELS), for selection_fraction. Only the seeds of l1_dimu seed the
+# analysis triggers; an event with a single-muon seed alone (l1_single, the seeds of Mu37_TkMu27) is
+# lost at L1. "no L1 muon seed", no seed of either kind, is the f of CMS_trigger_l1: the events that
+# data triggered by Mu37_TkMu27 cannot contain.
 TRIGGER_STAGES = {
-    "no L1 seed": [{"l1_dimu": 0, "l1_single": 0}],
-    "L1 seed, HLT fails": [{"trig_analysis": 0, **s} for s in _L1_ANY],
-    "L1 seed, HLT fails, passes without the L2-L1 matching": [{"trig_analysis": 0, "hlt_nol2match": 1, **s}
-                                                              for s in _L1_ANY],
+    "no L1 muon seed": [{"l1_dimu": 0, "l1_single": 0}],
+    "single-muon seed only": [{"trig_analysis": 0, "l1_dimu": 0, "l1_single": 1}],
+    "seed of the analysis triggers, HLT fails": [{"trig_analysis": 0, "l1_dimu": 1}],
+    "seed of the analysis triggers, HLT fails, passes without the L2-L1 matching":
+        [{"trig_analysis": 0, "l1_dimu": 1, "hlt_nol2match": 1}],
     "passes": [{"trig_analysis": 1}],
 }
 
@@ -2391,6 +2444,12 @@ def trigger_map_ratio(d, s):
         ratio = d["eff"] / s["eff"]
         err = np.abs(ratio) * np.hypot(d["err"] / d["eff"], s["err"] / s["eff"])
     return dict(d, eff=ratio, err=err)
+
+
+def map_cells(m):
+    """(values, uncertainties) of a trigger_map result over its in-range bins, x down and y across"""
+    return tuple(np.stack([in_range(m["y"], row) for row in in_range(m["x"], m[k])])
+                 for k in ("eff", "err"))
 
 
 def trigger_show_map(label, m, max_err=0.1, digits=3):
@@ -2510,3 +2569,151 @@ def trigger_reference_views(h):
         if axis in refs:
             out[label] = h[{axis: 1, **{a: sum for a in refs if a != axis}}]
     return out
+
+
+# --- the EGamma cross-check (trigger_efficiency.md, "The EGamma cross-check") -----------------
+
+# the groups of the EGamma reference as values of the egamma_ref axis (hists.TRIGGER_EGAMMA_REFERENCE)
+EGAMMA_GROUPS = {"single electron": 1, "double electron": 2, "photon": 3}
+# an EGamma trigger object at least this far from both muons of a probe (an edge of the egamma_dR
+# axis): the reference can have fired on something other than the probe's muons and their radiation
+EGAMMA_AWAY = 0.4
+# the L1 muon seeds on the l1_seeds axis (hists.TRIGGER_L1_CODES): a seed of either kind fired (a
+# seed of the analysis triggers or a single-muon seed, those of Mu37_TkMu27; without one, the f of
+# CMS_trigger_l1), a seed of the analysis triggers fired, a single-muon seed alone fired; and the
+# events of a menu that holds every seed (code 4 left out)
+L1_ANY = ("l1_seeds", (1, 2, 3))
+L1_ANALYSIS = ("l1_seeds", (1, 3))
+L1_SINGLE_ONLY = ("l1_seeds", (2,))
+L1_KNOWN = {"l1_seeds": slice(0, 4)}
+# the values of the period axis of the Z histogram (hists.run_period_code)
+EGAMMA_PERIODS = {f"2018{p}": i + 1 for i, p in enumerate(RUN_PERIODS_2018)}
+# A Z -> mumu event with two tags enters the probe histograms twice, once per (tag, probe) order
+# (objects.dsa_probe_muons), with one trigger decision: 98% of the probes above 30 GeV in Drell-Yan
+# simulation. The variances of the histograms treat the two entries as independent; doubling them
+# makes the statistical uncertainties right wherever both entries of an event fall into one bin
+# (totals, the |eta| map averaged with its transpose, subsets of whole events) and conservative for
+# single bins of the probe's pT or |eta|.
+Z_PAIR_VARIANCE_FACTOR = 2.0
+
+
+def scale_variances(h, factor):
+    """A copy of the weighted histogram h with its variances multiplied by factor"""
+    out = h.copy()
+    view = out.view(flow=True)
+    view.variance = view.variance * factor
+    return out
+
+
+def egamma_simulation(directory=TRIGGER_EGAMMA_DIR):
+    """The simulation of the EGamma cross-check, read once: (inputs, totals). totals is {control
+    sample: probe histogram summed over the background samples} with every event, for the
+    simulation's own efficiencies; inputs is lj_cr_inputs of TRIGGER_EGAMMA_CR, the probes of the
+    events without the EGamma reference set to zero (keep_only), for the safety check. The period
+    axis, filled only at 0 in simulation, is summed."""
+    inputs = lj_cr_inputs(directory, specs=TRIGGER_EGAMMA_CR_ALL)
+    for per_kind in inputs.values():
+        for per in per_kind.values():
+            for cr, h in per.items():
+                if "period" in h.axes.name:
+                    per[cr] = h[{"period": sum}]
+    background = list(inputs["background"].values())
+    # a copy to start from, so that keep_only below, in place, leaves the totals as they are
+    totals = {cr: functools.reduce(operator.add, (per[cr] for per in background[1:]),
+                                   background[0][cr].copy())
+              for cr in TRIGGER_EGAMMA_CR}
+    for per_kind in inputs.values():
+        for per in per_kind.values():
+            for cr, spec in TRIGGER_EGAMMA_CR.items():
+                keep_only(per[cr], spec["keep"])
+    return inputs, totals
+
+
+def egamma_views(h, away=None):
+    """A probe histogram of the EGamma cross-check by reference, the reference axes summed: "no
+    reference" (every event; simulation only, since the data keep only the EGamma reference),
+    "Mu37_TkMu27", "EGamma" (any group of the EGamma reference), "EGamma and Mu37_TkMu27", and each
+    group of EGAMMA_GROUPS alone. With away (EGAMMA_AWAY), only the probes whose event has an EGamma
+    trigger object at least that far from both muons of the probe (egamma_dR); without, that axis is
+    summed too. The other axes stay."""
+    h = h[{"egamma_dR": sum if away is None else slice(hist.loc(away), None, sum)}]
+    any_group = slice(1, None, sum)
+    out = {"no reference": h[{"egamma_ref": sum, "trig_tkmu": sum}],
+           "Mu37_TkMu27": h[{"egamma_ref": sum, "trig_tkmu": 1}],
+           "EGamma": h[{"egamma_ref": any_group, "trig_tkmu": sum}],
+           "EGamma and Mu37_TkMu27": h[{"egamma_ref": any_group, "trig_tkmu": 1}]}
+    out.update({group: h[{"egamma_ref": code, "trig_tkmu": sum}] for group, code in EGAMMA_GROUPS.items()})
+    return out
+
+
+def reference_bias(h, spec, axes=(), given=("trig_tkmu", (1,)), passing=TRIGGER_PASS):
+    """alpha: the passing fraction of the probes of h whose event also fired a second reference
+    (given: an axis and its bins; Mu37_TkMu27 by default) over that of all the probes of h, after
+    the sideband subtraction of spec, against axes (none: in total), flow bins included. Among the
+    events of an independent reference (EGamma), alpha is the bias that the second reference brings
+    to the efficiency measured with it, in data as in simulation. The probes with and without the
+    second reference, passing or failing, are four disjoint sets; their independent uncertainties
+    give that of alpha. {"axes", "alpha", "err", "eff_given", "eff_all", "entries"}."""
+    (g_name, g_bins), (p_name, p_bins) = given, passing
+    view, values, variances = _subtracted_view(h, spec, (*axes, g_name, p_name))
+    is_g = np.isin(np.arange(values.shape[-2]), g_bins)
+    is_p = np.isin(np.arange(values.shape[-1]), p_bins)
+    cells = ((is_g, is_p), (is_g, ~is_p), (~is_g, is_p), (~is_g, ~is_p))
+    p1, f1, p0, f0 = (values[..., g, :][..., p].sum(axis=(-2, -1)) for g, p in cells)
+    variance = [variances[..., g, :][..., p].sum(axis=(-2, -1)) for g, p in cells]
+    n1, n_all, p_all = p1 + f1, p1 + f1 + p0 + f0, p1 + p0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        eff_given, eff_all = p1 / n1, p_all / n_all
+        alpha = eff_given / eff_all
+        # d ln(alpha) / d(P1, F1, P0, F0), alpha = P1 N / (N1 P)
+        slopes = (1 / p1 + 1 / n_all - 1 / n1 - 1 / p_all, 1 / n_all - 1 / n1, 1 / n_all - 1 / p_all,
+                  1 / n_all)
+        err = np.abs(alpha) * np.sqrt(sum(s ** 2 * v for s, v in zip(slopes, variance)))
+    return {"axes": list(view.axes[:len(axes)]), "alpha": alpha, "err": err, "eff_given": eff_given,
+            "eff_all": eff_all, "entries": n_all}
+
+
+def corrected_trigger_efficiency(h, spec, axis, sf, eta_axes, passing=TRIGGER_PASS):
+    """The passing fraction of the probes of a simulated probe histogram h with each passing probe
+    weighted by a factor at its bins of eta_axes (sf, over their in-range bins, as the adopted
+    factors), after the sideband subtraction of spec, against axis (None: in total), flow bins
+    included: the simulation with the factor applied, to compare with data (and with a factor of
+    one, the data over the same probes). The probes beyond the in-range bins of eta_axes are left
+    out, as in the factors; the denominator is not weighted, since a factor changes the probability
+    to pass, not the number of probes. The uncertainty propagates the variances of the passing and
+    the failing probes. axis may be one of eta_axes. {"axis", "edges", "eff", "err", "entries"},
+    as probe_efficiency (without axis: numbers)."""
+    name, bins = passing
+    lead = (axis,) if axis and axis not in eta_axes else ()
+    view, values, variances = _subtracted_view(h, spec, (*lead, *eta_axes, name))
+    for k, eta in enumerate(eta_axes):
+        a = view.axes[eta]
+        inner = np.arange(len(a)) + (1 if a.traits.underflow else 0)
+        values, variances = (x.take(inner, axis=len(lead) + k) for x in (values, variances))
+    is_pass = np.isin(np.arange(values.shape[-1]), bins)
+    p, f = values[..., is_pass].sum(axis=-1), values[..., ~is_pass].sum(axis=-1)
+    vp, vf = variances[..., is_pass].sum(axis=-1), variances[..., ~is_pass].sum(axis=-1)
+    w = np.asarray(sf, dtype=float)
+    over = tuple(len(lead) + k for k, eta in enumerate(eta_axes) if eta != axis)
+    n = (p + f).sum(axis=over)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        eff = (p * w).sum(axis=over) / n
+        e = np.expand_dims(eff, over)
+        err = np.sqrt(((w - e) ** 2 * vp + e ** 2 * vf).sum(axis=over)) / np.abs(n)
+    if not axis:
+        return {"eff": float(eff), "err": float(err), "entries": float(n)}
+    out_axis = view.axes[axis]
+    if axis in eta_axes:   # back to the flow=True layout of the axis, its flow bins empty
+        pad = (int(out_axis.traits.underflow), int(out_axis.traits.overflow))
+        eff, err = (np.pad(x, pad, constant_values=np.nan) for x in (eff, err))
+        n = np.pad(n, pad)
+    return {"axis": out_axis, "edges": out_axis.edges, "eff": eff, "err": err, "entries": n}
+
+
+def adopted_trigger_factors(directory=TRIGGER_CORRECTIONS_DIR):
+    """The trigger factors and uncertainties adopted on 2026-12-08, as 14_trigger_corrections.ipynb
+    wrote them (trigger_sf_proposal.json): {"abseta_edges", "4Mu": {"sf", "stat",
+    "reference_relative", "per_muon", ...}, "2Mu2E": {"sf", "stat", "dR", "reference_relative",
+    "dR_range", ...}}, the maps and factors over the |eta| bins"""
+    with fsspec.open(f"{eos_url(directory)}/trigger_sf_proposal.json", "rt") as f:
+        return json.load(f)

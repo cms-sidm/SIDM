@@ -5,11 +5,251 @@ methods and results. Update it as part of every piece of work on the study: the 
 state below, and a dated entry in the log (newest first). [`AGENTS.md`](../../../AGENTS.md)
 asks for this.
 
-## Current state (2026-12-11): the trigger factors in the limits
+## Current state (2026-12-13): the review of PR #90 answered
+
+**What changed.** Murtaza Safdari reviewed PR #90 at 7f7c509 (2026-12-13): twelve comments on the
+trigger part, a list of small things, and AGENTS.md with the root CLAUDE.md. The user asked whether
+the work of 2026-12-12 already addresses them, to verify the rest (no invented problems, no blind
+agreement), to fix what needs fixing, and for a reply to paste. Verified one by one:
+- **Comments 1 to 8** (the L1 seed list, the labels of the seed flags, "the HLT only"): true, and
+  addressed by the work of 2026-12-12 (state below). Comment 3 also asked for a key that says what
+  it counts: the stage "no L1 seed" is now "no L1 muon seed" (the stage "single-muon seed only"
+  already split the rest).
+- **Comment 9** (`corrections: default` in finished campaigns): true, and wider than listed:
+  `systematics_v5` and `trigger_eff_v1` to `v4` said `default` too. Each config now names the list
+  its sidecars record, and `corrections.yaml` and `template.yaml` say that `default` changes and
+  which channels get the trigger factors. Nothing stored is affected: the channels of the trigger
+  campaigns have no trigger requirement, so the factors never applied there.
+- **Comment 10** (the L1 table outside git): true; the registry check compares only
+  `systematics.yaml` and the limit planes, so a rewrite of `trigger_sf_signal.csv` on EOS would go
+  unnoticed. The user's decision: commit the table and point `per_point` at it with the L1 update
+  (f with the menu's seeds), which reruns notebook 14 and notebooks 03 to 05 anyway.
+- **Comment 11** (one name for two measurements): true in principle; no card combines the final
+  states, so no fit is wrong. Documented as an exception (README, a comment in `systematics.yaml`,
+  `trigger_efficiency.md`); the parsed registry is unchanged.
+- **Comment 12** (which code filled the outputs): true. The user's decision: document it. The
+  headers of `trigger_eff_v1` to `v4`, `trigger_eff_data_v1`, `trigger_eff_egamma_data_v1` and
+  `systematics_v5` say which tree their jobs ran from (from the times of the code tarballs and this
+  session's record of the edits): `trigger_eff_v4` the code of the commit that adds this state,
+  `trigger_eff_v3` and `trigger_eff_egamma_data_v1` the same with the earlier seed list. Recording
+  the tree and uncommitted changes in the sidecars is his suggestion for a PR of its own.
+- **Small things**, all true and fixed: where the factor is applied (the |η| of the candidate
+  pair's lepton jets, `trigger_efficiency.md`); `trigger_displacement` needs no pair
+  (`trigger_efficiency.md`, `sidm/studies/corrections/README.md`); "up to 0.07" is 0.09 (m_Zd =
+  1.2 GeV runs from 0.597 to 0.684); notebook 14's "5% from 1.2 to 2.0" was σ_α (α = 0.978 ± 0.049,
+  a 2% change); the 97% of the Z probes without another muon is now in the log of 2026-12-02 (from
+  the notebook of that day, kept in the local snapshot 9b5d744); the |η| map of `hists.py` is not
+  symmetric as filled; `exo_d0_effect(..., "lower")` is the value at the lower bin edges, not a lower
+  bound; the current state no longer says "uncommitted"; tests pin the committed
+  `trigger_sf_2018.json`, `exo_d0_effect` and `scale_variances`.
+- **The two tags of a Z event** (small thing g): measured on three Drell-Yan files, 98.3% of the
+  probes above 30 GeV come from events with two tags, so the variances of totals are too small by
+  1.98 (the uncertainties by 1.41). `systematics_study.Z_PAIR_VARIANCE_FACTOR` (2) now doubles the
+  variances of the Z histograms in notebook 15, which was rerun: every Z uncertainty grew by about
+  1.41, no central value moved. The 4mu factor holds within −0.4 ± 2.5% (was ± 1.8%), χ² = 5.3 for
+  the 10 cells (was 10.6); the data lose 1.2 ± 1.5 times the simulation's share with no L1 muon seed
+  (was ± 1.1); α_data/α_simulation − 1 = +0.3 ± 1.1% (was ± 0.8%). The conclusions stand. For the
+  adopted 4mu factor `CMS_trigger_stat` would be about 0.10% instead of 0.07%, which the cards keep
+  (a change goes to the group first).
+- **AGENTS.md and the root CLAUDE.md:** the overwrite he describes is real (git 2.52.1, scratch
+  repository: a CLAUDE.md listed in `.git/info/exclude` was replaced without a warning by a checkout
+  of a branch that tracks one). The user's decision: a PR of their own. They leave this branch (kept
+  in the working tree, untracked, so the rules still apply here) and are on the local branch
+  `agentRules` (6b15d32, on upstream/main 727bca8), not pushed. Some of the rules refer to the
+  systematics study, so that PR is best merged after #90.
+
+**Done (on top of 7f7c509):**
+- Notebook 13 rerun (the stage names; no number changed; the safety table it rewrites has the same
+  checksum). Notebook 15 rerun with the doubled Z variances, its text, `trigger_efficiency.md`, the
+  README, the deck and the post updated to the new uncertainties. Notebook 14: the stage key and the
+  α wording, not rerun (it writes `trigger_sf_signal.csv` and `trigger_sf_2018.json`, which the
+  limits read; the key rename changes nothing it computes).
+- Tests: 25 in `tests/test_trigger_efficiency.py`; 203 pass with `condor/test_campaign.py` and
+  `sidm/tools/test_corrections.py` (`--ignore=tests/test_lj_vertex_chi2.py`). Pylint on the changed
+  Python files: no E or F message, 9.24/10.
+- The deck (`slides/trigger_egamma_2026-12-12.pdf`, 17 slides, local only) and its Mattermost post:
+  the new Z uncertainties and one bullet on how the Z probes are counted; every changed slide looked
+  at.
+
+**Committed** (2026-12-13, two commits on top of 7f7c509): AGENTS.md and CLAUDE.md leave tracking
+(they stay in the working tree), then this work and that of 2026-12-12.
+
+**Running:** nothing.
+
+**Next:** the user pushes and replies to the review; the `agentRules` PR when the user wants it.
+For the group (unchanged): f with the menu's seeds for `CMS_trigger_l1` (and with it the L1 table
+into git, comment 10); the 4mu reference uncertainty (the EGamma test now has a precision of
+1.1%); EGamma ntuples for the rest of 2018.
+
+## State of 2026-12-12 (midday): the L1 seeds corrected after a review note
+
+**What changed.** A review note on our progress (2026-12-11, relayed by the user) said that the L1
+seeds of the reference Mu37_TkMu27 do not seed the analysis triggers, that our seed list held seeds
+of neither, and that the luminosity of the EGamma ntuples is smaller than we said. The user asked to
+verify every claim, correct what holds, and carry the corrections into the EGamma cross-check and
+its deck. Verified:
+- **True: the menu.** In the 2018 HLT menu (CMSSW_10_2_16_UL, `HLT_2018v32_cff.py` and
+  `HLT_GRun_cff.py`) the four analysis paths are seeded by L1_DoubleMu_12_5, L1_DoubleMu_15_5_SQ,
+  L1_DoubleMu_15_7 and L1_TripleMu_5_3_3, and Mu37_TkMu27 by L1_SingleMu22 and L1_SingleMu25; they
+  share no seed. Our earlier statement (the factors measure the HLT only; 2mu2e is lost at the HLT)
+  was wrong: the factors measure the second L1 muon and the HLT, and `CMS_trigger_l1` stands for the
+  events with no L1 muon seed of either kind. Its form f/(1 − f) and the factors stay.
+- **True: the seed list.** `hists.TRIGGER_L1_DIMU` lacked L1_TripleMu_5_3_3 and held
+  L1_DoubleMu_15_7_SQ, L1_DoubleMu_15_7_Mass_Min1 and L1_DoubleMu18er2p1. On a few simulated files,
+  Mass_Min1 fires without the four (6.0% of a 2mu2e point, 2.4% of two-muon Drell-Yan events above
+  30 GeV) and never with a path; the other two never fire without the four. Corrected to the four
+  (with tests); the simulation of the signal is rerun as `trigger_eff_v4`.
+- **Not verifiable: 7.7 fb⁻¹.** DAS gives the 42 blocks 56% of the events of 2018D, so about 18
+  fb⁻¹ (30% of 2018) if every event was processed; 243 job numbers are missing in 18 blocks, and
+  the file list cannot tell more. "About 30%" is now "at most about 30%" everywhere. Reading the
+  luminosity blocks of the ntuples would settle it, but is beyond the approved use (the
+  `trigger_efficiency_egamma` histograms).
+- **Not about our code:** PSWeight (not used here), the unskimmed 2018D how-to, the other study's
+  EGamma run, the trigger × DSA and 2mu2e-band suggestions (questions for the group), the
+  electron remarks (our "converted" is R9 < 0.94; we make no claim on displaced GSF tracks).
+
+**Done (on top of 7f7c509):**
+- `hists.py` (the four seeds, labels and codes of `l1_seeds`), `systematics_study.py`
+  (`TRIGGER_STAGES` with "single-muon seed only"; `L1_ANY`, `L1_ANALYSIS`, `L1_SINGLE_ONLY`;
+  `TRIGGER_V4_DIR`), tests (22 pass; the whole suite 180 with `--ignore=tests/test_lj_vertex_chi2.py`,
+  and the 89 checks of `condor/test_campaign.py`).
+- `trigger_eff_v4` (simulation only, `condor/campaign_configs/trigger_eff_v4.yaml`, the collection of
+  `trigger_eff_v2` with the four seeds): 227 of 227 chunks, the 96 signal points merged into
+  `/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v4`; the 2 skipped files hold no events.
+  One job stalled on cmswn2254 and was moved (node excluded, held and released).
+- Notebook 13, section 9, rerun on `trigger_eff_v4` (no error; the safety table it rewrites is
+  unchanged):
+  - 2mu2e is lost mostly at L1: a seed of the analysis triggers fires for 74 to 76%, the HLT keeps
+    0.83 to 0.87 of those, so L1 holds 66 to 72% of the loss; 20 to 22% have a single-muon seed
+    alone, 3.7 to 3.9% no L1 muon seed. 4mu has a seed for 99.5% and keeps 0.96 to 0.98 at the HLT.
+  - The paths without the L2-L1 matching add at most 0.1% given a seed of the analysis triggers;
+    the 3.9 to 4.4% of `trigger_eff_v2` came from their extra seed, L1_SingleMu22.
+  - f/(1 − f) with the menu's seeds: 2mu2e 1.73 to 5.84% (median 3.87%) instead of 1.51 to 5.54%
+    (3.61%), +0.10 to +0.47 points; 4mu at most 0.23% (adopted: 0.19%). The adopted column equals
+    the `L1` of `trigger_sf_signal.csv`, which the cards read. A proposal for the group only.
+- Notebook 15 rebuilt and run (no error): section 6 compares the share with no L1 muon seed (0.23 ±
+  0.17% in data, 0.19 ± 0.10% in simulation, 1.2 ± 1.1 times: consistent, too few probes to tell a
+  factor of two), checks that almost no probe passes with a single-muon seed alone (−0.19 ± 0.13% of
+  the passing probes in data, although 6.1 ± 0.8% of the data probes have one), and no longer
+  compares the seeds of the analysis triggers alone (the 1.50 ± 0.26 times of the morning came from
+  the wrong list). Luminosity "at most about 30%". Figures copied into `slides/figures_trigger_egamma/`.
+- `trigger_efficiency.md` (a section "The L1 seeds of the analysis triggers", the v4 numbers and
+  every statement), the README, notebook 14's markdown (not rerun: it writes `trigger_sf_signal.csv`,
+  which the cards read), the note of `trigger_sf` in `corrections.yaml` and the comment in
+  `systematics.yaml` (the parsed registry is unchanged).
+- The deck (17 slides: the correction, where the signal is lost with the menu's seeds, the summary
+  and the questions) and the Mattermost post, both with the v4 numbers; every slide looked at.
+
+**Running:** nothing.
+
+**Next:** the user reviews and commits. For the group: whether `CMS_trigger_l1` takes f with the
+menu's seeds (the cards keep the adopted f until then, and notebook 14 is not rerun); whether the
+4mu reference uncertainty is reduced; whether EGamma ntuples for the rest of 2018 are wanted. The
+EGamma data histograms keep the earlier seed list: filling them with the four seeds is a new
+campaign over collision data, which needs the group's approval. The share with no L1 muon seed of
+either kind, the quantity compared, hardly depends on the list for these probes.
+
+## State of 2026-12-12 (morning): the EGamma cross-check done, its deck written
+
+Superseded in part by the state above: the L1 statements below (the factors measuring the HLT only,
+the 1.50 ± 0.26 times with the dimuon seeds, "about 30%" of the luminosity) were corrected at midday.
+
+
+**What changed.** The group approved (2026-12-11, relayed by the user) reading the EGamma data of
+2018 for a cross-check of the trigger corrections. With an OR of electron and photon paths as the
+reference, the data measure the L1 and HLT stages of the analysis triggers together, free of the
+correlation of the muon reference. The user asked for the whole cross-check, with the signal region
+kept blind in the EGamma data. It is done, on top of 7f7c509 (the trigger factors in the
+limits, committed by the user):
+- **Histograms** (`hists.py`, collection `trigger_efficiency_egamma`): `trigger_z_probes_egamma` and
+  `trigger_jpsi_probes_egamma`, the Z and J/ψ probes of notebook 13 in coarser bins, with axes for
+  the probe's environment, the analysis triggers, Mu37_TkMu27, the EGamma reference (`egamma_ref`:
+  none, single electron, double electron, photon; disjoint, in that order of priority), the L1
+  seeds of the analysis triggers (`l1_seeds`: none, dimuon only, single-muon only, both, a menu
+  without one of them), the distance of the EGamma trigger objects from the probe's muons
+  (`egamma_dR`), and for Z the run period (2018A to D from the run number, 0 in simulation). 1.08
+  and 0.48 million bins.
+- **Objects and channels:** `objects.egamma_environment`, `dsa_probe_muons_egamma` and
+  `jpsi_probe_dimuons_egamma`; the trigger objects (`trigObjs`, loaded on demand) and the run
+  number (`run_number`); channels `trigger_cr_Z_to_mumu_egamma` and `trigger_cr_JPsi_to_mumu_egamma`.
+- **Blinding**, two independent protections in the channels: the new event cut
+  `no signal-region LJ pair` drops every event whose candidate pair is 4mu or 2mu2e with
+  m_LJLJ ≥ 150 GeV, which every ABCD region requires; and a probe is kept only alone (environment
+  0) or in an event that cannot be in the signal region (environment 1). On top of that, the data
+  step reads only the probes of events that fired the reference (the spec's "keep") and only the
+  regions the safety table marks safe.
+- **Study code** (`systematics_study.py`): `TRIGGER_EGAMMA_CR`, `keep_only` (applied by
+  `lj_cr_inputs` and `lj_cr_data`), `egamma_simulation`, `egamma_views`, `reference_bias` (α with
+  its uncertainty from four disjoint counts), `corrected_trigger_efficiency` (the simulation with
+  the adopted factor), `adopted_trigger_factors`, `map_cells`; `plot_efficiency_comparison` takes a
+  numerator. Tests in `tests/test_trigger_efficiency.py` (20 pass); the whole suite passes (178
+  tests with `--ignore=tests/test_lj_vertex_chi2.py`, and the 89 checks of `condor/test_campaign.py`).
+- **Notebook** `15_trigger_egamma.ipynb`, run on 2026-12-12 with its outputs (about 1 min; figures,
+  `egamma_results.json` and `egamma_checks.csv` in `trigger_egamma_results` on EOS): the simulation
+  and the safety check (sections 1 to 3), the data (4 to 9) with a result after each section, and
+  a summary (section 10). The J/ψ data are compared with the simulation without a reference, since
+  the J/ψ simulation given the EGamma reference holds about 70 effective events; the Z data with
+  the simulation given the reference and, as a test of that choice, without it.
+- **Results** (details in `trigger_efficiency.md`, "The EGamma cross-check"; for the group, the
+  limits unchanged):
+  - the data hold part of 2018D only (below): 1,307 Z probes above 30 GeV and 98 J/ψ pairs after
+    the sideband subtraction;
+  - the 4mu factor holds at the L1 and HLT stages together: data/(simulation × factor) − 1 =
+    −0.4 ± 1.8% above 30 GeV, χ² = 10.6 for the 10 cells of the |η| map;
+  - `CMS_trigger_l1` holds for separated muons: at L1 the data lose 1.2 ± 1.1 times what the
+    simulation loses, 1.50 ± 0.26 times with the dimuon seeds alone, within the factor of two it
+    covers; the collimated pairs of 2mu2e are not tested;
+  - `CMS_trigger_ref` is conservative for 4mu: α_data/α_simulation − 1 = +0.3 ± 0.8% against an
+    adopted 2.6% on average (a smaller value is for the group to decide);
+  - not tested: the 2mu2e factor and its ΔR dependence (98 J/ψ pairs, +6 ± 31%), the displacement
+    term, the run periods other than 2018D.
+- **Campaigns:** `trigger_eff_v3`, the simulation (the 96 signal points and every background, as
+  `trigger_eff_v1`), is complete: 1,926 chunks done after six retry rounds and all 114 samples
+  merged (00:07 on 2026-12-12) in `/store/user/scampbel/sidm_coffea_outputs/trigger_eff_v3`. 29
+  signal files whose `TrigObj_pt` cannot be decompressed were dropped (`bad_files.txt`), 10 of the
+  50 of 4Mu_800GeV_0p25GeV_0p025mm among them; each merge is normalized by the files it processed.
+  `trigger_eff_egamma_data_test`, the data config on 21 files spread over 2018 (untracked), ran
+  after the safety table (00:11 to 00:23, 6 jobs): about 23 s of processing per file against
+  7.5 min of fixed cost per job (the Python environment), peak memory 0.6 to 0.7 GB. Hence
+  `files_per_job: 30` and `request_memory: 2GB` in `trigger_eff_egamma_data_v1`, submitted at 00:26
+  (lpcschedd6, cluster 86809443, 1,137 jobs over the 34,103 files; the watcher excluded the 16
+  slow nodes from every job before they started) and done at 02:08: every chunk in one execution,
+  no file skipped, none moved; median 23 min per job (at most 45), peak memory median 0.74 GB (at
+  most 1.51). Merged into `/store/user/scampbel/sidm_coffea_outputs/trigger_eff_egamma_data_v1`.
+  The code tarball was remade at 00:08 (the one-line `hists.py` change of 16:00, the
+  cut passed without a lambda, came after the tarball of `trigger_eff_v3`).
+- **Safety table** (notebook 15, sections 1 to 3, run at 00:08 on all of `trigger_eff_v3`;
+  `safety.json` in `/store/user/scampbel/sidm_coffea_outputs/trigger_egamma_results`): every bin
+  of the Z probes is safe (the worst point, 4Mu_800GeV_1p2GeV_0p12mm, expects 0.03 events); for
+  J/ψ, the pairs of 20 to 150 GeV are safe, and the bin above 150 GeV is "caution" (worst point
+  2Mu2E_800GeV_5p0GeV_5p0mm: S = 2.1, S/(S+B) = 0.18%, binned Z = 1.04), so the data step does not
+  read it and notebook 15 zeroes it in the simulation too (`zero_unreadable`).
+- **Ntuple list:** `sidm/configs/ntuples/data_egamma_nanoaod.yaml`, a byte-for-byte copy of the file
+  in sathabbott/SIDM (branch `git_tests`), and `condor/samples_data_egamma_2018.txt`. It holds part
+  of 2018D only, not all of 2018 as first assumed: every Z probe of the data lies in 2018D, and its
+  42 blocks are 42 of the 71 blocks of `/EGamma/Run2018D-12Nov2019_UL2018-v8/AOD` (DAS; 57% of the
+  files, about 30% of the luminosity of 2018). The other 29 blocks of 2018D and all of 2018A to C
+  are not in it; whoever made the ntuples would know whether more are coming.
+- **Deck and post** (local, not committed): `slides/trigger_egamma_2026-12-12.tex` and `.pdf` (14
+  slides; the figures copied from `trigger_egamma_results` on EOS into
+  `slides/figures_trigger_egamma/`) and `slides/trigger_egamma_2026-12-12_mattermost.md`. They cover
+  the cross-check only; if the group has not seen the limits deck of 2026-12-11, it goes in too.
+
+**Next:** the user sends the deck and the post; then, when the user asks, the commit (explicit
+paths; not the test config, job lists, campaigns/, logs or slides/). Open for the group: a smaller
+4mu reference uncertainty. More EGamma ntuples (2018A to C, the rest of 2018D) would allow the
+period comparison and add J/ψ pairs, though not enough for the 2mu2e factor.
+
+**How to resume:** `export X509_USER_PROXY=/uscms_data/d3/scampbel/x509_proxy.pem` (valid until about
+2026-12-18). The campaigns are done and merged (`python3 condor/campaign.py <name> status` from
+the repository root). Notebook 15 runs in place from the systematics folder
+(`jupyter nbconvert --to notebook --execute --inplace 15_trigger_egamma.ipynb`).
+
+## State of 2026-12-11 (afternoon): the trigger factors in the limits (committed as 7f7c509)
 
 **What changed.** The user asked to put the trigger factors adopted on 2026-12-08 into the limits
-and to submit the signal campaign this needs. Everything below is done and uncommitted, on top of
-c08608a (the remote branch is still at 3591062, so the next push is a force push, by the user).
+and to submit the signal campaign this needs. Everything below was done on top of c08608a and
+committed as 7f7c509 (the remote branch was then at 3591062, so that push was a force push).
 - **Correction file:** `systematics_study.write_trigger_correction` writes
   `sidm/data/corrections/trigger_sf_2018.json` from notebook 14's `trigger_sf_proposal.json`;
   notebook 14 calls it and checks the file against the proposal. Four corrections, one per factor
@@ -69,11 +309,22 @@ c08608a (the remote branch is still at 3591062, so the next push is a force push
   3.84 at 6.5 fb, against 6.1 fb with statistics only, and `CMS_trigger_dR` correlates with r at
   −0.22, about its size over the uncertainty of r. Every nuisance scan lies on θ².
 
-**Next:** the user commits (explicit paths, no agent trailer) and force-pushes
-(`git push --force-with-lease origin systematicsStudy`), and updates the PR description.
+**Next (then; done as 7f7c509):** the user commits (explicit paths, no agent trailer) and
+force-pushes (`git push --force-with-lease origin systematicsStudy`), and updates the PR description.
+
+**Advisor's questions of 2026-12-11 (afternoon), answered from simulation** (`systematics_v5`
+signal at the model cross sections, background `systematics_v3`): the 4mu prompt-prompt regions
+above 400 GeV in m_LJLJ. Region C is not safe: up to 46.4 signal events (800 GeV, 1.2 GeV, 3 cm;
+11 of the 48 4Mu points expect 1 or more) against a simulated background of 0.03. Region D is safe,
+at most 0.11 signal events against 0.84. Between 150 and 400 GeV (the approved C and D) the maxima
+are 0.30 (C) and 0.003 (D). The ceiling of 400 GeV in `limit_regions` stays. The EGamma ntuple list
+is at `sathabbott/SIDM`, branch `git_tests`, `sidm/configs/ntuples/data_egamma_nanoaod.yaml`: one
+sample, EGamma 2018 unskimmed, 34,103 files under `/store/group/lpcmetx/SIDM/EGamma/EGamma/`. No
+EGamma file has been opened; the cross-check (an EGamma reference trigger, which measures L1 and HLT
+together with no muon-reference correlation) waits on the group's approval of that use.
 
 **Still open:** the reference trigger, to be discussed with the group; the L1 stage to be
-cross-checked in EGamma data (it needs EGamma ntuples and the group's approval); a displacement
+cross-checked in EGamma data (ntuple list found, approval pending; see above); a displacement
 estimate from the d0 of each trigger muon (it needs a new signal histogram); the AN's trigger
 paragraph (Sec. 7, local `an_systematics/`) still says the study is in progress.
 
@@ -500,6 +751,8 @@ muons) have no correction or uncertainty in the limits yet; AN Sec. 7 has a plac
     pileup; worse with ΔR (data flat at 0.62, the simulation rising to 0.81) and with two muon
     stations (0.66). Not the 23 GeV turn-on (notebook 14: 0.74 to 0.76 at a fixed softer-muon pT).
   - Z: 0.939, independent of other muons and pileup; 0.88 with two stations, 0.96 with more.
+  - Other muons above 15 GeV (added 2026-12-13 from the notebook's output): none for 88% of the
+    J/ψ pairs (0.880 in data, 0.885 in simulation) and 97% of the Z probes (0.968 and 0.976).
 - **Deck for the group (17:40): `slides/trigger_efficiency_data_2026-12-02.pdf`** (20 slides, every
   slide checked) and `slides/trigger_efficiency_data_2026-12-02_mattermost.md`: one story from the
   Dec 1 simulation deck (the last one the group saw) through the data/simulation comparison (notebook
@@ -832,8 +1085,160 @@ only.
 
 ## Log (newest first)
 
+### 2026-12-13
+
+- (Evening) Murtaza Safdari's review of PR #90 at 7f7c509 (current state above): every comment
+  checked against the code, the stored outputs and the menu. Comments 1 to 8 were addressed by the
+  work of 2026-12-12; the rest held. Fixed: the stage key "no L1 muon seed" (notebooks 13 and 14,
+  the test); the corrections of the finished campaigns written out (eight configs) with notes in
+  `corrections.yaml` and `template.yaml`; the provenance of the trigger campaigns and
+  `systematics_v5` in their headers (from the tarball times: `trigger_eff_v3` ran from the tarball
+  of 2026-12-11 15:52, `trigger_eff_egamma_data_v1` from that of 2026-12-12 00:08, which differed
+  only in the form of one fill function, `trigger_eff_v4` from that of 07:55, which differs from
+  the working tree of today only in comments and docstrings); the exception for `CMS_trigger_stat`
+  and `CMS_trigger_ref` in the README, `systematics.yaml` and `trigger_efficiency.md`; the small
+  things. Measured the two-tag share of the Z probes on three Drell-Yan files (98.3% above 30 GeV;
+  variance factor 1.98), added `Z_PAIR_VARIANCE_FACTOR` and `scale_variances`, and reran notebook
+  15 (no error; every Z uncertainty × 1.41, no central value moved; figures recopied to the deck).
+  Reran notebook 13 (no error; numbers and safety table unchanged). Notebook 14 edited, not rerun.
+  Tests (three new) and pylint pass. AGENTS.md and CLAUDE.md moved to the local branch `agentRules`
+  (user's decision). The reply to the review written for the user to post. Committed in two commits
+  (the rule files out of tracking, then the work of 2026-12-12 and 2026-12-13), not pushed.
+
+### 2026-12-12
+
+- (Midday) A review note (relayed by the user) on the L1 seeds, the seed list and the luminosity
+  of the EGamma ntuples; each claim checked (current state above). Read the seeds of the four
+  analysis paths and of Mu37_TkMu27 from the 2018 menus on CVMFS: they share none, so the earlier
+  statement that the factors measure the HLT only was wrong. Checked on a few simulated files which
+  seeds of the old list fire without the four (only L1_DoubleMu_15_7_Mass_Min1). Corrected
+  `hists.TRIGGER_L1_DIMU` (with tests), remade the code tarball and ran `trigger_eff_v4` on the
+  signal (submitted 07:58, merged after one stalled job was moved). Reran notebook 13 on it and
+  rebuilt notebook 15; rewrote the L1 statements of `trigger_efficiency.md`, the README, notebook
+  14's markdown, `corrections.yaml` and `systematics.yaml`; the deck got two slides on the
+  correction and the post a paragraph. While checking the deck, two roundings of the "passes"
+  column (from `trigger_eff_v2`) were fixed: 63 to 64% for 2mu2e and 95 to 97% for 4mu (were
+  0.63 to 0.65 and 0.96 to 0.97), and "no probe passes with a single-muon seed alone" became "almost
+  none" (0.016 ± 0.008% of the passing probes in simulation). The EGamma data were not reprocessed:
+  that needs the group's approval.
+- (Morning) The deck and Mattermost post on the cross-check (`slides/trigger_egamma_2026-12-12*`),
+  every number checked against the outputs of notebook 15 and every slide looked at. The remark
+  that the Z rate of the data is about 0.75 times the simulated one went out of notebook 15 (a
+  markdown cell; the outputs are unchanged) and `trigger_efficiency.md`: it rested on the 30%
+  luminosity estimate from the share of the 2018D files, so the rates are not compared.
+- (Early morning) The EGamma data campaign finished at 02:08 and was merged; notebook 15 ran on it,
+  first on a scratch copy without its last cell, so that the figures and results went to EOS only
+  from the final run (the safety cell rewrote the same `safety.json`). All 1,307 Z probes above 30 GeV fell in 2018D: DAS shows that the 42 blocks of the
+  EGamma ntuple list are 42 of the 71 blocks of `/EGamma/Run2018D-12Nov2019_UL2018-v8/AOD`, so the
+  ntuples hold part of 2018D, not all of 2018 as the config and the docs said (corrected: config
+  header, samples file, `trigger_efficiency.md`). The notebook now says so (section 4), compares
+  the mass shapes with the simulation scaled to the data (`plot_mass_data_mc(scale=...)`, as
+  notebook 10), drops the 2018C comparison and the period checks when one period has data, prints
+  the J/ψ L1 loss instead of a figure with no drawable data bin, gives the χ² of the Z map against
+  the adopted one, and has a result after each section and a summary (section 10). Run in place
+  (no error; outputs to EOS). Results: current state above. `trigger_efficiency.md`, the README
+  and this file updated.
+
+- (Night) Retry rounds 4 to 6 of `trigger_eff_v3` dropped parts 0 and 41 (round 4), 37 (round 5)
+  and 36 (round 6) of 4Mu_800GeV_0p25GeV_0p025mm, each in the list of the direct read, and the
+  campaign was complete at 00:05: 1,926 chunks, the 2 files that finished chunks skipped hold no
+  events, 114 samples merged (the sidecar of 4Mu_800GeV_0p25GeV_0p025mm lists its 40 good files).
+  Ran sections 1 to 3 of notebook 15 on all of it, which wrote the safety table to EOS (current
+  state above): the Z probes may be read in every bin, the J/ψ pairs from 20 to 150 GeV. The other
+  numbers of sections 1 and 3 match those of the evening. Remade the code tarball, then submitted
+  the data test (`trigger_eff_egamma_data_test`, 6 jobs, cluster 86809403 on lpcschedd6; the
+  watcher excluded the 16 slow nodes while the jobs were idle and moves a job only after about 3
+  hours, since no earlier EGamma campaign gives a normal time). The test took 8 to 10 minutes per
+  job, of which about 7.5 are the job's Python environment and 23 s per file the processing; peak
+  memory 0.6 to 0.7 GB. Merged it and read it through the safety table (`lj_cr_data`, a scratch
+  script printing counts only) to check the structure before the full campaign: the gate zeroes
+  the events without the reference and the J/ψ pairs above 150 GeV, and the run period is filled
+  from the run number (the 4 Z probes of the 21 files are all in 2018D, which holds about half of
+  the luminosity). Set 30 files per job and 2 GB (the simulation of `trigger_eff_v3`, with the
+  same histograms, peaked at 1.26 GB) and submitted `trigger_eff_egamma_data_v1` at 00:26
+  (cluster 86809443, 1,137 jobs). Done at 02:08, every chunk at its first execution, no file
+  skipped; merged.
+
 ### 2026-12-11
 
+- (Evening) The group approved the EGamma cross-check; the user asked for all of it, with the
+  signal region kept blind in the EGamma data. Copied the ntuple list into the repository (checked
+  identical to the original) and checked the format of five files from their branch lists alone.
+  Built the histograms, objects, channels and blinding (current state above) and checked them on
+  simulation: on five Drell-Yan files the EGamma reference fires for 4 of 6,963 Z candidates
+  (0.06%, against 88.7% for Mu37_TkMu27); environment 0 of the new Z histogram equals
+  `trigger_z_probes_alone` exactly, flow bins included (157,338,614.6 weighted probes, 129,094,000.8
+  passing). On three files of each of three signal points (800 GeV, 5 GeV, 0.5 mm in both final
+  states; 2Mu2E 200 GeV, 1.2 GeV, 0.48 mm) the blinding cut keeps 30 to 56% of the events, and the
+  Z probes left in 4Mu (55 events at 1 fb) all lack the EGamma reference. `trigger_eff_v3` was first
+  submitted at 15:40, then removed by its clusters (my own jobs; 3 chunks done, deleted) when the
+  run-period axis was added, so that the data and the simulation come from the same code;
+  resubmitted at 15:53. Wrote the study helpers, their tests and notebook 15; the AGENTS.md
+  definition of collision data now names the EGamma ntuples. Ran every cell of notebook 15 on mock
+  inputs and redrew its figures (ratio labels and ticks, the L1 range near one, titles, the mass plot
+  on a log scale); the whole test suite passes. By 16:23, 86 of the 1,926 chunks of `trigger_eff_v3`
+  were done (median 18 minutes and at most 1.0 GB per job). The first 60 of the 386 Drell-Yan (M50)
+  chunks, read before the merge: the EGamma reference fires for 0.0087% of the Z probes (single
+  electron 61%, photon 34%, double electron 5%), about 5,600 probes in the 2018 data and 1,700
+  simulated events with the full sample; given it, an L1 seed is missing for 0.41% of the probes
+  and a dimuon seed for 3.9%; the EGamma trigger object lies within 0.1 of a probe muon for 11% of
+  them and none is found for 19%; the period axis holds only 0 and no file lacks an L1 seed (code
+  4 empty), as expected in simulation. At 17:54, 1,830 chunks were done and 16 signal chunks had
+  failed in all three attempts, each on one file whose `TrigObj_pt` branch cannot be decompressed
+  (lzma data error; checked on one file: the other 2,008 branches read). Only this campaign reads
+  the trigger objects, so the earlier campaigns never met it. `retry --submit` dropped the 16 files
+  (`condor/campaigns/trigger_eff_v3/bad_files.txt`) and resubmitted the chunks (lpcschedd5, cluster
+  31349984, its own watcher logging to `watch_retry1.log`); the merge normalizes each sample by the
+  weights of the files it processed, so the dropped files do not bias the signal yields. At 19:58
+  the retry had left 6 chunks failing, each on another damaged file: the processor stops at the
+  first unreadable file of a chunk, so each round can reveal only one per chunk. Read the
+  trigger-object branches of the 140 files of those 6 chunks directly (simulation, a scratch
+  script): 13 are damaged, all in `TrigObj_pt`. `retry --submit` dropped the 6 that had failed
+  (round 2, lpcschedd6, cluster 86808266, `watch_retry2.log`); the 7 left are
+  4Mu_800GeV_0p25GeV_0p025mm parts 0 and 13 (chunk 0) and 36, 37, 41 and 48 (chunk 1), and
+  4Mu_800GeV_1p2GeV_0p12mm part 21 (chunk 0). That makes 10 of the 50 files of
+  4Mu_800GeV_0p25GeV_0p025mm damaged, and 29 found among the 4,701 signal files of the campaign; the
+  chunks that finished read every trigger object their histograms needed, so their outputs are
+  complete. Merged the 108 complete
+  samples (20:09); the watcher moved the last 2 background chunks (DYJetsToLL_M10to50 47,
+  QCD_Pt80To120 22) off slow nodes at 19:43. Dry run of sections 1 to 3 on those 108 samples, with the
+  outputs in a scratch directory: the safety check refused to judge 92 of the 96 grid points, as it
+  should, and wrote nothing; with the safety cell left out, sections 1 and 3 ran. Without
+  DYJetsToLL_M10to50 and QCD_Pt80To120: about 8,200 Z probes in the peak fire the EGamma reference
+  (Drell-Yan 5,300, diboson 2,600, whose real electrons fire it, tt̄ 300), 5,600 above 30 GeV after
+  the subtraction; efficiency 0.872 ± 0.008 given the reference against 0.855 with none (+2.0 ±
+  1.0%, from |η| above 2.0: 1.12 ± 0.06); L1 loss given the reference 0.19 ± 0.10%; α 1.031 ± 0.004
+  given it against 1.029 with none. The J/ψ pairs given the reference are QCD events of large weight,
+  about 60 effective events (efficiency 0.58 ± 0.13, an L1 "efficiency" of 1.04 after the sideband
+  subtraction), too few to compare the data with. Notebook 15 therefore compares the J/ψ data with
+  the simulation without a reference (sections 6 to 8; what the adopted factor and its α refer to),
+  and the Z data with both: given the reference (a bias cancels) and, corrected, without it (a test
+  of the assumption the J/ψ comparison makes), also for the |η| map. Section 8 adds a table per |η|
+  of the pair against the adopted factor and its uncertainties. Every cell ran again on the mock
+  inputs; the figures were checked. Round 2 ended at 21:01 with the 3 chunks the scan predicted;
+  round 3 (lpcschedd6, cluster 86808774, `watch_retry3.log`) dropped parts 13 and 48 of
+  4Mu_800GeV_0p25GeV_0p025mm and part 21 of 4Mu_800GeV_1p2GeV_0p12mm, all in the scan's list.
+  Merged 4 more samples (112 of 114; every background). Sections 1 and 3 again, now on every
+  background: the Z numbers are unchanged; the J/ψ pairs given the reference hold 73 effective
+  events (2.3 × 10^4 in the peak, QCD 1.9 × 10^4), efficiency 0.71 ± 0.23 given it against
+  0.820 ± 0.011 with none, an L1 "efficiency" of 1.18 ± 0.16 and α 0.77 ± 0.18 given it. α without
+  a reference, per |η| of the pair, 0.980, 0.831 ± 0.040, 0.981, 1.015 ± 0.196, reproduces the
+  adopted values (0.980, 0.830, 0.978, 1.045) from `trigger_eff_v1`. Round 3 ended at 22:08 as
+  the scan predicted: 4Mu_800GeV_1p2GeV_0p12mm complete and merged (113 of 114). Round 4
+  (lpcschedd6, cluster 86809035, `watch_retry4.log`; both jobs started at once on nodes not known
+  to be slow) dropped parts 0 and 41 of 4Mu_800GeV_0p25GeV_0p025mm, both in the scan's list; it
+  ended at 23:04 with chunk 0 done. Round 5 (cluster 86809208, `watch_retry5.log`) dropped part 37.
+  `trigger_efficiency.md` now quotes the full simulation's Z probe count instead of the estimate
+  from five files.
+- (Afternoon) The advisor asked for the signal in the 4mu regions C and D above 400 GeV, and for
+  the difference between the reference and L1 uncertainties of the trigger. Computed from
+  simulation with `region_shapes_6d` and `safety_row` (a scratch script, `PROMPT_PROMPT` with
+  `mass_floor=400`, `mass_ceiling=None`): numbers in the current state above. With the Z_d
+  branching fractions instead of each final state as its own benchmark, region C above 400 still
+  expects about 5.9 events (800 GeV, 0.25 GeV), so it stays unsafe. Downloaded and summarised the
+  EGamma ntuple list (not copied into the repository yet); listed the EGamma HLT paths and L1 EG
+  seeds in the simulated ntuples (132 EGamma-like HLT paths; those with a muon leg, such as
+  Mu37_Ele27 and Mu8_DiEle12, must stay out of a reference).
 - (From the night of 2026-12-10) The user asked to put the trigger factors adopted on 2026-12-08 into
   the limits and to submit the signal campaign this needs. Built the correction file, the
   correction kind `trigger`, the registry kind `per_point` and the five `CMS_trigger_*` entries
@@ -1031,7 +1436,9 @@ only.
   summary. Notebook 14's ratio panels got the tick fix of notebook 15 (rerun, numbers unchanged).
   Memory: a sent deck tells the whole story since the last deck the group saw.
 - (17:00) Version 2 done: both campaigns merged, notebook 15 run in full and interpreted (sections 2
-  to 8), `trigger_efficiency.md` ("What version 2 says", answered checks, questions 3 and 5) and the
+  to 8; no other muon above 15 GeV for 88% of the J/ψ pairs, 0.880 in data and 0.885 in simulation,
+  and 97% of the Z probes, 0.968 and 0.976, numbers added on 2026-12-13 from its output, kept in
+  the local snapshot 9b5d744), `trigger_efficiency.md` ("What version 2 says", answered checks, questions 3 and 5) and the
   README ("Version 2") updated; deck `slides/trigger_v2_2026-12-02.pdf` (15 slides) and its
   Mattermost summary written, every slide checked. Memory: cmswn2165 slow; size `request_memory`
   from the finished jobs' peak.

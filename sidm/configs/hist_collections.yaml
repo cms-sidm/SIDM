@@ -1355,6 +1355,14 @@ trigger_efficiency_signal_v2:
   - "trigger_sr_gen_dR"
   - "trigger_sr_levels"
 
+# the EGamma cross-check of the trigger efficiency (trigger_efficiency.md): Z -> mumu and
+# J/psi -> mumu against the EGamma reference, with the L1 seeds of the analysis triggers and
+# Mu37_TkMu27 (channels trigger_cr_Z_to_mumu_egamma and trigger_cr_JPsi_to_mumu_egamma), in data
+# (the EGamma dataset) and simulation
+trigger_efficiency_egamma:
+  - "trigger_z_probes_egamma"
+  - "trigger_jpsi_probes_egamma"
+
 # the probes of the control samples in simulation with the scale factors of the lepton-jet
 # constituents applied to each passing probe (an sf axis), against data in the same bins: the
 # lepton-jet reconstruction and selection with the corrections applied (lj_reco_efficiency.md,

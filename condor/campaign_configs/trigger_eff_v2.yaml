@@ -9,6 +9,13 @@
 # histograms and the control-sample histograms of version 2, for studies of where the triggers lose
 # the muons that no correction uses. The histograms the notebooks read are the same.
 #
+# Provenance: the sidecars record 2f81b14 (2026-11-30, from the history before this branch was
+# rewritten), the commit checked out when the chunks were merged. The jobs ran from the uncommitted
+# working tree of the time; the trigger histograms were first committed in 387dd8b (2026-12-10). A
+# re-fill of the signal histograms of two samples with the code of 7f7c509 gives every bin back
+# (review of PR #90, 2026-12-13). Its seed list is the earlier one (hists.TRIGGER_L1_DIMU);
+# trigger_eff_v4 fills the signal again with the seeds of the menu.
+#
 #     python condor/campaign.py trigger_eff_v2 jobs
 #     python condor/campaign.py trigger_eff_v2 submit   # after packaging the code (condor/README.md, section 8)
 #     python condor/campaign.py trigger_eff_v2 status   # then retry --submit / skipped --submit until done
@@ -20,7 +27,8 @@ merged_dir: /store/user/$USER/sidm_coffea_outputs/trigger_eff_v2
 
 channels: [SR_2mu2e_noTrigger, SR_4mu_noTrigger]
 hist_collections: [trigger_efficiency_signal_v2]
-corrections: default
+# the default list when it ran, as its sidecars record (sidm/configs/corrections.yaml, default)
+corrections: [pileup, l1_prefiring, muon_id, dsa_muon_id, electron_reco, photon_pixel_veto]
 hist_mode: weighted
 
 job_lists:

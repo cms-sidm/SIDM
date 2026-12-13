@@ -1626,6 +1626,29 @@ dsa_cr_JPsi_to_mumu_alone: &dsa_cr_JPsi_to_mumu_alone
     - "pass flags"
     - ">=1 J/psi probe dimuon alone"
 
+# The EGamma cross-check of the trigger efficiency (sidm/studies/systematics/trigger_efficiency.md):
+# the Z -> mumu and J/psi -> mumu probes of the trigger study with an egamma-type lepton jet away
+# from them allowed, as the electron or photon that fires an EGamma reference often is one. The
+# signal region stays blind twice over: the probes come only from events that cannot be in it
+# (objects.egamma_environment), and "no signal-region LJ pair" drops every event whose candidate
+# pair is that of 2mu2e or 4mu at m_LJLJ >= 150 GeV, regions A to D. The lepton jets are those of
+# the signal channels (base_ljObjCut has the object and lepton-jet cuts of base).
+trigger_cr_Z_to_mumu_egamma:
+  <<: *base_ljObjCut
+  evt_cuts:
+    - *evt_pv_cuts
+    - "pass flags"
+    - "no signal-region LJ pair"
+    - ">=1 Z->mumu probe muon, EGamma reference"
+
+trigger_cr_JPsi_to_mumu_egamma:
+  <<: *base_ljObjCut
+  evt_cuts:
+    - *evt_pv_cuts
+    - "pass flags"
+    - "no signal-region LJ pair"
+    - ">=1 J/psi probe dimuon, EGamma reference"
+
 ttjets_2j2btag: &ttjets_2j2btag
   obj_cuts:
     <<: *obj_ljsource_cuts

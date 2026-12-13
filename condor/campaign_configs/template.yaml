@@ -28,6 +28,10 @@ redirector: root://cmseos.fnal.gov
 channels: [base]                  # required: selections from sidm/configs/selections.yaml
 hist_collections: [muon_base]     # required: collections from sidm/configs/hist_collections.yaml
 corrections: default              # default, none, or a list from sidm/configs/corrections.yaml
+# `default` is the list of corrections.yaml when the jobs run, and it changes over time: since
+# 2026-12-11 it holds the signal's trigger factors, which every channel with the event cut
+# "pass triggers" gets. Once a campaign has run, write out the list it ran with (its sidecars
+# record it), so that a rerun reproduces it.
 hist_mode: unweighted             # unweighted, weighted, or syst (a syst axis; needs corrections)
 monitor_corrections: []           # corrections evaluated but not applied
 selections_cfg: configs/selections.yaml   # the file the channels are defined in, relative to sidm/

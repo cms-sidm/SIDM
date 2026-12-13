@@ -131,6 +131,8 @@ preLj_objs["bjets"]      = lambda evts: evts.Jet
 preLj_objs["pileup"]     = lambda evts: evts.Pileup
 # the event number seeds the reproducible JER smearing
 preLj_objs["event_number"] = lambda evts: evts.event
+# the run number gives the run period of a data event (hists.run_period_code)
+preLj_objs["run_number"] = lambda evts: evts.run
 # dimuon-vertex tables. They carry vx/vy/vxy but no pt/px/py, so the
 # processor's automatic beamspot-dxy step skips them (it requires pt)
 preLj_objs["dsaMuonVertex"]    = lambda evts: evts.DSAMuonVertex
@@ -147,7 +149,10 @@ preLj_objs["muonsRaw"]   = lambda evts: evts.Muon
 # the generated primary vertex, for the production radius of the probes in simulation (absent in
 # data, where the processor skips it)
 preLj_objs["genVtx"]     = lambda evts: evts.GenVtx
-on_demand_probe_objs = ("photonsRaw", "muonsRaw", "genVtx")
+# the trigger objects, for the electrons and photons that fire the EGamma reference of the trigger
+# study (hists.egamma_object_dR)
+preLj_objs["trigObjs"]   = lambda evts: evts.TrigObj
+on_demand_probe_objs = ("photonsRaw", "muonsRaw", "genVtx", "trigObjs")
 # define objects whose that will be added to objs by the sidm_processor after LJs are clustered
 # and LJ cuts are applied. postLj_obj cuts can be applied to these
 postLj_objs = {}
@@ -324,9 +329,12 @@ def dsa_probe_muons(objs, alone=False):
     charge with pT > 10 GeV, |eta| < 2.4, the same isolation, |dxy| < 0.2 cm and |dz| < 0.5 cm,
     with 71 < m(tag, probe) < 111 GeV (the Z peak, 81 to 101 GeV, and its sidebands). Nothing in
     the probe requires a standalone muon. Every tag and probe pairing counts, so a pair of two
-    tags gives two probes. The field m_tp holds m(tag, probe), and tag_pt and tag_eta the tag's
-    pT and eta (the trigger efficiency depends on both muons). With alone, only the probes without
-    another lepton jet (_alone).
+    tags gives two probes (98% of the probes above 30 GeV in Drell-Yan simulation). For an
+    event-level decision such as the trigger, the two carry one outcome, so uncertainties that
+    take the entries as independent are too small by up to sqrt(2)
+    (systematics_study.Z_PAIR_VARIANCE_FACTOR). The field m_tp holds m(tag, probe), and tag_pt
+    and tag_eta the tag's pT and eta (the trigger efficiency depends on both muons). With alone,
+    only the probes without another lepton jet (_alone).
     """
     muons = objs["muonsRaw"]
     tags = muons[muons.tightId & (muons.pt > 30) & (abs(muons.eta) < 2.4)
@@ -340,9 +348,57 @@ def dsa_probe_muons(objs, alone=False):
     probes = pairs.p[keep]
     probes["m_tp"] = m_tp[keep]
     probes["tag_pt"], probes["tag_eta"] = pairs.t.pt[keep], pairs.t.eta[keep]
+    probes["tag_phi"] = pairs.t.phi[keep]
     return _alone(probes, objs) if alone else probes
+
+
+# The EGamma cross-check of the trigger efficiency (sidm/studies/systematics/trigger_efficiency.md):
+# the electron or photon that fires an EGamma reference is often an egamma-type lepton jet, which
+# _alone does not allow. These versions also keep the probes whose only lepton jets of the signal
+# kinds away from them are egamma-type, in events that cannot be in the signal region.
+SR_MASS_FLOOR = 150.0   # GeV: every region of the signal plane, A to D, has m_LJLJ >= 150 GeV
+
+
+def egamma_environment(probes, objs, own_lj_allowed):
+    """The probes kept for the EGamma reference, with the field "environment": 0 for those of
+    _alone, 1 for the others whose event has an egamma-type lepton jet away from them but cannot
+    be in the signal region, which needs a lepton jet of two or more muons and m_LJLJ >= 150 GeV:
+    - without own_lj_allowed (Z -> mumu), the event has no lepton jet of two or more muons;
+    - with own_lj_allowed (J/psi -> mumu, whose pair is itself such a lepton jet), none lies
+      farther than dR = 0.4 from the probe, and every pair of lepton jets of the signal kinds has
+      a mass below SR_MASS_FLOOR."""
+    ljs = objs["ljs"]
+    kinds = ljs[(ljs.muon_n >= 2) | (ljs.muon_n == 0)]
+    muon_type = ljs[ljs.muon_n >= 2]
+    pairs = ak.cartesian({"p": probes, "lj": kinds}, nested=True)
+    alone = ~ak.any(pairs.p.delta_r(pairs.lj) > 0.4, axis=-1)
+    if own_lj_allowed:
+        near = ak.cartesian({"p": probes, "lj": muon_type}, nested=True)
+        no_other_muon_lj = ~ak.any(near.p.delta_r(near.lj) > 0.4, axis=-1)
+        lj_pairs = ak.combinations(kinds, 2, fields=["a", "b"])
+        below_floor = ak.all((lj_pairs.a + lj_pairs.b).mass < SR_MASS_FLOOR, axis=-1)
+        sr_free = no_other_muon_lj & ak.broadcast_arrays(below_floor, probes.pt)[0]
+    else:
+        sr_free = ak.broadcast_arrays(ak.num(muon_type) == 0, probes.pt)[0]
+    keep = alone | sr_free
+    probes = probes[keep]
+    probes["environment"] = ak.values_astype(~alone[keep], np.int32)
+    return probes
+
+
+def dsa_probe_muons_egamma(objs):
+    """The Z -> mumu probes of dsa_probe_muons for the EGamma reference (egamma_environment)"""
+    return egamma_environment(dsa_probe_muons(objs), objs, own_lj_allowed=False)
+
+
+def jpsi_probe_dimuons_egamma(objs):
+    """The J/psi -> mumu probes of jpsi_probe_dimuons for the EGamma reference
+    (egamma_environment)"""
+    return egamma_environment(jpsi_probe_dimuons(objs), objs, own_lj_allowed=True)
 
 
 derived_objs["zmmg_probe_photons"] = zmmg_probe_photons
 derived_objs["jpsi_probe_dimuons"] = jpsi_probe_dimuons
 derived_objs["dsa_probe_muons"] = dsa_probe_muons
+derived_objs["dsa_probe_muons_egamma"] = dsa_probe_muons_egamma
+derived_objs["jpsi_probe_dimuons_egamma"] = jpsi_probe_dimuons_egamma

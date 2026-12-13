@@ -297,7 +297,9 @@ objects gave the SFs, or `ljs`.
 **How the trigger factors are applied.** The trigger corrections (`kind: trigger` in the config)
 are event factors tied to the event cut `pass triggers`: a channel whose event cuts include it gets
 them, at the lepton jets of the candidate pair (`hists.trigger_sf_inputs`). An event without a
-candidate pair gets a factor of one. The metadata lists them as
+candidate pair gets a factor of one from `trigger_sf`, `trigger_dR` and `trigger_reference`;
+`trigger_displacement` depends only on the largest generated |d0| of the dark-photon muons, so a
+signal event gets it with or without a pair. The metadata lists them as
 `<correction>:pass triggers:candidate_ljs`. How they were measured, and their uncertainties, is in
 [`sidm/studies/systematics/trigger_efficiency.md`](../systematics/trigger_efficiency.md).
 

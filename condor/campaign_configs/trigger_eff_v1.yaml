@@ -7,7 +7,13 @@
 #   against the reference trigger Mu37_TkMu27 (channels dsa_cr_*, which have no trigger): the
 #   simulation side of the data/simulation comparison, and, with the signal, the safety check
 #   that comes before any data.
-# The default corrections, as in lj_reco_cr_v3.
+# The default corrections of the time, which then included dsa_muon_id.
+#
+# Provenance: the sidecars record 2f81b14 (2026-11-30, from the history before this branch was
+# rewritten), the commit checked out when the chunks were merged. The jobs ran from the uncommitted
+# working tree of the time; the trigger histograms were first committed in 387dd8b (2026-12-10). A
+# re-fill of some samples with the code of 7f7c509 gives every bin back (review of PR #90,
+# 2026-12-13).
 #
 #     python condor/campaign.py trigger_eff_v1 jobs
 #     python condor/campaign.py trigger_eff_v1 submit   # after packaging the code (condor/README.md, section 8)
@@ -20,7 +26,8 @@ merged_dir: /store/user/$USER/sidm_coffea_outputs/trigger_eff_v1
 
 channels: [SR_2mu2e_noTrigger, SR_4mu_noTrigger, dsa_cr_Z_to_mumu_alone, dsa_cr_JPsi_to_mumu_alone]
 hist_collections: [trigger_efficiency_signal, trigger_efficiency_control]
-corrections: default
+# the default list when it ran, as its sidecars record (sidm/configs/corrections.yaml, default)
+corrections: [pileup, l1_prefiring, muon_id, dsa_muon_id, electron_reco, photon_pixel_veto]
 hist_mode: weighted
 
 job_lists:
