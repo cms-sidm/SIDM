@@ -156,6 +156,9 @@ class SidmProcessor(processor.ProcessorABC):
         """Apply selections, make histograms and cutflow"""
         is_data = events.metadata["is_data"]
         year = str(events.metadata["year"])
+        # the photon cut 'Custom Cutbased' reads the VID bitmap in the layout of the year's era.
+        # An unknown year fails here: inside an object cut it would be reported and the cut skipped
+        utilities.photon_vid_era(year)
         # gen-filter production tag from make_fileset; absent in hand-built filesets
         production = events.metadata.get("production")
 
