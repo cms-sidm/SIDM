@@ -41,6 +41,9 @@ jobs:
       - name: Synthetic lepton-jet collection and candidate-pair regressions
         run: PYTHONPATH=. python tests/test_lj_collections.py
 
+      - name: Muon hit-count columns per ntuple format
+        run: PYTHONPATH=. python tests/test_muon_hit_columns.py
+
       - name: Pylint (whole repo, fail-under)
         run: pylint --rcfile .pylintrc $(git ls-files '*.py')
 

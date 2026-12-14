@@ -18,7 +18,7 @@ from sidm.tools import selection, cutflow, utilities
 from sidm.tools.corrections import Corrections, resolve_names, weight_categories
 from sidm.tools.lj_vertex_chi2 import lj_best_vertex_chi2
 from sidm.definitions.hists import hist_defs, counter_defs, vtx_chi2_or_raw_dsa_hists
-from sidm.definitions.objects import preLj_objs, postLj_objs, postLj_objs_MC, on_demand_preLj_objs, add_lj_candidates
+from sidm.definitions.objects import preLj_objs, postLj_objs, postLj_objs_MC, on_demand_preLj_objs, add_lj_candidates, with_muon_hit_counts
 
 def _patched_local2global(stack):
     """
@@ -238,14 +238,16 @@ class SidmProcessor(processor.ProcessorABC):
                     sel_objs = objs.copy()
 
                     # apply selections on matched_muons within the DSA muons and matched_dsa_muons within the PF muons
-                    # remove None entries from matched PF or DSA muons before applying cuts
-                    sel_objs["dsaMuons"]["good_matched_muons"] = nested_selection.apply_obj_cuts(sel_objs, ak.drop_none(sel_objs["dsaMuons"].matched_muons), "muons")
+                    # remove None entries from matched PF or DSA muons before applying cuts. The
+                    # matched PF muons come from the file's Muon table, not from objs["muons"], so
+                    # they get the same hit-count columns before the muon cuts read them
+                    sel_objs["dsaMuons"]["good_matched_muons"] = nested_selection.apply_obj_cuts(sel_objs, with_muon_hit_counts(ak.drop_none(sel_objs["dsaMuons"].matched_muons)), "muons")
                     sel_objs["muons"]["good_matched_dsa_muons"] = nested_selection.apply_obj_cuts(sel_objs, ak.drop_none(sel_objs["muons"].matched_dsa_muons), "dsaMuons")
                     # Same list on the uncut DSA copy. dsaMuons loses the cross-cleaned muons a few
                     # lines below, so this is the only place a histogram can still ask which PF muon
                     # a discarded DSA track was matched against (sidm.definitions.hists.matched_dsa_seg).
                     if "dsaMuonsRaw" in sel_objs:
-                        sel_objs["dsaMuonsRaw"]["good_matched_muons"] = nested_selection.apply_obj_cuts(sel_objs, ak.drop_none(sel_objs["dsaMuonsRaw"].matched_muons), "muons")
+                        sel_objs["dsaMuonsRaw"]["good_matched_muons"] = nested_selection.apply_obj_cuts(sel_objs, with_muon_hit_counts(ak.drop_none(sel_objs["dsaMuonsRaw"].matched_muons)), "muons")
 
                     # apply pre-LJ object selection
                     sel_objs = obj_selection.apply_obj_cuts(sel_objs)
