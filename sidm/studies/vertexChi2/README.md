@@ -2003,8 +2003,8 @@ raises the 1000 GeV value, not lowers it. The softer muon's pT accounts for part
 the 20-50 GeV bin r is still 0.853, 0.758, 0.619 and 0.601, and standardised to one softer-muon
 pT mix the 200-to-1000 spread of r is 0.185 against 0.268 before (in
 `base_ljDisplacementIso_cosAlpha` 0.204 against 0.283). The pilot below is not eps_LJ: its
-histogram has no muon count, so its efficiency counts a matched mu-type LJ with any number of
-muons. For that efficiency it is not the dark photon's pT either:
+histogram has no muon count, so its efficiency (`eps_any` in its files) counts a matched mu-type
+LJ with any number of muons. For that efficiency it is not the dark photon's pT either:
 `pt_eta_pilot/` adds the dark photon's generated pT and |eta| to the histogram for six 4Mu
 samples (M = 200, 500 and 1000 GeV, the two longest lifetimes each, run locally; summed over the
 new axes they close exactly on `counts.csv.gz`). There the any-muon efficiency at 30 to 100 cm

@@ -1,8 +1,12 @@
-"""Does the dark photon's pT explain the mass dependence of eps_LJ at 30-100 cm?
+"""Does the dark photon's pT explain the mass dependence of eps_any at 30-100 cm?
+
+eps_any: generated dark photons to muons matched to a mu-type LJ of any muon count within
+dR < 0.4, over all of them. The histogram has no muon count, so this is not eps_LJ of
+lj_vtx_eff_figures.py, which counts only LJs with >= 2 muons.
 
     python sidm/studies/vertexChi2/lj_vtx_eff/pt_eta_pilot/lj_eff_pt_eta.py COUNTS OUT CHUNK...
 
-At m_Zd = 1.2 GeV and generated dR [0.02, 0.05), eps_LJ in baseNoLj_noTrigger is about 0.97 at
+At m_Zd = 1.2 GeV and generated dR [0.02, 0.05), eps_any in baseNoLj_noTrigger is about 0.97 at
 10-30 cm for every M but falls at 30-100 cm from M 200 to M 1000, also inside every softer-muon
 pT bin. A heavier mediator gives faster dark photons. This script reads
 genA_toMu_muLjMatch_lxy_dR_softPt_acc_pt_absEta (collection lj_vtx_eff_pt_eta) from local runs
@@ -20,14 +24,14 @@ COUNTS is lj_vtx_eff/counts.csv.gz. Writes to OUT:
   closure.txt      summed over the dark photon's pT and |eta| (flow bins included), the counts
                    of every sample against the baseNoLj_noTrigger rows of COUNTS, cell by cell
                    (raises on any difference).
-  eff_pt_eta.csv   eps_LJ per (Lxy bin, M, dark-photon pT bin, |eta| bin), and
+  eff_pt_eta.csv   eps_any per (Lxy bin, M, dark-photon pT bin, |eta| bin), and
   eff_softpt_pt.csv  per (Lxy bin, M, softer-muon pT bin, dark-photon pT bin): both daughters
                    within |eta| < 2.4, dR [0.02, 0.05), Lxy [10, 30) and [30, 100), lifetimes
                    summed (the lifetime does not change the efficiency at fixed Lxy).
-  tests.csv        chi2 of one common eps_LJ across M per cell (lj_vtx_eff_common.test: MIN_N
+  tests.csv        chi2 of one common eps_any across M per cell (lj_vtx_eff_common.test: MIN_N
                    and the expected-count rule), per Lxy bin and cell definition.
   pt_eta.txt       the summary: the tables, the tests, the share of dark photons in cells that
-                   M 200 and M 1000 share, eps_LJ against pT at fixed M, and M 1000's eps_LJ
+                   M 200 and M 1000 share, eps_any against pT at fixed M, and M 1000's eps_any
                    predicted from M 200's efficiency map in the shared cells.
 
 Fixing the dark photon's pT and |eta| leaves the M dependence at 30-100 cm in place (pt_eta.txt).
@@ -128,8 +132,8 @@ def _edge(label):
 
 def eff_table(keys):
     t = S.groupby(keys)[q].sum().reset_index()
-    t["eps_LJ"] = t.n_genA_matched / t.n_genA
-    t["eps_LJ_err"] = np.sqrt(t.eps_LJ * (1 - t.eps_LJ) / t.n_genA)
+    t["eps_any"] = t.n_genA_matched / t.n_genA
+    t["eps_any_err"] = np.sqrt(t.eps_any * (1 - t.eps_any) / t.n_genA)
     return t.sort_values(keys, key=lambda c: c if pd.api.types.is_numeric_dtype(c) else
                          c.map(_edge)).reset_index(drop=True)
 
@@ -149,7 +153,7 @@ CELLS = {"none (Lxy bin only)": [], "softer-muon pT": ["soft_pt_bin"],
          "softer-muon pT, dark-photon pT": ["soft_pt_bin", "genA_pt_bin"]}
 tests, shares = [], []
 for name, keys in CELLS.items():
-    c = test(S, ["lxy_bin"] + keys, "m_med_GeV", "n_genA_matched", "n_genA").assign(eff="eps_LJ")
+    c = test(S, ["lxy_bin"] + keys, "m_med_GeV", "n_genA_matched", "n_genA").assign(eff="eps_any")
     sm = summary(c, ["lxy_bin", "eff"])
     sm.insert(0, "cells_def", name)
     tests.append(sm)
@@ -184,14 +188,14 @@ for name, keys in list(CELLS.items())[1:]:
                              eps_M_err=float(np.sqrt(obs * (1 - obs) / n_m.sum()))))
 PR = pd.DataFrame(pred)
 
-# eps_LJ against the dark photon's pT at fixed M, 30-100 cm: homogeneity across pT bins and the
+# eps_any against the dark photon's pT at fixed M, 30-100 cm: homogeneity across pT bins and the
 # sign of a weighted straight-line slope in the bin index
 trend = []
 for (lx, m), x in Tpt[Tpt.n_genA >= MIN_N].groupby(["lxy_bin", "m_med_GeV"]):
     chi2, ndf, min_exp = homogeneity(x.n_genA_matched.to_numpy(float), x.n_genA.to_numpy(float))
     i = x.genA_pt_bin.map(PT_ORDER).to_numpy(float)
-    w = 1 / np.maximum(x.eps_LJ_err.to_numpy(), 1e-4) ** 2
-    slope = np.polyfit(i, x.eps_LJ.to_numpy(), 1, w=np.sqrt(w))[0] if len(x) > 1 else np.nan
+    w = 1 / np.maximum(x.eps_any_err.to_numpy(), 1e-4) ** 2
+    slope = np.polyfit(i, x.eps_any.to_numpy(), 1, w=np.sqrt(w))[0] if len(x) > 1 else np.nan
     trend.append(dict(lxy_bin=lx, M=m, pt_bins=len(x), chi2=chi2, ndf=ndf, min_expected=min_exp,
                       slope_per_bin=slope))
 TR = pd.DataFrame(trend)
@@ -202,24 +206,24 @@ def block(title, df, cols=None):
     return ["", title] + ["  " + l for l in d.to_string(index=False, float_format="%.4f").splitlines()]
 
 
-EC = ["n_genA", "n_genA_matched", "eps_LJ", "eps_LJ_err"]
-lines = [f"eps_LJ in {SEL}, both daughters within |eta| < 2.4, generated dR {DR}, m_Zd = 1.2 GeV, 4Mu,",
+EC = ["n_genA", "n_genA_matched", "eps_any", "eps_any_err"]
+lines = [f"eps_any in {SEL}, both daughters within |eta| < 2.4, generated dR {DR}, m_Zd = 1.2 GeV, 4Mu,",
          "lifetimes summed per M (M 200: 24, 48 mm; M 500: 9.6, 19 mm; M 1000: 4.8, 9.6 mm).",
-         f"Tests: chi2 of one common eps_LJ across M per cell, groups need >= {MIN_N} dark photons, cells "
+         f"Tests: chi2 of one common eps_any across M per cell, groups need >= {MIN_N} dark photons, cells "
          f"need every group to expect >= {MIN_EXP} passes and failures",
          "(_minN: the first rule alone). Closure against counts.csv.gz: exact (closure.txt)."]
-lines += block("eps_LJ per M:", T0, ["lxy_bin", "m_med_GeV"] + EC)
-lines += block("eps_LJ per M and softer-muon pT bin:", Tsoft, ["lxy_bin", "m_med_GeV", "soft_pt_bin"] + EC)
-lines += block("eps_LJ per M and dark-photon pT bin:", Tpt, ["lxy_bin", "m_med_GeV", "genA_pt_bin"] + EC)
-lines += block("eps_LJ per M, dark-photon pT bin and |eta| bin (eff_pt_eta.csv):", T1)
-lines += block("eps_LJ per M, softer-muon pT bin and dark-photon pT bin (eff_softpt_pt.csv):", T2)
-lines += block("Common eps_LJ across M per cell (tests.csv):", TS,
+lines += block("eps_any per M:", T0, ["lxy_bin", "m_med_GeV"] + EC)
+lines += block("eps_any per M and softer-muon pT bin:", Tsoft, ["lxy_bin", "m_med_GeV", "soft_pt_bin"] + EC)
+lines += block("eps_any per M and dark-photon pT bin:", Tpt, ["lxy_bin", "m_med_GeV", "genA_pt_bin"] + EC)
+lines += block("eps_any per M, dark-photon pT bin and |eta| bin (eff_pt_eta.csv):", T1)
+lines += block("eps_any per M, softer-muon pT bin and dark-photon pT bin (eff_softpt_pt.csv):", T2)
+lines += block("Common eps_any across M per cell (tests.csv):", TS,
                ["cells_def", "lxy_bin", "cells_minN", "ndf_minN", "chi2_ndf_minN", "p_value_minN",
                 "cells_used", "ndf", "chi2_ndf", "p_value"])
 lines += block(f"Share of each M's dark photons in cells where M 200 and M 1000 both have >= {MIN_N}:", SH)
 lines += block("M 200's efficiency map applied to M 500's and M 1000's dark photons, cells where both have "
                f">= {MIN_N}:", PR)
-lines += block("eps_LJ against the dark photon's pT at fixed M (bins with >= "
+lines += block("eps_any against the dark photon's pT at fixed M (bins with >= "
                f"{MIN_N}): chi2 of a constant across pT bins, weighted slope per pT bin:", TR)
 pathlib.Path(f"{OUT}/pt_eta.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

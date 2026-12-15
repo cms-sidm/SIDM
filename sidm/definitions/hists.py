@@ -5982,7 +5982,9 @@ hist_defs = {
     # LJ and vertex efficiency against the generated decay. One entry per genAs_toMu with two
     # children: matched (1) or not (0) to a mu-type LJ within dR < 0.4, against its Lxy, its
     # daughters' dR, the softer daughter's pT and whether both daughters have |eta| < 2.4.
-    # The matched entries are the numerator of the LJ efficiency, all entries its denominator.
+    # All entries are the denominator of the LJ and LJ-plus-vertex efficiencies; the matched entries
+    # count a mu-type LJ of any muon count (the numerators, LJs with >= 2 muons, are booked by
+    # mu_lj_vtxOutcome_muonN_genA_lxy_dR_softPt_acc).
     "genA_toMu_muLjMatch_lxy_dR_softPt_acc": h.Histogram(
         [
             h.Axis(hist.axis.Integer(0, 2, underflow=False, overflow=False,
@@ -6005,7 +6007,7 @@ hist_defs = {
         ],
     ),
     # The histogram above with the dark photon's own generated pT and |eta| added, same entries:
-    # does the dark photon's boost explain the mass dependence of the LJ efficiency at fixed
+    # does the dark photon's boost explain the mass dependence of the matched fraction at fixed
     # daughter dR and softer-daughter pT?
     "genA_toMu_muLjMatch_lxy_dR_softPt_acc_pt_absEta": h.Histogram(
         [

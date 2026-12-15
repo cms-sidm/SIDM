@@ -9,7 +9,7 @@ file in this repository), the reference of the closure check. Writes to OUT:
   counts.csv.gz  one row per (sample, selection, acceptance flag, generated Lxy bin, generated
                  daughter dR bin, softer-daughter pT bin) with any entry:
                  n_genA, n_genA_matched: generated dark photons to muons with two children,
-                   all and those with a mu-type LJ within dR < 0.4 (the LJ efficiency);
+                   all and those with a mu-type LJ of any muon count within dR < 0.4;
                  n_lj_no_vertex, n_lj_chi2_ge5, n_lj_pass, n_lj_other: mu-type LJs with >= 2
                    muons matched to such a dark photon (the dark photon's bins), by vertex
                    outcome. LJs without a matched dark photon are the rows with acceptance
@@ -21,10 +21,10 @@ file in this repository), the reference of the closure check. Writes to OUT:
                  the dark photons of base_ljDisplacementIso_cosAlpha and of baseNoLj, all and
                  matched, within those of baseNoLj_noTrigger (raises otherwise); the LJs within
                  the matched dark photons of the same selection (raises in baseNoLj_noTrigger
-                 and baseNoLj; the full selection's exceptions are listed); and,
-                 reported only, the cells where the full selection holds more dark photons
-                 than baseNoLj (not nested: the full selection has no "DT + CSC hits > 3" on
-                 the PF muons).
+                 and baseNoLj; base_ljDisplacementIso_cosAlpha's exceptions are listed);
+                 and, reported only, the cells where base_ljDisplacementIso_cosAlpha holds
+                 more dark photons than baseNoLj (not nested: base_ljDisplacementIso_cosAlpha
+                 has no "DT + CSC hits > 3" on the PF muons).
   checks_closure.csv, checks_closure_gen_dr.csv, checks_denominator.csv  the per-sample numbers
                  of the closures (the second against vtxGenDr_signal_2018, counts_gen_dr.csv.gz,
                  which ran with the corrected dR_outer as this production did) and of the

@@ -8,7 +8,7 @@ the window for an exponential decay times an efficiency that is flat, or r times
 than in 10-30 cm and flat inside each:
   flat:  P(10-20) = (e10 - e20) / (e10 - e100)
   step:  P(10-20) = (e10 - e20) / ((e10 - e30) + r (e30 - e100)),   e_x = exp(-x / lambda_T)
-r is the full-selection value of the LJ's own sample, (M, lifetime), from
+r is the base_ljDisplacementIso_cosAlpha value of the LJ's own sample, (M, lifetime), from
 ../../lj_vtx_eff/lj_vtx_eff_lxy_slope.py (R_CSV). r is the selected Lxy distribution over the
 generated one in two bins, so the 10-30 cm share is close to closed by construction and is printed
 as the check of the decay model; the 10-20 cm share is the test, and what is left there is the

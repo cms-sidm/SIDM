@@ -1,4 +1,4 @@
-lxy_bin,m_med_GeV,soft_pt_bin,genA_pt_bin,n_genA,n_genA_matched,eps_LJ,eps_LJ_err
+lxy_bin,m_med_GeV,soft_pt_bin,genA_pt_bin,n_genA,n_genA_matched,eps_any,eps_any_err
 "[10, 30)",200,"[0, 10)","[50, 100)",2886,2807,0.972626,0.00303732
 "[10, 30)",200,"[0, 10)","[100, 200)",1134,1095,0.965608,0.00541153
 "[10, 30)",200,"[0, 10)","[200, 300)",1,1,1,0
