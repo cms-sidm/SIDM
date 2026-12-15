@@ -1,12 +1,15 @@
-"""How much of the mass dependence of eps_vtx in Figure A goes with the generated dR.
+"""How much of the mass dependence of the vertex efficiency of >= 2-muon LJs goes with the
+generated dR.
 
 usage: python lj_vtx_eff_vtx_dr.py COUNTS_CSV > vtx_dr.txt
 
 COUNTS_CSV is counts.csv.gz of this folder. As in Figure A: 4Mu, baseNoLj_noTrigger, dark photons
 with both daughters in |eta| < 2.4, but every lifetime sample in full (Figure A keeps each lifetime
-only up to the Lxy bin of its median decay, --lxy-tail 0.5), and
-eps_vtx = n_lj_pass / (n_lj_no_vertex + n_lj_pass + n_lj_chi2_ge5), the matched mu-type LJs with
-two or more muons whose stored vertex has chi2/ndf < 5.
+only up to the Lxy bin of its median decay, --lxy-tail 0.5), and eps_vtx, the vertex efficiency
+of >= 2-muon LJs: n_lj_pass / (n_lj_no_vertex + n_lj_pass + n_lj_chi2_ge5), the share of the
+matched mu-type LJs with two or more muons whose stored vertex has chi2/ndf < 5. This is the
+vertex step alone, conditional on the LJ; Figure A's right column, eps_LJvtx = n_lj_pass /
+n_genA, is eps_LJ times it.
 
 For each m_Zd and range of the generated Lxy, eps_vtx is given per mediator mass M:
 - "all": every LJ of the range;
@@ -38,7 +41,8 @@ def fmt(values):
 t = pd.read_csv(sys.argv[1], dtype={"in_acc": str})
 t = t[(t.selection == "baseNoLj_noTrigger") & (t.in_acc == "1") & (t.final_state == "4Mu")].copy()
 t["den"] = t.n_lj_no_vertex + t.n_lj_pass + t.n_lj_chi2_ge5
-print(f"eps_vtx, 4Mu, baseNoLj_noTrigger, in acceptance; cells with >= {MIN} LJs at every M")
+print(f"eps_vtx (vertex efficiency of >= 2-muon LJs), 4Mu, baseNoLj_noTrigger, in acceptance; "
+      f"cells with >= {MIN} LJs at every M")
 for mzd in sorted(t.m_Zd_GeV.unique()):
     for rname, bins in RANGES.items():
         s = t[(t.m_Zd_GeV == mzd) & t.lxy_bin.isin(bins)]

@@ -271,12 +271,13 @@ AN figures of `lj_vtx_eff/`. Its hist collection `lj_vtx_eff_lxy_dr` holds three
 - `genA_toMu_muLjMatch_lxy_dR_softPt_acc`: one entry per generated dark photon to muons with two
   children, matched or not to a mu-type LJ within dR < 0.4, against its generated Lxy, its
   daughters' dR, the softer daughter's generated pT and whether both daughters have |eta| < 2.4.
-  The matched entries are the numerator of the LJ efficiency and all entries its denominator,
-  so the numerator is a subset of the denominator dark photon by dark photon.
+  All entries are the denominator of both efficiencies of `lj_vtx_eff/`; the matched entries
+  count the dark photons with a mu-type LJ of any muon count.
 - `genA_toMu_nChildren`: children per dark photon, to count the ones the first histogram leaves
   out (none: every dark photon to muons in the 180 samples has two children).
 - `mu_lj_vtxOutcome_muonN_genA_lxy_dR_softPt_acc`: the vertex outcome (no vertex, chi2/ndf >= 5,
-  pass) of every mu-type LJ, its muon count, and the matched dark photon's bins as above.
+  pass) of every mu-type LJ, its muon count, and the matched dark photon's bins as above. Its
+  matched LJs with two or more muons are the numerators of both efficiencies.
 
 It runs three channels, written out in full in `configs/selections_vtxLjEff.yaml`:
 `baseNoLj_noTrigger`, the denominator of every efficiency in `lj_vtx_eff/`, and `baseNoLj`, both
@@ -1696,7 +1697,7 @@ of its LJs), 0.012 +- 0.007 above 2Mu2E.
 
 **PF+DSA LJs within 10 cm** (`decays_within_10cm.py`, `pf_dsa_tracker.py`)
 
-- Of the 1,286,659 mu-type LJs whose dark photon decays within 10 cm (180 samples, full selection;
+- Of the 1,286,659 mu-type LJs whose dark photon decays within 10 cm (180 samples, `base_ljDisplacementIso_cosAlpha`;
   "Collimated pairs" above counts 1,288,870 in `vtxGenDr_signal_2018`, and the 2,211 difference was
   not traced), 1,069,733 are PF+PF with no vertex in 0.060, 190,131 PF+DSA with 0.455 (86,604),
   5,392 DSA+DSA with 0.449, and 21,403 have three or more muons (0.046). The PF+DSA share rises with
@@ -1839,22 +1840,30 @@ the three control scripts, and `excluded_files.csv`.
 
 ### LJ and vertex efficiency against the generated decay (`lj_vtx_eff/`)
 
-The AN figures of the LJ efficiency and the vertex efficiency against the generated Lxy and the
-generated dR of the dark photon's two muons, from `vtxLjEff_signal_2018` (180 samples,
+The AN figures of the LJ efficiency and the LJ-plus-vertex efficiency against the generated Lxy
+and the generated dR of the dark photon's two muons, from `vtxLjEff_signal_2018` (180 samples,
 unweighted). Every efficiency here is in `baseNoLj_noTrigger`, before trigger and LJ selection,
 and for dark photons with both daughters within |eta| < 2.4, unless said otherwise:
 
-- eps_LJ = generated dark photons to muons with a mu-type LJ within dR < 0.4, over all of them;
-- eps_vtx = matched mu-type LJs with >= 2 muons whose stored vertex has chi2/ndf < 5, over all
-  matched mu-type LJs with >= 2 muons ("no vertex" and "chi2/ndf >= 5" are the other outcomes).
+- eps_LJ = generated dark photons to muons with a matched mu-type LJ (dR < 0.4) holding two or
+  more muons (PF muons plus the DSA muons left after the PF-DSA overlap removal), over all of them;
+- eps_LJvtx = those whose matched LJ also has a stored dimuon vertex with chi2/ndf < 5, over all
+  of them.
+
+Both are per generated dark photon, so they compare the two reconstruction criteria directly.
+eps_LJvtx / eps_LJ = eps_vtx is the vertex efficiency of the LJs with two or more muons ("no
+vertex" and "chi2/ndf >= 5" are the other outcomes). The numerators count LJs, each matched to its
+nearest dark photon; no cell has more of them than matched dark photons (Checks).
 
 `baseNoLj_noTrigger` is the PV filter with the object cuts of `selections.yaml` (PF muons with
 `DT + CSC hits > 3`); `baseNoLj` adds the trigger, two muons (PF or DSA) with pT > 26 GeV and
-`all cosAlpha(mu, mu) > -0.99`; `base_ljDisplacementIso_cosAlpha` (the full selection) has the
-same event cuts, no hit cut on PF muons, and the LJ cuts (pT > 30 GeV, |eta| < 2.4; muon LJs
-with >= 2 muons, isolation < 0.1, displaced). eps_LJ counts a matched mu-type LJ with any number
-of muons and eps_vtx only those with two or more, so their product is not the share of dark
-photons with an LJ that passes the vertex cut.
+`all cosAlpha(mu, mu) > -0.99`; `base_ljDisplacementIso_cosAlpha` has the same event cuts, no
+hit cut on PF muons, and the LJ cuts (pT > 30 GeV, |eta| < 2.4; muon LJs with >= 2 muons,
+isolation < 0.1, displaced), but no requirement of two LJs. A one-muon LJ has no vertex and is
+not a candidate of the analysis, whose muon LJs need two or more muons, so neither efficiency
+counts it. Over every sample, the matched LJs with two or more muons per matched dark photon
+(n_lj / n_genA_matched, `tests.txt`) are 0.780 within 10 cm, 0.585 at 30 to 100 cm and 0.349 at
+100 to 300 cm (0.631, 0.431 and 0.169 at M = 1000 GeV).
 
 From the repository root, with `LJEFF_DIR` a local copy of the merged outputs
 (`root://cmseos.fnal.gov//store/group/lpcmetx/SIDM/coffea_outputs/murtazas/vtxLjEff_signal_2018/`)
@@ -1886,13 +1895,14 @@ also writes every drawn point (numerator, denominator, efficiency and interval) 
   did) it is exact in all 180 samples, so the differences are consistent with that correction.
 - Denominator: the generated dark photons to muons equal the events passing
   `baseNoLj_noTrigger` times 2 (4Mu) or 1 (2Mu2E) in every sample, all with two children.
-- Nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell: no cell of `baseNoLj` or of the
-  full selection has more dark photons, or more matched ones, than `baseNoLj_noTrigger`, and in
-  `baseNoLj_noTrigger` and `baseNoLj` no cell has more LJs than matched dark photons (the script
-  raises otherwise). The full selection has 4 such cells, 5 LJs in all, where a dark photon is
-  matched by more than one LJ. The full selection as run is not a subset of `baseNoLj`: it has no
-  "DT + CSC hits > 3" on PF muons, and it holds more dark photons than `baseNoLj` in 7,193 cells,
-  366,355 in all (1.8 %). So the three selections are not successive stages.
+- Nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell: no cell of `baseNoLj` or of
+  `base_ljDisplacementIso_cosAlpha` has more dark photons, or more matched ones, than
+  `baseNoLj_noTrigger`, and in `baseNoLj_noTrigger` and `baseNoLj` no cell has more LJs than
+  matched dark photons (the script raises otherwise). `base_ljDisplacementIso_cosAlpha` has 4
+  such cells, 5 LJs in all, where a dark photon is matched by more than one LJ. As run it is not
+  a subset of `baseNoLj`: it has no "DT + CSC hits > 3" on PF muons, and it holds more dark
+  photons than `baseNoLj` in 7,193 cells, 366,355 in all (1.8 %). So the three selections are
+  not successive stages.
 - A NaN `vtx_chi2` would be filled into the chi2 >= 5 overflow and cannot be counted from the
   merged outputs.
 
@@ -1900,30 +1910,31 @@ also writes every drawn point (numerator, denominator, efficiency and interval) 
 least 20 entries per group and, with the expected-count rule, at least 5 passes and 5 failures
 expected per group; both versions are in the file)
 
-- 2Mu2E against 4Mu at fixed (ctau, Lxy bin): eps_LJ differs at 7 of the 18 (M, m_Zd) points
-  (p < 0.05, chi2/ndf up to 3.08; 8 of 18 and 3.17 with the expected-count rule), eps_vtx at 3
-  (up to 1.91). Figure A draws 4Mu; 2Mu2E stays in the tables.
-- Lifetimes against each other at fixed (final state, M, m_Zd, Lxy bin): chi2/ndf 31.0 for eps_LJ
-  and 6.1 for eps_vtx. Two things make it. The Lxy bins are wide, and inside one bin a longer
+- 2Mu2E against 4Mu at fixed (ctau, Lxy bin): eps_LJ differs at 4 of the 18 (M, m_Zd) points
+  (p < 0.05, chi2/ndf up to 1.95; 3 of 18 and 2.00 with the expected-count rule), eps_LJvtx at 4
+  (up to 1.67). With the Lxy tail cut of Figure A, eps_LJ differs at 5 (up to 2.04) and eps_LJvtx
+  at 1 (1.52), with or without the rule. Figure A draws 4Mu; 2Mu2E stays in the tables.
+- Lifetimes against each other at fixed (final state, M, m_Zd, Lxy bin): chi2/ndf 39.9 for eps_LJ
+  and 22.2 for eps_LJvtx. Two things make it. The Lxy bins are wide, and inside one bin a longer
   lifetime puts more decays at its far edge: keeping each lifetime sample to the Lxy bins up to
   the one that holds its median decay (`lj_vtx_eff_common.keep_bulk`, the `--lxy-tail 0.5` of
-  Figure A, 0.605 to 0.700 of the dark photons per group) gives 3.0 and 1.6. And at a fixed Lxy
+  Figure A, 0.605 to 0.700 of the dark photons per group) gives 5.8 and 3.7. And at a fixed Lxy
   a shorter lifetime selects faster dark photons: with that cut and the dR and softer-muon pT bins
-  in the cells as well it is 1.35 and 1.08 (1.96 and 1.10 with the expected-count rule; 5.2 and
-  1.7 with the finer cells but no cut). Lifetimes still differ at that level, so a curve that
+  in the cells as well it is 1.60 and 1.29 (1.74 and 1.30 with the expected-count rule; 6.1 and
+  3.7 with the finer cells but no cut). Lifetimes still differ at that level, so a curve that
   pools them is a mix, and Figure A cuts each one at its median decay.
 - m_Zd values against each other at fixed (final state, M, Lxy bin, dR bin, softer-muon pT bin),
   lifetimes summed, summarised per mediator mass and Lxy slice (1-10, 10-100, 100-300 cm): they
-  differ in most of the 18 (p < 0.05 in 17 for eps_LJ, chi2/ndf 1.3 to 73; in 15 for eps_vtx,
-  0.5 to 21), but the cells shared by at least two m_Zd values hold only 0.075 to 0.204 of the
-  dark photons (0.004 to 0.150 with the expected-count rule). At fixed dR and softer-muon pT the
-  harder muon's pT still scales with m_Zd^2 (m^2 ~ pT1 pT2 dR^2), so opening angle and momentum
-  cannot be separated with this grid.
+  differ in all 18 (p < 0.05; chi2/ndf 4.4 to 61 for eps_LJ, 2.5 to 49.5 for eps_LJvtx), but
+  the cells shared by at least two m_Zd values hold only 0.075 to 0.204 of the dark photons (0.048
+  to 0.204 for eps_LJ and 0.042 to 0.177 for eps_LJvtx with the expected-count rule). At fixed dR
+  and softer-muon pT the harder muon's pT still scales with m_Zd^2 (m^2 ~ pT1 pT2 dR^2), so opening
+  angle and momentum cannot be separated with this grid.
 
 **Figures** (`lj_vtx_eff_figures.py`; Clopper-Pearson 68 % intervals, a bin drawn only when its
 denominator holds at least 20)
 
-- Figure A (`lj_vtx_eff_vs_lxy`): eps_LJ (left) and eps_vtx (right) against the generated Lxy,
+- Figure A (`lj_vtx_eff_vs_lxy`): eps_LJ (left) and eps_LJvtx (right) against the generated Lxy,
   rows M = 200, 500 and 1000 GeV, one curve per m_Zd, 4Mu, every lifetime sample cut at its
   median decay. The [300, 1000) cm bin has no point after that cut and is left off;
   `lj_vtx_eff_vs_lxy_all_ctau` keeps every bin.
@@ -1933,13 +1944,22 @@ denominator holds at least 20)
 
 How to read Figure A (numbers from `lj_vtx_eff_vs_lxy_values.csv`):
 
-- eps_LJ is above 0.93 up to 30 cm at every mass point and falls beyond: at 30 to 100 cm it is
-  0.896 to 0.904 at 200 GeV, 0.828 to 0.862 at 500 GeV and 0.705 to 0.799 at 1000 GeV, at 100 to
-  300 cm 0.735 to 0.811, 0.605 to 0.724 and 0.482 to 0.615. A lighter dark photon loses more at
-  500 and 1000 GeV, and at 200 GeV beyond 100 cm.
-- eps_vtx is lower for lighter dark photons and for heavier mediators up to 30 cm (below 1 cm, 0.834
-  to 0.910 at 200 GeV and 0.618 to 0.767 at 1000 GeV). At 1.2 GeV that is mostly the opening angle
-  (`vtx_dr.txt`, all lifetimes, in the dR cells with at least 20 LJs at each of the six masses):
+- eps_LJ changes by at most 0.03 up to 3 cm and falls beyond. Within 1 mm it is 0.798 to 0.900
+  at 200 GeV, 0.745 to 0.846 at 500 GeV and 0.554 to 0.695 at 1000 GeV; at 30 to 100 cm 0.535 to
+  0.680, 0.485 to 0.537 and 0.220 to 0.369; at 100 to 300 cm 0.339 to 0.386, 0.137 to 0.263 and
+  0.024 to 0.136. It falls with M at every m_Zd and Lxy bin. Up to 100 cm the 5 GeV curve is the
+  lowest at 200 and 500 GeV (not traced here); at 1000 GeV the 0.25 GeV curve is the lowest at
+  every Lxy; beyond 100 cm at 500 and 1000 GeV eps_LJ rises with m_Zd.
+- eps_LJvtx changes by at most 0.05 up to 3 cm and falls beyond. Within 1 mm it is 0.726 to
+  0.768 at 200 GeV, 0.633 to 0.700 at 500 GeV and 0.353 to 0.524 at 1000 GeV; at 30 to 100 cm
+  0.318 to 0.400, 0.228 to 0.339 and 0.108 to 0.235; at 100 to 300 cm 0.174 to 0.307, 0.060 to
+  0.192 and 0.012 to 0.088. It falls with M at every m_Zd and Lxy bin. Up to 3 cm the 1.2 GeV
+  curve is the highest at every M; from 10 cm on the order is 5, 1.2, 0.25 GeV at every M.
+- The vertex step alone, eps_vtx = eps_LJvtx / eps_LJ (the ratio of the two numerators in
+  `lj_vtx_eff_vs_lxy_values.csv`), is lower for lighter dark photons and for heavier mediators up
+  to 30 cm (below 1 cm, 0.834 to 0.910 at 200 GeV and 0.618 to 0.767 at 1000 GeV). At 1.2 GeV
+  that is mostly the opening angle (`vtx_dr.txt`, all lifetimes, in the dR cells with at least 20
+  LJs at each of the six masses):
   with every mediator mass given the pooled distribution of generated dR, the spread (largest minus
   smallest eps_vtx over the six masses) goes from 0.1126 to 0.0343 below 10 cm and from 0.1380 to
   0.0095 at 10 to 100 cm, on 0.74 and 0.78 of the LJs (over all LJs the spread is 0.1803 and
@@ -1954,36 +1974,41 @@ How to read Figure A (numbers from `lj_vtx_eff_vs_lxy_values.csv`):
   1000 GeV, the no-vertex fraction of DSA-DSA pairs falls with the radius (table 19 there, pattern
   (b) in `fit_failure/`). At 5 GeV and M = 100 to 200 GeV, though, most DSA-DSA pairs without a
   vertex are cut at 15 cm in both final states (0.741 in 4Mu and 0.686 in the wide-pair 2Mu2E set,
-  of the opposite-charge DSA-DSA LJs without a vertex; `lj_distance` above), so the rise in this 4Mu
-  figure is not explained here.
+  of the opposite-charge DSA-DSA LJs without a vertex; `lj_distance` above), so this rise in 4Mu
+  is not explained here. In eps_LJvtx it does not show: the fall of eps_LJ outweighs it.
 
 **Why eps_LJ falls faster beyond 30 cm at large M** (`lj_vtx_eff_lxy_slope.py`, `lxy_slope.txt`;
 `pt_eta_pilot/`)
 
 For m_Zd = 1.2 GeV and generated dR 0.02 to 0.05 (the population of `mass_point_spread/`), with
-eps the dark photons with an LJ in a selection over all dark photons in `baseNoLj_noTrigger`, and
+eps the matched mu-type LJs with two or more muons in a selection over all dark photons in
+`baseNoLj_noTrigger` (in `base_ljDisplacementIso_cosAlpha`, whose LJ cuts require two or more
+muons, the matched dark photons; the two counts agree in every cell used here), and
 r = eps[30, 100) / eps[10, 30), at M = 200, 500, 800 and 1000 GeV:
 
 | | 200 | 500 | 800 | 1000 |
 |---|---|---|---|---|
-| eps_LJ at 10-30 cm | 0.972 | 0.969 | 0.970 | 0.966 |
-| eps_LJ at 30-100 cm | 0.911 | 0.853 | 0.787 | 0.759 |
-| r, `baseNoLj_noTrigger` | 0.938 | 0.881 | 0.812 | 0.786 |
-| r, `baseNoLj` (trigger and event cuts) | 0.879 | 0.769 | 0.712 | 0.637 |
+| eps_LJ at 10-30 cm | 0.835 | 0.723 | 0.654 | 0.627 |
+| eps_LJ at 30-100 cm | 0.675 | 0.480 | 0.367 | 0.338 |
+| r, `baseNoLj_noTrigger` | 0.808 | 0.665 | 0.562 | 0.540 |
+| r, `baseNoLj` (trigger and event cuts) | 0.794 | 0.615 | 0.530 | 0.456 |
 | r, `base_ljDisplacementIso_cosAlpha` | 0.723 | 0.581 | 0.500 | 0.440 |
 
 The three rows of r are each against all dark photons, not successive stages (Checks above).
-The fall gets steeper with M already in the LJ reconstruction. It is not the pooling of
-lifetimes: the longest lifetime alone gives 0.904, 0.829, 0.753 and 0.727 at 30-100 cm, and its
+eps_LJ already falls with M at 10 to 30 cm, and its fall to 30-100 cm gets steeper with M in the
+LJ reconstruction itself. It is not the pooling of lifetimes: the longest lifetime alone gives
+0.839, 0.721, 0.652 and 0.629 at 10-30 cm and 0.657, 0.459, 0.345 and 0.302 at 30-100 cm, and its
 decays sit nearer 30 cm at 1000 GeV than at 200 GeV, which with an efficiency falling in Lxy
-raises the 1000 GeV value, not lowers it. It is not mainly the softer muon's pT: inside
-the 20-50 GeV bin r is still 0.941, 0.871, 0.757 and 0.712, and standardised to one softer-muon
-pT mix the 200-to-1000 spread of r is 0.166 against 0.152 before (in the full selection 0.204
-against 0.283). And it is not
-the dark photon's pT: `pt_eta_pilot/` adds the dark photon's generated pT and |eta| to the
-histogram for six 4Mu samples (M = 200, 500 and 1000 GeV, the two longest lifetimes each, run
-locally; summed over the new axes they close exactly on `counts.csv.gz`). There eps_LJ at 30 to
-100 cm is 0.905, 0.837 and 0.739 at 200, 500 and 1000 GeV; at pT 100 to 200 GeV it is still
+raises the 1000 GeV value, not lowers it. The softer muon's pT accounts for part of it: inside
+the 20-50 GeV bin r is still 0.853, 0.758, 0.619 and 0.601, and standardised to one softer-muon
+pT mix the 200-to-1000 spread of r is 0.185 against 0.268 before (in
+`base_ljDisplacementIso_cosAlpha` 0.204 against 0.283). The pilot below is not eps_LJ: its
+histogram has no muon count, so its efficiency counts a matched mu-type LJ with any number of
+muons. For that efficiency it is not the dark photon's pT either:
+`pt_eta_pilot/` adds the dark photon's generated pT and |eta| to the histogram for six 4Mu
+samples (M = 200, 500 and 1000 GeV, the two longest lifetimes each, run locally; summed over the
+new axes they close exactly on `counts.csv.gz`). There the any-muon efficiency at 30 to 100 cm
+is 0.905, 0.837 and 0.739 at 200, 500 and 1000 GeV; at pT 100 to 200 GeV it is still
 0.906, 0.844 and 0.727, and at fixed M it does not fall with pT (at 1000 GeV it rises from 0.617
 at 50-100 GeV to 0.769 at 200-300 GeV). Nor is it the direction: in the cells of pT and |eta|
 that 200 and 1000 GeV share (0.55 of the 1000 GeV dark photons), the 200 GeV efficiencies

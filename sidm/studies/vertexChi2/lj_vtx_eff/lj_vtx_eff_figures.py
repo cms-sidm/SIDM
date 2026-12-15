@@ -1,13 +1,14 @@
-"""AN figures: LJ efficiency and vertex efficiency against the generated Lxy and dR.
+"""AN figures: LJ efficiency and LJ-plus-vertex efficiency against the generated Lxy and dR.
 
     python sidm/studies/vertexChi2/lj_vtx_eff/lj_vtx_eff_figures.py COUNTS OUTDIR \
         [--final-state pooled|4Mu|2Mu2E] [--lxy-tail Q] [--tag TAG]
 
 COUNTS is counts.csv.gz of lj_vtx_eff_tables.py. Selection baseNoLj_noTrigger, both daughter
-muons within |eta| < 2.4, lifetimes summed per (M, m_Zd). Left column: eps_LJ, the fraction of
-generated dark photons to muons with a mu-type LJ within dR < 0.4. Right column: eps_vtx, the
-fraction of the matched mu-type LJs with >= 2 muons whose stored vertex has chi2/ndf < 5.
-Clopper-Pearson 68% intervals; a bin is drawn only when its denominator holds >= 20.
+muons within |eta| < 2.4, lifetimes summed per (M, m_Zd). Both efficiencies are per generated
+dark photon to muons. Left column: eps_LJ = n_lj / n_genA, the matched mu-type LJs (dR < 0.4)
+with >= 2 muons (PF plus DSA). Right column: eps_LJvtx = n_lj_pass / n_genA, those of them whose
+stored dimuon vertex has chi2/ndf < 5. Clopper-Pearson 68% intervals; a bin is drawn only when
+its denominator n_genA holds >= 20.
 
 --final-state: "pooled" sums 2Mu2E and 4Mu, "4Mu" draws 4Mu only (2Mu2E stays in the tables).
 --lxy-tail Q: drop, per lifetime sample, the generated-Lxy bins beyond the bin where the
@@ -79,9 +80,9 @@ def draw(ax, k, n, x, mzd, dx, bins):
 
 
 def drawable(t, key, bins):
-    """The bins in which some m_Zd has >= MIN_N in either efficiency's denominator."""
-    s = t.groupby(["m_Zd_GeV", key])[["n_genA", "n_lj"]].sum()
-    ok = s[(s.n_genA >= MIN_N) | (s.n_lj >= MIN_N)].index.get_level_values(key)
+    """The bins in which some m_Zd has >= MIN_N in the denominator n_genA of both efficiencies."""
+    s = t.groupby(["m_Zd_GeV", key])[["n_genA"]].sum()
+    ok = s[s.n_genA >= MIN_N].index.get_level_values(key)
     return [b for b in bins if b in set(ok)]
 
 
@@ -89,10 +90,10 @@ def panels(axes_row, t, key, bins):
     x = np.arange(len(bins))
     values = []
     for mzd, dx in zip(MZDS, (-0.15, 0.0, 0.15)):
-        s = t[t.m_Zd_GeV == mzd].groupby(key)[["n_genA_matched", "n_genA", "n_lj_pass",
+        s = t[t.m_Zd_GeV == mzd].groupby(key)[["n_genA", "n_lj_pass",
                                               "n_lj"]].sum().reindex(bins, fill_value=0)
-        for eff, (num, den), ax in (("eps_LJ", ("n_genA_matched", "n_genA"), axes_row[0]),
-                                    ("eps_vtx", ("n_lj_pass", "n_lj"), axes_row[1])):
+        for eff, (num, den), ax in (("eps_LJ", ("n_lj", "n_genA"), axes_row[0]),
+                                    ("eps_LJvtx", ("n_lj_pass", "n_genA"), axes_row[1])):
             values += [dict(efficiency=eff, m_Zd_GeV=mzd, **v)
                        for v in draw(ax, s[num], s[den], x, mzd, dx, bins)]
     for ax in axes_row:
@@ -114,7 +115,7 @@ def figure(t, rows, key, bins, xtitle, row_title):
     for r, (label, row, sub) in enumerate(rows):
         values += [dict(row=row, **v) for v in panels(axes[r], sub, key, bins)]
         axes[r, 0].set_ylabel(r"$\varepsilon_{\mathrm{LJ}}$")
-        axes[r, 1].set_ylabel(r"$\varepsilon_{\mathrm{vtx}}$")
+        axes[r, 1].set_ylabel(r"$\varepsilon_{\mathrm{LJ+vtx}}$")
         for c in range(2):
             # one row in the empty band above 1: the efficiencies stay below it
             axes[r, c].legend(loc="upper left", ncol=3, fontsize=TITLE_FONT,

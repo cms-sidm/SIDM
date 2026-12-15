@@ -1,10 +1,12 @@
-"""Homogeneity tests of the LJ and vertex efficiencies in counts.csv.gz.
+"""Homogeneity tests of the LJ and LJ-plus-vertex efficiencies in counts.csv.gz.
 
     python sidm/studies/vertexChi2/lj_vtx_eff/lj_vtx_eff_tests.py COUNTS OUT [LXY_TAIL]
 
 COUNTS is counts.csv.gz of lj_vtx_eff_tables.py. Selection baseNoLj_noTrigger, both daughters
-within |eta| < 2.4. eps_LJ = n_genA_matched / n_genA; eps_vtx = n_lj_pass / (all outcomes of
-the matched mu-type LJs with >= 2 muons). In every test the statistic is the chi2 of one common
+within |eta| < 2.4. Both efficiencies are per generated dark photon to muons: eps_LJ =
+n_lj / n_genA (n_lj: the matched mu-type LJs with >= 2 muons, all vertex outcomes) and
+eps_LJvtx = n_lj_pass / n_genA (those whose stored vertex has chi2/ndf < 5). In every test the
+statistic is the chi2 of one common
 efficiency across the groups of a cell (binomial, pooled estimate), summed over cells, with
 ndf = sum over cells of (groups - 1) (lj_vtx_eff_common.test and summary). A group enters a cell
 with >= MIN_N entries of the efficiency's denominator; a cell enters the test only if every group
@@ -27,10 +29,12 @@ the cells and ndf the rule drops. Writes to OUT:
   test_fixed_dr_pt.csv  the m_Zd values against each other at fixed (final state, M,
                         generated-Lxy bin, generated dR bin, softer-muon pT bin), lifetimes summed
                         inside a cell (the ctau grids differ between m_Zd values); per (M, Lxy
-                        slice) the chi2/ndf and the dark photons (eps_LJ) or LJs (eps_vtx) in
-                        cells that enter the test (share_in_overlap; _minN: cells where at least
-                        two m_Zd values have >= MIN_N entries).
-  tests.txt             the summaries.
+                        slice) the chi2/ndf and the share of the dark photons in cells that
+                        enter the test (share_in_overlap; _minN: cells where at least two m_Zd
+                        values have >= MIN_N entries).
+  tests.txt             the summaries, after n_lj / n_genA_matched (matched mu-type LJs with
+                        >= 2 muons per matched dark photon) by generated-Lxy range, over every
+                        sample and per mediator mass.
 """
 import os
 import sys
@@ -50,7 +54,7 @@ LXY_SLICES = {"[1, 10)": ["[1, 3)", "[3, 10)"], "[10, 100)": ["[10, 30)", "[30, 
               "[100, 300)": ["[100, 300)"]}
 
 T = load(COUNTS)
-EFFS = {"eps_LJ": ("n_genA_matched", "n_genA"), "eps_vtx": ("n_lj_pass", "n_lj")}
+EFFS = {"eps_LJ": ("n_lj", "n_genA"), "eps_LJvtx": ("n_lj_pass", "n_genA")}
 PRINT = ["eff", "cells_minN", "ndf_minN", "chi2_ndf_minN", "p_value_minN", "cells_used", "ndf",
          "chi2_ndf", "p_value", "cells_dropped", "ndf_dropped"]
 
@@ -83,6 +87,24 @@ lines = [f"Selection {SEL}, both daughters within |eta| < 2.4. A group enters a 
          "entries; a cell enters the test only if every group in it expects",
          f">= {MIN_EXP} passes and >= {MIN_EXP} failures under the pooled efficiency. _minN: the test "
          "with the first rule alone; dropped: cells and ndf the expected-count rule removes.", ""]
+
+# how many matched dark photons have an LJ the efficiencies count: n_lj / n_genA_matched
+RANGES = {"< 10 cm": ["[0, 0.1)", "[0.1, 0.3)", "[0.3, 1)", "[1, 3)", "[3, 10)"],
+          "10-30 cm": ["[10, 30)"], "30-100 cm": ["[30, 100)"], "100-300 cm": ["[100, 300)"]}
+
+
+def lj_share(t):
+    s = t.assign(lxy_range=t.lxy_bin.map({b: r for r, bs in RANGES.items() for b in bs})).groupby(
+        "lxy_range")[["n_lj", "n_genA_matched"]].sum()
+    return (s.n_lj / s.n_genA_matched).reindex(list(RANGES))
+
+
+share = pd.DataFrame({"all": lj_share(T),
+                      **{f"M = {m:g}": lj_share(x) for m, x in T.groupby("m_med_GeV")}}).T
+lines += ["n_lj / n_genA_matched, the matched mu-type LJs with >= 2 muons per matched dark photon, "
+          "by generated Lxy; every sample (both final states, every lifetime), and per M [GeV]:"]
+lines += ["  " + l for l in share.to_string(float_format="%.3f").splitlines()]
+lines.append("")
 
 # final states, at fixed lifetime: both final states must share the ctau grid at every point
 grid = T.groupby(["m_med_GeV", "m_Zd_GeV", "final_state"]).ctau_mm.apply(
@@ -154,7 +176,7 @@ DR = pd.concat(out) if out else pd.DataFrame()
 DR.to_csv(f"{OUT}/test_fixed_dr_pt.csv", index=False, float_format="%.6g")
 lines += ["", "m_Zd values against each other at fixed (final state, M, generated-Lxy bin, generated dR "
           "bin, softer-muon pT bin), lifetimes summed, summarised per Lxy slice; share = dark "
-          "photons (eps_LJ) or LJs (eps_vtx) in the cells of the test over all in that (M, slice):"]
+          "photons in the cells of the test over all in that (M, slice):"]
 lines += ["  " + l for l in totals(pd.concat(mz_cells))]
 lines += table(DR, ["m_med_GeV", "lxy_slice"])
 lines += ["  " + l for l in DR[["m_med_GeV", "lxy_slice", "eff", "share_in_overlap_minN",

@@ -1,4 +1,4 @@
-eps_vtx, 4Mu, baseNoLj_noTrigger, in acceptance; cells with >= 20 LJs at every M
+eps_vtx (vertex efficiency of >= 2-muon LJs), 4Mu, baseNoLj_noTrigger, in acceptance; cells with >= 20 LJs at every M
 
 m_Zd = 0.25 GeV, Lxy < 10 cm; M = 100, 150, 200, 500, 800, 1000 GeV
   all                    0.8599 0.8372 0.8199 0.7186 0.6344 0.5982  spread 0.2617  LJs 4139261
