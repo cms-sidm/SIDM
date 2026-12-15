@@ -1,0 +1,46 @@
+# The trigger efficiency, version 2 (sidm/studies/systematics/trigger_efficiency.md), simulation
+# only: the 96 signal points of the limit grid without the trigger, with trigger_efficiency_signal_v2,
+# the signal by trigger stage (the L1 seeds of the analysis triggers, the paths without the L2-L1
+# matching) and against the dR of its two leading muons in steps of 0.005 below 0.1, reconstructed
+# and generated. Notebooks 13 and 14 read it. The default corrections, as in trigger_eff_v1.
+#
+# The outputs on EOS were made on 2026-12-02 with a fuller version of this config: every background
+# as well, the channels dsa_cr_Z_to_mumu_alone and dsa_cr_JPsi_to_mumu_alone, three more signal
+# histograms and the control-sample histograms of version 2, for studies of where the triggers lose
+# the muons that no correction uses. The histograms the notebooks read are the same.
+#
+# Provenance: the sidecars record 2f81b14 (2026-11-30, from the history before this branch was
+# rewritten), the commit checked out when the chunks were merged. The jobs ran from the uncommitted
+# working tree of the time; the trigger histograms were first committed in 387dd8b (2026-12-10). A
+# re-fill of the signal histograms of two samples with the code of 7f7c509 gives every bin back
+# (review of PR #90, 2026-12-13). Its seed list is the earlier one (hists.TRIGGER_L1_DIMU);
+# trigger_eff_v4 fills the signal again with the seeds of the menu.
+#
+#     python condor/campaign.py trigger_eff_v2 jobs
+#     python condor/campaign.py trigger_eff_v2 submit   # after packaging the code (condor/README.md, section 8)
+#     python condor/campaign.py trigger_eff_v2 status   # then retry --submit / skipped --submit until done
+#     python condor/campaign.py trigger_eff_v2 merge
+
+name: trigger_eff_v2
+chunk_dir: /store/user/$USER/sidm_condor/TriggerEffChunks_v2
+merged_dir: /store/user/$USER/sidm_coffea_outputs/trigger_eff_v2
+
+channels: [SR_2mu2e_noTrigger, SR_4mu_noTrigger]
+hist_collections: [trigger_efficiency_signal_v2]
+# the default list when it ran, as its sidecars record (sidm/configs/corrections.yaml, default)
+corrections: [pileup, l1_prefiring, muon_id, dsa_muon_id, electron_reco, photon_pixel_veto]
+hist_mode: weighted
+
+job_lists:
+  - job_args: job_args_trigger_eff_v2_2mu2e.txt
+    samples_file: samples_lj_reco_cr_2mu2e.txt
+    dataset: llpNanoAOD_v2
+    location_cfg: signal_2mu2e_v10.yaml
+    files_per_job: 25
+    replace_xcache: true
+  - job_args: job_args_trigger_eff_v2_4mu.txt
+    samples_file: samples_lj_reco_cr_4mu.txt
+    dataset: llpNanoAOD_v2
+    location_cfg: signal_4mu_v10.yaml
+    files_per_job: 25
+    replace_xcache: true

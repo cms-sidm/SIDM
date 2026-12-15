@@ -1,0 +1,60 @@
+# Collision data for the EGamma cross-check of the trigger efficiency
+# (sidm/studies/systematics/trigger_efficiency.md, "The EGamma cross-check"): the histograms of
+# trigger_efficiency_egamma, i.e. the Z -> mumu tag and probe and the J/psi -> mumu pairs with the
+# analysis triggers, Mu37_TkMu27, the EGamma reference (hists.TRIGGER_EGAMMA_REFERENCE), the L1
+# seeds of the analysis triggers, the distance of the EGamma trigger objects from the probes and,
+# for Z, the run period (2018A to D, from the run number) as axes. The simulation is campaign
+# trigger_eff_v3; the comparison is 15_trigger_egamma.ipynb.
+#
+# These are the EGamma ntuples of 2018 (llpNanoAOD_v2 in data_egamma_nanoaod.yaml: unskimmed,
+# 34,103 files), whose events fired electron and photon paths. Those share no muon leg and no L1
+# seed with the analysis triggers, so the EGamma reference measures their L1 and HLT stages
+# together, free of the correlation of the muon reference Mu37_TkMu27. The ntuples hold part of
+# 2018D only: their 42 blocks are 42 of the 71 of /EGamma/Run2018D-12Nov2019_UL2018-v8/AOD (DAS,
+# 2026-12-12; 57% of its files, about 30% of the luminosity of 2018), and every Z probe of the
+# data lies in 2018D.
+#
+# Approved data use (2026-12-11, the group's approval relayed by the user): the EGamma cross-check
+# of the trigger efficiency as proposed that day, on the EGamma 2018 ntuples: only the histograms
+# of trigger_efficiency_egamma in the channels trigger_cr_Z_to_mumu_egamma and
+# trigger_cr_JPsi_to_mumu_egamma, read only in the regions judged safe in simulation (campaign
+# trigger_eff_v3, 15_trigger_egamma.ipynb, which writes the safety table to
+# .../trigger_egamma_results/safety.json and reads the data through it), and a format check of
+# the files' branch lists. The signal region stays blind: a probe is kept only if it is alone or
+# its event cannot be in it (objects.egamma_environment), and the cut "no signal-region LJ pair" drops
+# every event whose candidate lepton-jet pair is that of 2mu2e or 4mu at m_LJLJ >= 150 GeV, where
+# regions A to D lie, whatever its trigger, isolation, |dphi| or displacement.
+#
+# Provenance: the sidecars record 7f7c509, the commit checked out when the chunks were merged. The
+# jobs (2026-12-12) ran from the working tree on top of it. What they filled differs from what the
+# commit that adds this config fills only in the l1_seeds axis: the earlier L1 seed list of
+# hists.TRIGGER_L1_DIMU (that of 7f7c509) and the axis label.
+#
+#     python condor/campaign.py trigger_eff_egamma_data_v1 jobs
+#     python condor/campaign.py trigger_eff_egamma_data_v1 submit   # after packaging the code (condor/README.md, section 8)
+#     python condor/campaign.py trigger_eff_egamma_data_v1 status   # then retry --submit / skipped --submit until done
+#     python condor/campaign.py trigger_eff_egamma_data_v1 merge
+#
+# Job size from a test on 21 files spread over 2018 (2026-12-12, 4 files per job): about 23 s of
+# processing per file against 7.5 min of fixed cost per job (the Python environment), and a peak
+# memory of 0.6 to 0.7 GB; the simulation of trigger_eff_v3 (same histograms, 25 files per job)
+# peaked at 1.26 GB. Hence 30 files per job (1,137 jobs of about 20 min) and 2 GB.
+
+name: trigger_eff_egamma_data_v1
+chunk_dir: /store/user/$USER/sidm_condor/TriggerEffEgammaDataChunks_v1
+merged_dir: /store/user/$USER/sidm_coffea_outputs/trigger_eff_egamma_data_v1
+
+channels: [trigger_cr_Z_to_mumu_egamma, trigger_cr_JPsi_to_mumu_egamma]
+hist_collections: [trigger_efficiency_egamma]
+corrections: none
+hist_mode: weighted
+allow_data: true
+request_memory: 2GB
+
+job_lists:
+  - job_args: job_args_trigger_eff_egamma_data_v1.txt
+    samples_file: samples_data_egamma_2018.txt
+    dataset: llpNanoAOD_v2
+    location_cfg: data_egamma_nanoaod.yaml
+    files_per_job: 30
+    replace_xcache: true

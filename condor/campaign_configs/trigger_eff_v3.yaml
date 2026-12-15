@@ -1,0 +1,55 @@
+# The EGamma cross-check of the trigger efficiency (sidm/studies/systematics/trigger_efficiency.md,
+# "The EGamma cross-check"), simulation only, in the 96 signal points of the limit grid and every
+# background, the samples of trigger_eff_v1: the histograms of trigger_efficiency_egamma, i.e. the
+# Z -> mumu tag and probe and the J/psi -> mumu pairs with the analysis triggers, Mu37_TkMu27, the
+# EGamma reference (hists.TRIGGER_EGAMMA_REFERENCE), the L1 seeds of the analysis triggers, the
+# distance of the EGamma trigger objects from the probes and, for Z, the run period (0 in
+# simulation) as axes, in the channels trigger_cr_Z_to_mumu_egamma and
+# trigger_cr_JPsi_to_mumu_egamma, which keep every event of the signal region out. The simulation
+# side of the comparison with the EGamma data (trigger_eff_egamma_data_v1) and, with the signal, the
+# safety check that comes before them (15_trigger_egamma.ipynb). The default corrections of the
+# time, which then included the trigger factors; these do not apply, as the channels have no
+# trigger requirement.
+#
+# Provenance: the sidecars record 7f7c509, the commit checked out when the chunks were merged. The
+# jobs (2026-12-11) ran from the working tree on top of it. What they filled differs from what the
+# commit that adds this config fills only in the l1_seeds axis: the earlier L1 seed list of
+# hists.TRIGGER_L1_DIMU (that of 7f7c509) and the axis label.
+#
+#     python condor/campaign.py trigger_eff_v3 jobs
+#     python condor/campaign.py trigger_eff_v3 submit   # after packaging the code (condor/README.md, section 8)
+#     python condor/campaign.py trigger_eff_v3 status   # then retry --submit / skipped --submit until done
+#     python condor/campaign.py trigger_eff_v3 merge
+
+name: trigger_eff_v3
+chunk_dir: /store/user/$USER/sidm_condor/TriggerEffChunks_v3
+merged_dir: /store/user/$USER/sidm_coffea_outputs/trigger_eff_v3
+
+channels: [trigger_cr_Z_to_mumu_egamma, trigger_cr_JPsi_to_mumu_egamma]
+hist_collections: [trigger_efficiency_egamma]
+# the default list when it ran, as its sidecars record (sidm/configs/corrections.yaml, default)
+corrections: [pileup, l1_prefiring, muon_id, dsa_muon_id, electron_reco, photon_pixel_veto, trigger_sf,
+              trigger_dR, trigger_reference, trigger_displacement]
+hist_mode: weighted
+
+job_lists:
+  - job_args: job_args_trigger_eff_v3_2mu2e.txt
+    samples_file: samples_lj_reco_cr_2mu2e.txt
+    dataset: llpNanoAOD_v2
+    location_cfg: signal_2mu2e_v10.yaml
+    files_per_job: 25
+    replace_xcache: true
+  - job_args: job_args_trigger_eff_v3_4mu.txt
+    samples_file: samples_lj_reco_cr_4mu.txt
+    dataset: llpNanoAOD_v2
+    location_cfg: signal_4mu_v10.yaml
+    files_per_job: 25
+    replace_xcache: true
+  - job_args: job_args_trigger_eff_v3_background.txt
+    samples_file: samples_lj_reco_cr_background.txt
+    dataset: skimmed_llpNanoAOD_v2
+    location_cfg: backgrounds.yaml
+    files_per_job: 25
+    files_per_job_map: files_per_job_corrections.yaml
+    census_skip: backgrounds_skimmed.skip.json
+    replace_xcache: true

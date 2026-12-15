@@ -1,0 +1,81 @@
+# The systematic uncertainties of the signal yield that enter the limits: one entry per
+# datacard nuisance. 03_limits.ipynb turns every entry into log-normal values per signal
+# point and ABCD region, so adding a systematic means adding an entry here and rerunning
+# that notebook. README.md says why each value is what it is.
+#
+# Each entry has exactly one of:
+#   flat:     relative uncertainty, the same for every point and region
+#   syst:     a correction whose <syst>Up and <syst>Down weight categories are on the syst
+#             axis of the campaign's histograms (asymmetric)
+#   variant:  suffix of a histogram filled with a varied input, abcd6d_<channel><variant>
+#             (symmetric, with its sign per region)
+#   per_lj:   relative uncertainty per lepton jet of the type lj_type (muon or egamma), the
+#             same for every point and region; a 2mu2e event has one lepton jet of each type
+#             and a 4mu event two muon-type ones, which shift together
+#   per_point: a table (CSV, on EOS or local) with one row per signal point (column "point"):
+#             the relative uncertainty in its `column`, the same in every region of a point; a
+#             point without a row takes the largest value of the rows with its final state and
+#             m_Zd at the nearest m_B
+
+lumi_13TeV:
+  flat: 0.0083
+CMS_pileup:
+  syst: pileup
+CMS_l1_prefiring:
+  flat: 0.01
+CMS_jet_energy:
+  variant: _iso_up
+# The scale factors of the lepton-jet constituents (sidm/configs/corrections.yaml, applied by
+# default), with the uncertainties of their measurements: the PF-muon Loose ID, the electron
+# reconstruction and the photon pixel-seed veto (POG), and the DSA muon (this study,
+# 10_dsa_prompt_data.ipynb). They are measured on prompt objects; the lepton-jet terms below
+# cover what the corrections per constituent leave (lj_reco_efficiency.md, step 3).
+CMS_eff_m_id:
+  syst: muon_id
+CMS_eff_m_dsa:
+  syst: dsa_muon_id
+CMS_eff_e_reco:
+  syst: electron_reco
+CMS_eff_g_pixelveto:
+  syst: photon_pixel_veto
+# What the corrections per constituent leave: the lepton-jet clustering, the lepton-jet cuts and
+# the identifications without a scale factor (12_lj_corrected_closure.ipynb, section 5). Per
+# lepton-jet type, max(|1 - r|, sigma_r) of the data/simulation ratio r in the control samples with
+# every scale factor applied: the muon type the larger of its PF-muon (J/psi above 50 GeV) and
+# DSA-muon (J/psi pairs with two DSA muons) regimes, the egamma type FSR photons above 30 GeV. The
+# egamma type takes the closure with MadGraph+Pythia Drell-Yan, the most representative of the
+# signal simulation; MiNNLO+PHOTOS gives 0.973 +- 0.026 (2.7%), within it (notebook 12, section 3.1).
+CMS_ljreco_mu:
+  per_lj: 0.017
+  lj_type: muon
+CMS_ljreco_egm:
+  per_lj: 0.044
+  lj_type: egamma
+# The efficiency of the analysis triggers (sidm/configs/corrections.yaml, trigger_*, applied by
+# default; trigger_efficiency.md, adopted 2026-12-08). The statistical uncertainty of the factors
+# (every bin shifted together, which is conservative: the bins are independent measurements), the
+# dR dependence of the 2mu2e factor, the reference trigger and the EXO-21-006 displacement rule are
+# variations of the event weight. The L1 stage is per signal point: f / (1 - f), f the share of the
+# selected signal with no L1 muon seed of either kind (14_trigger_corrections.ipynb, section 6),
+# which the reference sample of the factors, all with a single-muon seed, cannot contain (the
+# factors measure the second L1 muon and the HLT) and the triggered events, all seeded, cannot
+# carry as a weight. f was counted with an earlier seed list (trigger_efficiency.md, "The L1 seeds
+# of the analysis triggers"). It is measured on
+# the 96 points of the limit grid; the other points take the largest value of their final state
+# and m_Zd at the nearest m_B: it varies by at most 1.5 percentage points with the lifetime, and
+# grows with m_B, so at m_B = 100 and 150 GeV the value of 200 GeV overestimates it.
+# Like every entry, each has one name in the 2mu2e and the 4mu cards. CMS_trigger_stat and
+# CMS_trigger_ref come from independent measurements in the two (the J/psi pairs for 2mu2e, the Z
+# probes for 4mu); no card combines the two final states, and a combined fit would need a name per
+# final state for these two.
+CMS_trigger_stat:
+  syst: trigger_sf
+CMS_trigger_dR:
+  syst: trigger_dR
+CMS_trigger_ref:
+  syst: trigger_reference
+CMS_trigger_d0:
+  syst: trigger_displacement
+CMS_trigger_l1:
+  per_point: /store/user/scampbel/sidm_coffea_outputs/trigger_corrections_results/trigger_sf_signal.csv
+  column: L1

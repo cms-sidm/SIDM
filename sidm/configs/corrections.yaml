@@ -19,6 +19,10 @@
 #                 objects if the event cuts read them, otherwise the
 #                 lepton-jet constituents in `collection` if the event cuts
 #                 read lepton jets, otherwise none
+#   kind: trigger one factor per event of the channels whose event cuts include
+#                 `event_cut`, from the event's candidate pair of lepton jets and
+#                 its generated displacement (hists.trigger_sf_inputs); each input
+#                 of the correction is taken by its name
 # Entries of kind `tool` are not applied by the processor; they configure the
 # jet and b-tagging helpers in sidm/tools/corrections.py.
 #
@@ -32,13 +36,23 @@
 
 json_root: /cvmfs/cms-griddata.cern.ch/cat/metadata
 
-# What SidmProcessor applies by default (corrections=True)
+# What SidmProcessor applies by default (corrections=True). The list changes over time: a campaign
+# config that has run names the list it ran with (its sidecars record it), so that a rerun
+# reproduces it. The four trigger_* corrections are the signal's trigger factors: any channel whose
+# event cuts include "pass triggers" gets them, simulated background and control samples included,
+# trigger_sf, trigger_dR and trigger_reference once a candidate pair of lepton jets forms and
+# trigger_displacement whenever the event holds generated dark-photon muons.
 default:
   - pileup
   - l1_prefiring
   - muon_id
+  - dsa_muon_id
   - electron_reco
   - photon_pixel_veto
+  - trigger_sf
+  - trigger_dR
+  - trigger_reference
+  - trigger_displacement
 
 '2018':
   campaign: Run2-2018-UL-NanoAODv9
@@ -88,6 +102,29 @@ default:
       resonance decays. Lepton-jet muons are often displaced (the SR requires
       at most 2 pixel hits) and within dR < 0.1 of another muon, where the
       efficiency is not measured.
+
+  dsa_muon_id:
+    kind: object
+    collection: dsaMuons
+    cut_object: dsaMuons
+    # Our own measurement (sidm/data/corrections): the reconstruction and selection of a DSA
+    # muon for a muon, applied where a channel selects DSA muons with the displaced ID
+    working_points:
+      displaced ID:
+        - {file: sidm/data/corrections/dsa_muon_sf_2018.json, correction: DSA_muon_reco_ID_SF}
+    variations: {nominal: sf, up: sfup, down: sfdown}
+    max_abs_eta: 2.4
+    validity: approximate
+    note: >-
+      Measured by the analysis (sidm/studies/systematics, 10_dsa_prompt_data.ipynb): the
+      fraction of prompt muons from Z -> mumu with a DSA muon passing the lepton-jet source cuts
+      (pT > 10 GeV, |eta| < 2.4, displaced ID, eta-phi veto), in the unskimmed DoubleMuon data of
+      2018C with HLT_Mu37_TkMu27 against Drell-Yan simulation, in bins of the muon pT and |eta|,
+      and evaluated at the DSA muon's own pT and |eta|. Data/simulation is 0.76 to 0.89. Prompt
+      muons test the displaced ID, which has no impact-parameter cut; its dependence on the
+      displacement is not measured. A DSA muon above 200 GeV takes the last bin (clamp). Up and
+      down: the statistical uncertainty and the largest change with the trigger (the analysis
+      triggers, IsoMu24) or the probe ID (tight), in quadrature.
 
   electron_reco:
     kind: object
@@ -154,6 +191,69 @@ default:
       dark photons decay beyond the pixel detector and leave no pixel hits of
       their own, as an unconverted photon does. Its quoted uncertainty is for
       real photons.
+
+  # The efficiency of the analysis triggers (pass triggers), our own measurement
+  # (sidm/studies/systematics, trigger_efficiency.md and 14_trigger_corrections.ipynb, adopted
+  # 2026-12-08), as four factors of the event weight so that each uncertainty has its own
+  # variation. The L1 stage has no factor: its uncertainty is per signal point
+  # (sidm/studies/systematics/systematics.yaml).
+  trigger_sf:
+    kind: trigger
+    event_cut: pass triggers
+    file: sidm/data/corrections/trigger_sf_2018.json
+    correction: trigger_sf
+    variations: {nominal: nominal, up: up, down: down}
+    validity: approximate
+    note: >-
+      Data/simulation of the efficiency of the analysis triggers given HLT_Mu37_TkMu27, in the
+      DoubleMuon data of 2018C (serving all of 2018), after the sideband subtraction. A pair of
+      two muon-type lepton jets (4mu) takes the Z -> mumu map at the |eta| of the two, 0.84 to
+      0.97, measured with separated prompt muons; a pair of one muon-type and one egamma-type
+      lepton jet (2mu2e) the J/psi -> mumu factor at the |eta| of the muon-type one, 0.39 to
+      0.90, measured from dR = 0.03 to 0.12 between the muons and applied below 0.03 too, where
+      most 2mu2e signal at m_Zd = 0.25 and 1.2 GeV lies; any other event 1. The factors measure
+      the second L1 muon and the HLT (the reference's seeds, L1_SingleMu22 and L1_SingleMu25, do
+      not seed the analysis triggers; events with no L1 muon seed are the CMS_trigger_l1
+      uncertainty). Up and down: the statistical uncertainty, every bin shifted together.
+
+  trigger_dR:
+    kind: trigger
+    event_cut: pass triggers
+    file: sidm/data/corrections/trigger_sf_2018.json
+    correction: trigger_dR
+    variations: {nominal: nominal, up: up, down: down}
+    validity: approximate
+    note: >-
+      The dR dependence of the 2mu2e trigger factor, half the range of the J/psi ratio from
+      dR = 0.03 to 0.12 (10 to 23%): a factor of 1 whose up and down shift the 2mu2e factor by
+      it; 1 for a 4mu pair.
+
+  trigger_reference:
+    kind: trigger
+    event_cut: pass triggers
+    file: sidm/data/corrections/trigger_sf_2018.json
+    correction: trigger_reference
+    variations: {nominal: nominal, up: up, down: down}
+    validity: approximate
+    note: >-
+      The uncertainty from the reference trigger: max(|1 - alpha|, sigma_alpha), alpha the
+      efficiency given HLT_Mu37_TkMu27 over that without it in simulation (Drell-Yan for 4mu,
+      J/psi for 2mu2e), per bin; a factor of 1 with up and down 1 +- it.
+
+  trigger_displacement:
+    kind: trigger
+    event_cut: pass triggers
+    file: sidm/data/corrections/trigger_sf_2018.json
+    correction: trigger_displacement
+    variations: {nominal: nominal, up: up, down: down}
+    validity: approximate
+    note: >-
+      The trigger efficiency of displaced muons from EXO-21-006 (arXiv:2205.08582, section 6,
+      cosmic muons): per muon 0.99 (0.96) at d0 = 10 (100) cm with 10% (35%) uncertainty,
+      linear in d0 from none at 0 and constant beyond 100 cm, a rule the paper leaves open.
+      Both trigger muons are taken at the event's largest generated |d0| of the muons of the
+      dark photons, an upper estimate: the factor c^2, up and down c^2 (1 +- 2u). 1 without
+      dark photons.
 
   # --- helpers only, not applied by the processor ---
 

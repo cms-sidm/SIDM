@@ -310,7 +310,8 @@ class Corrections:
         unknown = [n for n in self.names if n not in self.config]
         if unknown:
             raise KeyError(f"corrections {unknown} are not configured for {self.year} in {cfg}")
-        helpers = [n for n in self.names if self.config[n]["kind"] not in ("event", "object")]
+        helpers = [n for n in self.names
+                   if self.config[n]["kind"] not in ("event", "object", "trigger")]
         if helpers:
             raise ValueError(f"{helpers} are helpers, not event weights, and cannot be applied "
                              "by the processor")
@@ -477,6 +478,32 @@ class Corrections:
             barrel = np.asarray(ak.values_astype(objs.isScEtaEB, bool))
             values["HasPixBin"] = values["CSEVBin"] = np.where(barrel, "EBInc", "EEInc")
         return values
+
+    # --- trigger corrections -----------------------------------------------
+
+    def trigger_corrections(self, evt_cuts):
+        """The trigger corrections (kind trigger) that apply in a channel: those whose event_cut
+        is among the channel's event cuts (SidmProcessor.build_cuts)"""
+        return [name for name in self.names if self.config[name]["kind"] == "trigger"
+                and self.config[name]["event_cut"] in evt_cuts]
+
+    def add_trigger_weights(self, weights, inputs, names):
+        """Multiply in the trigger corrections of one channel, each evaluated per event
+
+        inputs is {input name: numpy array, one value per event}
+        (hists.trigger_sf_inputs); each input of a correction is taken by its name, and
+        ValType picks the variation.
+        """
+        for name in names:
+            entry = self.config[name]
+            corr = self.correction(entry["file"], entry["correction"])
+            missing = [v.name for v in corr.inputs if v.name != "ValType" and v.name not in inputs]
+            if missing:
+                raise KeyError(f"{name}: no values for the inputs {missing} of {entry['correction']}")
+            weights.add(name, *[
+                _evaluate_numpy(corr, [entry["variations"][which] if v.name == "ValType"
+                                       else inputs[v.name] for v in corr.inputs])
+                for which in ("nominal", "up", "down")])
 
     # --- jet and b-tagging helpers (not applied by the processor) -----------
 
