@@ -1,0 +1,3 @@
+T24I: events 7900; missing paths []; (a) 346 = 0.0438; (b) 418 = 0.0529; (c) 3684 = 0.4663
+data2024G_Muon1: events 10000; missing paths []; (a) 448 = 0.0448; (b) 531 = 0.0531; (c) 5193 = 0.5193
+DYto2Mu_MLL50to130: events 5000; missing paths []; (a) 1487 = 0.2974 (weight sum 0.3213); (b) 1706 = 0.3412 (weight sum 0.3684); (c) 2974 = 0.5948 (weight sum 0.6316)

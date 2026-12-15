@@ -1,0 +1,41 @@
+# miniaod_pilot: 9 jobs of chain_job_miniaod_pilot.sh in mode TEST=3, era 2024 (MINIAODSIM, EXONanoAOD and the
+# SIDM ntuple made from the MINIAODSIM in the same job, under run3_samplegen/miniaod_pilot/2024/<NAME>/). Resources and
+# container of production/prod_v2_2024.sub. Submit from a directory holding this file, chain_job_miniaod_pilot.sh,
+# cmssw_area.tgz (make_tarball.sh) and sidmnano_production_ws20_cfg.py (make_nano_job.py), with logs/, cksum/ and
+# faillog/ created (README.md).
+universe   = vanilla
+executable = chain_job_miniaod_pilot.sh
+ERA = 2024
+arguments  = $(MBs) $(MDp) $(CHAN) $(CTAU) $(ERA) $(NEV) $(JOBIDX) 3
+CKSUM   = $(NAME)_$(ERA)_$(JOBIDX).cksum
+FAILLOG = $(NAME)_$(ERA)_$(JOBIDX).faillog.gz
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files = cmssw_area.tgz, sidmnano_production_ws20_cfg.py
+output = logs/$(CHAN)_$(MBs)_$(MDp)_$(CTAU)_$(JOBIDX).$(Cluster).out
+error  = logs/$(CHAN)_$(MBs)_$(MDp)_$(CTAU)_$(JOBIDX).$(Cluster).err
+log    = logs/s5.$(Cluster).log
+transfer_output_files = $(CKSUM),$(FAILLOG)
+transfer_output_remaps = "$(CKSUM) = cksum/$(CKSUM); $(FAILLOG) = faillog/$(FAILLOG)"
+request_cpus   = 4
+request_memory = 9500MB
+# as prod_v2_2024.sub: the unpacked producer area adds about 12 MB, the kept MINIAODSIM and the ntuple about
+# 0.14 MB per event
+request_disk   = 4GB
+x509userproxy  = $ENV(X509_USER_PROXY)
+max_retries    = 2
+priority       = 15
++ApptainerImage = "/cvmfs/singularity.opensciencegrid.org/cmssw/cms:rhel8"
++SIDMCampaign = "miniaod_pilot"
++SIDMEra = "$(ERA)"
+queue MBs MDp CHAN CTAU NEV JOBIDX NAME from (
+  500 0.25 4Mu 0.4 500 p000 SIDM_BsTo2DpTo4Mu_MBs-500_MDp-0p25_ctau-0p4
+  500 0.25 4Mu 0.4 500 p001 SIDM_BsTo2DpTo4Mu_MBs-500_MDp-0p25_ctau-0p4
+  500 0.25 4Mu 0.4 1000 p010 SIDM_BsTo2DpTo4Mu_MBs-500_MDp-0p25_ctau-0p4
+  200 5.0 4Mu 20.0 500 p000 SIDM_BsTo2DpTo4Mu_MBs-200_MDp-5p0_ctau-20p0
+  200 5.0 4Mu 20.0 500 p001 SIDM_BsTo2DpTo4Mu_MBs-200_MDp-5p0_ctau-20p0
+  1000 0.25 2Mu2E 0.2 500 p000 SIDM_BsTo2DpTo2Mu2E_MBs-1000_MDp-0p25_ctau-0p2
+  1000 0.25 2Mu2E 0.2 500 p001 SIDM_BsTo2DpTo2Mu2E_MBs-1000_MDp-0p25_ctau-0p2
+  200 1.2 2Mu2E 4.8 500 p000 SIDM_BsTo2DpTo2Mu2E_MBs-200_MDp-1p2_ctau-4p8
+  200 1.2 2Mu2E 4.8 500 p001 SIDM_BsTo2DpTo2Mu2E_MBs-200_MDp-1p2_ctau-4p8
+)
