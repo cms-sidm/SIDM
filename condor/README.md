@@ -932,6 +932,13 @@ python condor/campaign.py my_study_v1 skipped --submit
 python condor/campaign.py my_study_v1 merge      # into merged_dir, with .meta.yaml sidecars
 ```
 
+`retry` leaves the chunks that need a human alone: a deterministic python error, and a chunk
+removed with `condor_rm`. To resubmit the removed ones, once that is decided, run
+`retry --include-removed --submit`; the finished chunks are not rerun. A chunk that failed on the same
+input file in every attempt is taken for an unreadable file, which `retry` drops and records in
+the campaign's `bad_files.txt`, even without `--submit`. When the failures came from a code bug
+since fixed, remove those entries and run `retry --keep-files --submit`.
+
 Each value of the config goes to the jobs as one argument of `run_job.sh`, so names and
 paths may not contain spaces or quotes; `campaign.py` refuses a config that has them, and
 channels that its selections file does not define.
@@ -947,7 +954,9 @@ What it takes care of, from the lessons of the corrections campaign:
   confirmed missing on EOS, and submits it with `--submit`; chunks killed for memory get
   `oom_memory`. A file that failed in every run of its job, at least twice, is dropped and
   recorded in `condor/campaigns/<name>/bad_files.txt`. Chunks that need a human (a
-  `CODE_BUG`, a manual `condor_rm`) are listed instead.
+  `CODE_BUG`, a manual `condor_rm`) are listed instead. Once you decide to resubmit chunks you
+  removed with `condor_rm`, `retry --include-removed --submit` takes them too, without
+  rerunning the chunks that finished.
 - **Skipped files.** coffea skips an input file it cannot read (`skipbadfiles=True`), so a
   chunk can finish without some of its files. `skipped` compares what each finished chunk
   processed with its filelist and resubmits the missing files as extra chunks; a file

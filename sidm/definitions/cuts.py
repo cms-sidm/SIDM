@@ -4,7 +4,7 @@
 import awkward as ak
 import numpy as np
 # local
-from sidm.definitions.objects import derived_objs
+from sidm.definitions.objects import derived_objs, SR_MASS_FLOOR
 from sidm.tools.utilities import dR, lxy, rho, check_bits, returnBitMapTArrayPhoton, dR_outer, cosAlpha, nearest_lj_index
 
 obj_cut_defs = {
@@ -409,6 +409,27 @@ evt_cut_defs = {
     "= 2 muLJs": lambda objs: (ak.num(objs["mu_ljs"]) == 2) & (ak.num(objs["egm_ljs"]) == 0),
     "60 <= inv(Mu_0, Mu_1) <= 120": lambda objs : ((objs["muons"][:,:2].sum().mass) <= 120) &  ((objs["muons"][:,:2].sum().mass) >= 60),
     "n_mu == 2": lambda objs : ak.num(objs["muons"]) == 2,
+    # the lepton-jet control samples (sidm/studies/systematics/lj_reco_efficiency.md); "probe"
+    # in the name makes SidmProcessor load the uncut photon and muon collections
+    ">=1 Z->mumugamma probe photon": lambda objs: ak.num(derived_objs["zmmg_probe_photons"](objs)) >= 1,
+    ">=1 J/psi probe dimuon": lambda objs: ak.num(derived_objs["jpsi_probe_dimuons"](objs)) >= 1,
+    # the same probes without another lepton jet (objects._alone), so no event of the signal
+    # region enters: the versions a data campaign reads
+    ">=1 Z->mumugamma probe photon alone": lambda objs: ak.num(derived_objs["zmmg_probe_photons"](objs, True)) >= 1,
+    ">=1 J/psi probe dimuon alone": lambda objs: ak.num(derived_objs["jpsi_probe_dimuons"](objs, True)) >= 1,
+    # the prompt muons of the DSA-muon reconstruction study (objects.dsa_probe_muons)
+    ">=1 Z->mumu DSA probe muon alone": lambda objs: ak.num(derived_objs["dsa_probe_muons"](objs, True)) >= 1,
+    # the probes of the trigger study for the EGamma reference: an egamma-type lepton jet allowed,
+    # no event of the signal region (objects.egamma_environment)
+    ">=1 Z->mumu probe muon, EGamma reference": lambda objs: ak.num(derived_objs["dsa_probe_muons_egamma"](objs)) >= 1,
+    ">=1 J/psi probe dimuon, EGamma reference": lambda objs: ak.num(derived_objs["jpsi_probe_dimuons_egamma"](objs)) >= 1,
+    # blinding for channels that read data near the signal selection: no event whose candidate
+    # lepton-jet pair (objects.add_lj_candidates) is that of 2mu2e or 4mu at m_LJLJ >= 150 GeV,
+    # where every region of the signal plane, A to D, lies, whatever its trigger, isolation,
+    # |dphi| or displacement
+    "no signal-region LJ pair": lambda objs: ~(
+        (evt_cut_defs["4mu"](objs) | evt_cut_defs["2mu2e"](objs))
+        & (ak.fill_none(objs["candidate_ljs"][:, :2].sum().mass, 0.0) >= SR_MASS_FLOOR)),
     "n_dsa >= 2": lambda objs : ak.num(objs["dsaMuons"]) >= 2,
     "n_bjet == 2": lambda objs : ak.num(objs["bjets"]) == 2,
     "n_jet == 2": lambda objs : ak.num(objs["jets"]) == 2,

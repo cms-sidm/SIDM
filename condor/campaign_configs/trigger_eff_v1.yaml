@@ -1,0 +1,53 @@
+# The trigger efficiency (sidm/studies/systematics/trigger_efficiency.md), simulation only, in the
+# 96 signal points of the limit grid and every background, the samples of lj_reco_cr_v3:
+# - trigger_efficiency_signal, the signal without the trigger (channels SR_2mu2e_noTrigger and
+#   SR_4mu_noTrigger: the channels of the limits less the trigger) against its two leading
+#   lepton-jet muons and its generated displacement: where the analysis triggers lose the signal;
+# - trigger_efficiency_control, Z -> mumu (tag and probe) and J/psi -> mumu (collimated pairs)
+#   against the reference trigger Mu37_TkMu27 (channels dsa_cr_*, which have no trigger): the
+#   simulation side of the data/simulation comparison, and, with the signal, the safety check
+#   that comes before any data.
+# The default corrections of the time, which then included dsa_muon_id.
+#
+# Provenance: the sidecars record 2f81b14 (2026-11-30, from the history before this branch was
+# rewritten), the commit checked out when the chunks were merged. The jobs ran from the uncommitted
+# working tree of the time; the trigger histograms were first committed in 387dd8b (2026-12-10). A
+# re-fill of some samples with the code of 7f7c509 gives every bin back (review of PR #90,
+# 2026-12-13).
+#
+#     python condor/campaign.py trigger_eff_v1 jobs
+#     python condor/campaign.py trigger_eff_v1 submit   # after packaging the code (condor/README.md, section 8)
+#     python condor/campaign.py trigger_eff_v1 status   # then retry --submit / skipped --submit until done
+#     python condor/campaign.py trigger_eff_v1 merge
+
+name: trigger_eff_v1
+chunk_dir: /store/user/$USER/sidm_condor/TriggerEffChunks_v1
+merged_dir: /store/user/$USER/sidm_coffea_outputs/trigger_eff_v1
+
+channels: [SR_2mu2e_noTrigger, SR_4mu_noTrigger, dsa_cr_Z_to_mumu_alone, dsa_cr_JPsi_to_mumu_alone]
+hist_collections: [trigger_efficiency_signal, trigger_efficiency_control]
+# the default list when it ran, as its sidecars record (sidm/configs/corrections.yaml, default)
+corrections: [pileup, l1_prefiring, muon_id, dsa_muon_id, electron_reco, photon_pixel_veto]
+hist_mode: weighted
+
+job_lists:
+  - job_args: job_args_trigger_eff_v1_2mu2e.txt
+    samples_file: samples_lj_reco_cr_2mu2e.txt
+    dataset: llpNanoAOD_v2
+    location_cfg: signal_2mu2e_v10.yaml
+    files_per_job: 25
+    replace_xcache: true
+  - job_args: job_args_trigger_eff_v1_4mu.txt
+    samples_file: samples_lj_reco_cr_4mu.txt
+    dataset: llpNanoAOD_v2
+    location_cfg: signal_4mu_v10.yaml
+    files_per_job: 25
+    replace_xcache: true
+  - job_args: job_args_trigger_eff_v1_background.txt
+    samples_file: samples_lj_reco_cr_background.txt
+    dataset: skimmed_llpNanoAOD_v2
+    location_cfg: backgrounds.yaml
+    files_per_job: 25
+    files_per_job_map: files_per_job_corrections.yaml
+    census_skip: backgrounds_skimmed.skip.json
+    replace_xcache: true

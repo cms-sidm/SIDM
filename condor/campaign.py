@@ -9,7 +9,7 @@ instead of a script. Run from the repository root:
     python condor/campaign.py CONFIG jobs [--force]
     python condor/campaign.py CONFIG submit [--job-list FILE]
     python condor/campaign.py CONFIG status [--stat-missing]
-    python condor/campaign.py CONFIG retry [--submit]
+    python condor/campaign.py CONFIG retry [--submit] [--include-removed] [--keep-files]
     python condor/campaign.py CONFIG skipped [--submit]
     python condor/campaign.py CONFIG merge [--samples a,b,...] [--remerge] [--partial]
 
@@ -31,7 +31,8 @@ retry    writes a job list of the chunks that failed, with the input files that 
          for memory get oom_memory. A file that failed in every execution of its job,
          at least twice, is dropped and recorded in bad_files.txt. Chunks that need a
          human (a deterministic python error, a manual condor_rm) are listed, not
-         retried.
+         retried; --include-removed also retries the chunks removed by condor_rm, once
+         a human has decided to resubmit them.
 skipped  finds the input files that finished chunks did not process (coffea runs
          with skipbadfiles=True, so an unreadable file is skipped, not fatal) and
          writes extra chunks of just those files, so a file that failed for a
@@ -95,7 +96,7 @@ DEFAULTS = {
 }
 JOB_LIST_REQUIRED = ("job_args", "samples_file", "dataset", "location_cfg")
 JOB_LIST_DEFAULTS = {"files_per_job": 1, "files_per_job_map": None, "replace_xcache": False,
-                     "census_skip": None, "max_files": None}
+                     "census_skip": None, "max_files": None, "file_stride": None}
 
 
 def _plain(value, key):
@@ -243,6 +244,8 @@ class Campaign:
                "--job-args", os.path.join("condor", spec["job_args"])]
         if spec["files_per_job_map"]:
             cmd += ["--files-per-job-map", os.path.join("condor", spec["files_per_job_map"])]
+        if spec["file_stride"]:
+            cmd += ["--file-stride", str(spec["file_stride"])]
         if self.max_files_per_job:
             cmd += ["--max-files-per-job", str(self.max_files_per_job)]
         if spec["replace_xcache"]:
@@ -470,6 +473,20 @@ def cmd_status(camp, args):
             print(f"  {r.key:45s} {r.state:18s} {r.reason[:110]}")
 
 
+def retryable(result, include_removed=False):
+    """Whether retry resubmits a failed chunk: those the reconciliation marks auto-retryable,
+    and with include_removed also those removed by hand with condor_rm, which only a human can
+    decide to resubmit"""
+    return result.auto_retryable or (include_removed and result.state == cl.REMOVED)
+
+
+def file_to_drop(result, keep_files=False):
+    """The input file retry drops from a failed chunk as unreadable (failing_file), none with
+    keep_files: a chunk that failed on the same file in every attempt because of a code bug, since
+    fixed, keeps its file"""
+    return None if keep_files else failing_file(result)
+
+
 def cmd_retry(camp, args):
     """Job list of the failed chunks, with the inputs confirmed missing dropped"""
     results = reconcile_all(camp, stat_missing=True)
@@ -480,12 +497,12 @@ def cmd_retry(camp, args):
     bad_path = os.path.join(camp.state_dir, "bad_files.txt")
     rows, rows_oom, human = [], [], []
     for r in failed:
-        if not r.auto_retryable:
+        if not retryable(r, args.include_removed):
             human.append(r)
             continue
         files = cl.read_filelist(os.path.join(CONDOR, specs[r.key].filelist))
         bad = set(r.offending_root_files) if r.state == cl.MISSING_ROOT_FILE else set()
-        unreadable = failing_file(r)
+        unreadable = file_to_drop(r, args.keep_files)
         if unreadable:
             bad.add(unreadable)
             os.makedirs(camp.state_dir, exist_ok=True)
@@ -727,6 +744,11 @@ def build_parser():
     st.set_defaults(func=cmd_status)
     rt = sub.add_parser("retry", help="job list of the failed chunks")
     rt.add_argument("--submit", action="store_true")
+    rt.add_argument("--keep-files", action="store_true",
+                    help="keep the files of chunks that failed on the same file in every attempt "
+                         "(a code bug since fixed) instead of dropping them as unreadable")
+    rt.add_argument("--include-removed", action="store_true",
+                    help="also retry the chunks removed by condor_rm (a human's decision)")
     rt.set_defaults(func=cmd_retry)
     sk = sub.add_parser("skipped", help="extra chunks of the input files that were skipped")
     sk.add_argument("--submit", action="store_true")
