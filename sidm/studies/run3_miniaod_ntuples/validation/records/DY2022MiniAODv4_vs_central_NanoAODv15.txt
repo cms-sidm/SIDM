@@ -1,0 +1,123 @@
+events: a 743, b 757860, common 743; b entries read 743
+branches in one file only, per prefix:
+  DSAMuon: only in a 46 ['DSAMuon_charge', 'DSAMuon_chi2', 'DSAMuon_displacedID', 'DSAMuon_dxy', 'DSAMuon_dxyPVSigned', 'DSAMuon_dxyPVSignedErr', 'DSAMuon_dxyPVTraj', 'DSAMuon_dxyPVTrajErr', 'DSAMuon_dz', 'DSAMuon_dzPV', 'DSAMuon_dzPVErr', 'DSAMuon_eta', 'DSAMuon_etaErr', 'DSAMuon_idx', 'DSAMuon_ip3DPVSigned']; only in b 0 []
+  GenPart: only in a 6 ['GenPart_px', 'GenPart_py', 'GenPart_pz', 'GenPart_vx', 'GenPart_vy', 'GenPart_vz']; only in b 0 []
+  Muon: only in a 44 ['Muon_CQChi2Position', 'Muon_CQTrackKink', 'Muon_dxyPVSigned', 'Muon_dxyPVSignedErr', 'Muon_dxyPVTraj', 'Muon_dxyPVTrajErr', 'Muon_dzPV', 'Muon_dzPVErr', 'Muon_globalTrackNormalizedChi2', 'Muon_idx', 'Muon_innerEta', 'Muon_innerPhi', 'Muon_innerPt', 'Muon_innerTrackValidFraction', 'Muon_innerVx']; only in b 0 []
+  TrackGenJetAK4Njets10: only in a 1 ['TrackGenJetAK4Njets10']; only in b 0 []
+  TrackGenJetAK4Njets2: only in a 1 ['TrackGenJetAK4Njets2']; only in b 0 []
+  TrackGenJetAK4Njets5: only in a 1 ['TrackGenJetAK4Njets5']; only in b 0 []
+  TrackGenJetSoftActivityHT10: only in a 1 ['TrackGenJetSoftActivityHT10']; only in b 0 []
+  TrackGenJetSoftActivityHT2: only in a 1 ['TrackGenJetSoftActivityHT2']; only in b 0 []
+  TrackGenJetSoftActivityHT5: only in a 1 ['TrackGenJetSoftActivityHT5']; only in b 0 []
+  nDSAMuon: only in a 1 ['nDSAMuon']; only in b 0 []
+branches in common 2022: equal 1985, unequal 37
+prefix                       common  equal unequal max rel. diff
+BeamSpot                          5      5       0             0
+CaloMET                           3      3       0             0
+CorrT1METJet                      9      8       1        0.0767   CorrT1METJet_area (11)
+DST                               1      1       0             0
+Dataset                           2      2       0             0
+DeepMETResolutionTune             2      2       0             0
+DeepMETResponseTune               2      2       0             0
+Electron                         74     74       0             0
+FatJet                           78     65      13        0.0575   FatJet_particleNet_QCD (2), FatJet_particleNet_QCD0HF (2), FatJet_particleNet_QCD1HF (1), FatJet_particleNet_QCD2HF (1), FatJet_particleNet_WVsQCD (2), FatJet_particleNet_XbbVsQCD (2), FatJet_particleNet_XccVsQCD (2), FatJet_particleNet_XggVsQCD (2), FatJet_particleNet_XqqVsQCD (2), FatJet_particleNet_XteVsQCD (2), FatJet_particleNet_XtmVsQCD (2), FatJet_particleNet_XttVsQCD (2), FatJet_particleNet_massCorr (2)
+FatJetPFCand                      2      2       0             0
+FiducialMET                       2      2       0             0
+Flag                             28     28       0             0
+FsrPhoton                         7      7       0             0
+GenDressedLepton                  6      6       0             0
+GenIsolatedPhoton                 4      3       1          1.41   GenIsolatedPhoton_mass (5)
+GenJet                            8      8       0             0
+GenJetAK8                         8      8       0             0
+GenMET                            2      2       0             0
+GenPart                           9      9       0             0
+GenProton                         5      0       5             0   GenProton_isPU (structure), GenProton_px (structure), GenProton_py (structure), GenProton_pz (structure), GenProton_vz (structure)
+GenVisTau                         7      7       0             0
+GenVtx                            4      4       0             0
+Generator                         9      9       0             0
+HLT                             754    754       0             0
+HLTriggerFinalPath                1      1       0             0
+HLTriggerFirstPath                1      1       0             0
+HTXS                             19     19       0             0
+IsoTrack                         15     15       0             0
+Jet                              68     57      11          1.81   Jet_PNetRegPtRawCorr (48), Jet_PNetRegPtRawCorrNeutrino (20), Jet_PNetRegPtRawRes (80), Jet_area (25), Jet_btagPNetB (89), Jet_btagPNetCvB (73), Jet_btagPNetCvL (72), Jet_btagPNetCvNotB (90), Jet_btagPNetQvG (90), Jet_btagPNetTauVJet (99), Jet_mass (1)
+L1                              407    407       0             0
+L1Reco                            1      1       0             0
+L1simulation                      1      1       0             0
+LHE                              11     11       0             0
+LHEPart                          10     10       0             0
+LHEPdfWeight                      1      1       0             0
+LHEReweightingWeight              1      1       0             0
+LHEScaleWeight                    1      1       0             0
+LHEWeight                         1      1       0             0
+LowPtElectron                    30     30       0             0
+MC                                1      1       0             0
+Muon                             77     77       0             0
+OtherPV                           2      2       0             0
+PFCand                            5      5       0             0
+PFMET                            12     12       0             0
+PSWeight                          1      1       0             0
+PV                               11     11       0             0
+PVBS                             10     10       0             0
+Photon                           49     49       0             0
+Pileup                            7      7       0             0
+PuppiMET                         12     12       0             0
+RawPFMET                          3      3       0             0
+RawPuppiMET                       3      3       0             0
+Rho                               6      6       0             0
+SV                               16     16       0             0
+SoftActivityJet                   3      3       0             0
+SoftActivityJetHT                 1      1       0             0
+SoftActivityJetHT10               1      1       0             0
+SoftActivityJetHT2                1      1       0             0
+SoftActivityJetHT5                1      1       0             0
+SoftActivityJetNjets10            1      1       0             0
+SoftActivityJetNjets2             1      1       0             0
+SoftActivityJetNjets5             1      1       0             0
+SubGenJetAK8                      4      4       0             0
+SubJet                           24     24       0             0
+Tau                              72     72       0             0
+TauProd                           5      5       0             0
+TauSpinner                       10     10       0             0
+TrackGenJetAK4                    3      0       3             0   TrackGenJetAK4_eta (structure), TrackGenJetAK4_phi (structure), TrackGenJetAK4_pt (structure)
+TrigObj                          10     10       0             0
+TrkMET                            3      3       0             0
+boostedTau                       29     28       1      0.000715   boostedTau_rawBoostedDeepTauRunIIv2p0VSmu (1)
+bunchCrossing                     1      1       0             0
+genTtbarId                        1      1       0             0
+genWeight                         1      1       0             0
+nCorrT1METJet                     1      1       0             0
+nElectron                         1      1       0             0
+nFatJet                           1      1       0             0
+nFatJetPFCand                     1      1       0             0
+nFsrPhoton                        1      1       0             0
+nGenDressedLepton                 1      1       0             0
+nGenIsolatedPhoton                1      1       0             0
+nGenJet                           1      1       0             0
+nGenJetAK8                        1      1       0             0
+nGenPart                          1      1       0             0
+nGenProton                        1      0       1             0   nGenProton (466)
+nGenVisTau                        1      1       0             0
+nIsoTrack                         1      1       0             0
+nJet                              1      1       0             0
+nLHEPart                          1      1       0             0
+nLHEPdfWeight                     1      1       0             0
+nLHEReweightingWeight             1      1       0             0
+nLHEScaleWeight                   1      1       0             0
+nLowPtElectron                    1      1       0             0
+nMuon                             1      1       0             0
+nOtherPV                          1      1       0             0
+nPFCand                           1      1       0             0
+nPSWeight                         1      1       0             0
+nPVBS                             1      1       0             0
+nPhoton                           1      1       0             0
+nSV                               1      1       0             0
+nSoftActivityJet                  1      1       0             0
+nSubGenJetAK8                     1      1       0             0
+nSubJet                           1      1       0             0
+nTau                              1      1       0             0
+nTauProd                          1      1       0             0
+nTrackGenJetAK4                   1      0       1             0   nTrackGenJetAK4 (635)
+nTrigObj                          1      1       0             0
+nboostedTau                       1      1       0             0
+orbitNumber                       1      1       0             0

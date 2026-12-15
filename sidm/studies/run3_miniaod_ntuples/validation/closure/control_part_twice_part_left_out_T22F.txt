@@ -1,0 +1,7 @@
+=== <work>/condor_r6/out/T22F_p1_production_ws20.root,<work>/condor_r6/out/T22F_p1_production_ws20.root,<work>/condor_r6/out/T22F_p3_production_ws20.root,<work>/condor_r6/out/T22F_p4_production_ws20.root (production) against <evaluator>/T22F_g2.root
+events: maker 45201, evaluator 45201; maker events missing in the evaluator 0, evaluator events missing in the maker 11301; repeated keys maker 11301, evaluator 0
+events with different DSA or PF muon counts: 0
+DSA muons 102073 (DSA kinematics differing: 0); differing in slots or nSegments: 0 (of them pt > 10, |eta| < 2.4: 0); outer direction differing beyond one ulp: 90, within one ulp: 348
+PF muons 62519; outer direction differing beyond one ulp: 25, within one ulp: 88
+direction differences: largest |d| DSA 2.38e-07, PF 2.38e-07; above max(1 ulp of the value, 2.38e-07): DSA 0, PF 0; above 2.38e-07 in absolute size: DSA 0, PF 0
+RESULT: FAIL: evaluator events missing in the maker 11301; repeated keys in the maker 11301

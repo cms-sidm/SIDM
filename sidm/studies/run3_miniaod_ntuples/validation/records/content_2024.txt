@@ -1,0 +1,1163 @@
+data: root://cmseos.fnal.gov//store/group/lpcmetx/SIDM/run3_ntuples/65e6969a_ws20/l2novtx_mu37/data/2024/Muon0/Run2024C-MINIv6NANOv15-v1/261213_225158/0000/sidmnano_data2024_l2novtx_mu37_production_ws20_1.root
+  trees ['tag', 'Events', 'LuminosityBlocks', 'Runs', 'MetaData', 'ParameterSets']; 394107 events; 2793 branches
+mc: root://cmseos.fnal.gov//store/group/lpcmetx/SIDM/run3_ntuples/65e6969a_ws20/l2novtx_mu37/mc/2024/TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24MiniAODv6-150X_mcRun3_2024_realistic_v2-v3/261213_225836/0000/sidmnano_mc2024_l2novtx_mu37_production_ws20_1.root
+  trees ['tag', 'Events', 'LuminosityBlocks', 'Runs', 'MetaData', 'ParameterSets']; 412545 events; 2146 branches
+signal: root://cmseos.fnal.gov//store/user/murtazas/SIDM/run3_signal_miniaod/2024/SIDM_BsTo2DpTo4Mu_MBs-1000_MDp-1p2_ctau-0p0096/SIDM_BsTo2DpTo4Mu_MBs-1000_MDp-1p2_ctau-0p0096_2024_j000_SIDMNANO.root
+  trees ['tag', 'Events', 'LuminosityBlocks', 'Runs', 'MetaData', 'ParameterSets']; 500 events; 2559 branches
+empty: root://cmseos.fnal.gov//store/group/lpcmetx/SIDM/run3_ntuples/65e6969a_ws20/l2novtx_mu37/mc/2024/DYto2E-4Jets_Bin-MLL-10to50_TuneCP5_13p6TeV_madgraphMLM-pythia8/RunIII2024Summer24MiniAODv6-150X_mcRun3_2024_realistic_v2-v2/261213_225343/0000/sidmnano_mc2024_l2novtx_mu37_production_ws20_1.root
+  trees ['tag', 'Events', 'LuminosityBlocks', 'Runs', 'MetaData', 'ParameterSets']; 0 events; 5 branches
+
+collection: branches per file (data, mc, signal, empty)
+  BeamSpot: 5 5 5 0
+  CaloMET: 3 3 3 0
+  CorrT1METJet: 10 10 10 0
+  DSAMuon: 57 57 57 0
+  DST: 7 17 17 0
+  Dataset: 2 2 2 0
+  DeepMETResolutionTune: 2 2 2 0
+  DeepMETResponseTune: 2 2 2 0
+  Electron: 81 83 83 0
+  FatJet: 77 79 79 0
+  FatJetPFCand: 3 3 3 0
+  FiducialMET: 0 2 2 0
+  Flag: 55 27 28 0
+  FsrPhoton: 8 8 8 0
+  GenDressedLepton: 0 7 7 0
+  GenIsolatedPhoton: 0 5 5 0
+  GenJet: 0 9 9 0
+  GenJetAK8: 0 9 9 0
+  GenMET: 0 2 2 0
+  GenPart: 0 16 16 0
+  GenProton: 0 6 6 0
+  GenVisTau: 0 8 8 0
+  GenVtx: 0 4 4 0
+  Generator: 0 9 9 0
+  HLT: 702 716 716 0
+  HLTriggerFinalPath: 1 1 1 0
+  HLTriggerFirstPath: 1 1 1 0
+  HTXS: 0 19 19 0
+  IsoTrack: 16 16 16 0
+  Jet: 66 69 69 0
+  JetPFCand: 3 3 3 0
+  L1: 1218 412 824 0
+  L1Reco: 1 1 1 0
+  L1simulation: 0 1 1 0
+  LHE: 0 11 11 0
+  LHEPart: 0 11 11 0
+  LHEPdfWeight: 0 2 2 0
+  LHEReweightingWeight: 0 2 2 0
+  LHEScaleWeight: 0 2 2 0
+  LHEWeight: 0 1 1 0
+  LowPtElectron: 29 31 31 0
+  MC: 0 1 1 0
+  Muon: 130 132 132 0
+  OtherPV: 3 3 3 0
+  PFCand: 11 11 11 0
+  PFMET: 12 12 12 0
+  PPSLocalTrack: 9 0 0 0
+  PSWeight: 0 2 2 0
+  PV: 11 11 11 0
+  PVBS: 11 11 11 0
+  Photon: 48 50 50 0
+  Pileup: 0 7 7 0
+  Proton: 10 0 0 0
+  Proton_multiRP: 1 0 0 0
+  Proton_singleRP: 1 0 0 0
+  PuppiMET: 12 12 12 0
+  RawPFMET: 3 3 3 0
+  RawPuppiMET: 3 3 3 0
+  Rho: 6 6 6 0
+  SV: 17 17 17 0
+  SoftActivityJet: 4 4 4 0
+  SoftActivityJetHT: 1 1 1 0
+  SoftActivityJetHT10: 1 1 1 0
+  SoftActivityJetHT2: 1 1 1 0
+  SoftActivityJetHT5: 1 1 1 0
+  SoftActivityJetNjets10: 1 1 1 0
+  SoftActivityJetNjets2: 1 1 1 0
+  SoftActivityJetNjets5: 1 1 1 0
+  SubGenJetAK8: 0 5 5 0
+  SubJet: 21 25 25 0
+  Tau: 71 73 73 0
+  TauProd: 6 6 6 0
+  TauSpinner: 0 10 10 0
+  TrackGenJetAK4: 0 4 4 0
+  TrackGenJetAK4Njets10: 0 1 1 0
+  TrackGenJetAK4Njets2: 0 1 1 0
+  TrackGenJetAK4Njets5: 0 1 1 0
+  TrackGenJetSoftActivityHT10: 0 1 1 0
+  TrackGenJetSoftActivityHT2: 0 1 1 0
+  TrackGenJetSoftActivityHT5: 0 1 1 0
+  TrigObj: 11 11 11 0
+  TrkMET: 3 3 3 0
+  boostedTau: 27 29 29 0
+  bunchCrossing: 1 1 1 1
+  event: 1 1 1 1
+  genTtbarId: 0 1 1 0
+  genWeight: 0 1 1 0
+  luminosityBlock: 1 1 1 1
+  nboostedTau: 1 1 1 0
+  orbitNumber: 1 1 1 1
+  run: 1 1 1 1
+
+branches (name | type | in | doc)
+BeamSpot_sigmaZ | float | data,mc,signal | Width of BeamSpot in z (cm)
+BeamSpot_sigmaZError | float | data,mc,signal | Error on width of BeamSpot in z (cm)
+BeamSpot_type | int16_t | data,mc,signal | BeamSpot type (Unknown = -1, Fake = 0, LHC = 1, Tracker = 2)
+BeamSpot_z | float | data,mc,signal | BeamSpot center, z coordinate (cm)
+BeamSpot_zError | float | data,mc,signal | Error on BeamSpot center, z coordinate (cm)
+CaloMET_phi | float | data,mc,signal | phi
+CaloMET_pt | float | data,mc,signal | pt
+CaloMET_sumEt | float | data,mc,signal | scalar sum of Et
+CorrT1METJet_EmEF | float[] | data,mc,signal | charged+neutral Electromagnetic Energy Fraction
+CorrT1METJet_area | float[] | data,mc,signal | jet catchment area, for JECs
+CorrT1METJet_eta | float[] | data,mc,signal | eta
+CorrT1METJet_muonSubtrDeltaEta | float[] | data,mc,signal | muon-subtracted raw eta - eta
+CorrT1METJet_muonSubtrDeltaPhi | float[] | data,mc,signal | muon-subtracted raw phi - phi
+CorrT1METJet_muonSubtrFactor | float[] | data,mc,signal | 1-(muon-subtracted raw pt)/(raw pt)
+CorrT1METJet_phi | float[] | data,mc,signal | phi
+CorrT1METJet_rawMass | float[] | data,mc,signal | mass()*jecFactor('Uncorrected')
+CorrT1METJet_rawPt | float[] | data,mc,signal | pt()*jecFactor('Uncorrected')
+nCorrT1METJet | int32_t | data,mc,signal | Additional low-pt ak4 Puppi jets for Type-1 MET re-correction
+DSAMuon_charge | float[] | data,mc,signal | charge of DSA muon
+DSAMuon_chi2 | float[] | data,mc,signal | chi2 of DSA muon
+DSAMuon_displacedID | float[] | data,mc,signal | Muon POG displaced ID
+DSAMuon_dxy | float[] | data,mc,signal | dxy of DSA muon
+DSAMuon_dxyPVSigned | float[] | data,mc,signal | 
+DSAMuon_dxyPVSignedErr | float[] | data,mc,signal | 
+DSAMuon_dxyPVTraj | float[] | data,mc,signal | 
+DSAMuon_dxyPVTrajErr | float[] | data,mc,signal | 
+DSAMuon_dz | float[] | data,mc,signal | dz of DSA muon
+DSAMuon_dzPV | float[] | data,mc,signal | 
+DSAMuon_dzPVErr | float[] | data,mc,signal | 
+DSAMuon_eta | float[] | data,mc,signal | eta of DSA muon
+DSAMuon_etaErr | float[] | data,mc,signal | etaErr of DSA muon
+DSAMuon_idx | float[] | data,mc,signal | index of the DSA muon
+DSAMuon_ip3DPVSigned | float[] | data,mc,signal | 
+DSAMuon_ip3DPVSignedErr | float[] | data,mc,signal | 
+DSAMuon_muonMatch1 | float[] | data,mc,signal | chambers shared with the PAT muon of slot 1 (slots sorted by count, then by PAT index, both downwards; -1 if fewer than 1 PAT muons), geometric definition (SIDMNano/MiniAODDSA@65e6969a): segment matches of the first five PAT muons within |dx| < 3 cm, |dy| < 5 cm (DT; CSC 3, 5 cm) of the DSA track propagated to the chamber, half-widths times max(1, 20 GeV / pT), in stations where the DSA track has valid hits of that subdetector; one count per chamber
+DSAMuon_muonMatch1idx | float[] | data,mc,signal | Muon index of slot 1, -1 if none
+DSAMuon_muonMatch2 | float[] | data,mc,signal | chambers shared with the PAT muon of slot 2 (slots sorted by count, then by PAT index, both downwards; -1 if fewer than 2 PAT muons), geometric definition (SIDMNano/MiniAODDSA@65e6969a): segment matches of the first five PAT muons within |dx| < 3 cm, |dy| < 5 cm (DT; CSC 3, 5 cm) of the DSA track propagated to the chamber, half-widths times max(1, 20 GeV / pT), in stations where the DSA track has valid hits of that subdetector; one count per chamber
+DSAMuon_muonMatch2idx | float[] | data,mc,signal | Muon index of slot 2, -1 if none
+DSAMuon_muonMatch3 | float[] | data,mc,signal | chambers shared with the PAT muon of slot 3 (slots sorted by count, then by PAT index, both downwards; -1 if fewer than 3 PAT muons), geometric definition (SIDMNano/MiniAODDSA@65e6969a): segment matches of the first five PAT muons within |dx| < 3 cm, |dy| < 5 cm (DT; CSC 3, 5 cm) of the DSA track propagated to the chamber, half-widths times max(1, 20 GeV / pT), in stations where the DSA track has valid hits of that subdetector; one count per chamber
+DSAMuon_muonMatch3idx | float[] | data,mc,signal | Muon index of slot 3, -1 if none
+DSAMuon_muonMatch4 | float[] | data,mc,signal | chambers shared with the PAT muon of slot 4 (slots sorted by count, then by PAT index, both downwards; -1 if fewer than 4 PAT muons), geometric definition (SIDMNano/MiniAODDSA@65e6969a): segment matches of the first five PAT muons within |dx| < 3 cm, |dy| < 5 cm (DT; CSC 3, 5 cm) of the DSA track propagated to the chamber, half-widths times max(1, 20 GeV / pT), in stations where the DSA track has valid hits of that subdetector; one count per chamber
+DSAMuon_muonMatch4idx | float[] | data,mc,signal | Muon index of slot 4, -1 if none
+DSAMuon_muonMatch5 | float[] | data,mc,signal | chambers shared with the PAT muon of slot 5 (slots sorted by count, then by PAT index, both downwards; -1 if fewer than 5 PAT muons), geometric definition (SIDMNano/MiniAODDSA@65e6969a): segment matches of the first five PAT muons within |dx| < 3 cm, |dy| < 5 cm (DT; CSC 3, 5 cm) of the DSA track propagated to the chamber, half-widths times max(1, 20 GeV / pT), in stations where the DSA track has valid hits of that subdetector; one count per chamber
+DSAMuon_muonMatch5idx | float[] | data,mc,signal | Muon index of slot 5, -1 if none
+DSAMuon_nCSCSegments | float[] | data,mc,signal | sum over CSC stations of ceil(valid hits / 6); segment count of the DSA track from its hit pattern (SIDMNano/MiniAODDSA@65e6969a)
+DSAMuon_nDTSegments | float[] | data,mc,signal | DT stations with valid hits; segment count of the DSA track from its hit pattern (SIDMNano/MiniAODDSA@65e6969a)
+DSAMuon_nPropFailNear | uint8_t[] | data,mc,signal | chambers with segment matches of the first five PAT muons within dR < 0.5, in stations with DSA hits, where the propagation of the DSA track failed (never shared)
+DSAMuon_nSegments | float[] | data,mc,signal | nDTSegments + nCSCSegments; segment count of the DSA track from its hit pattern (SIDMNano/MiniAODDSA@65e6969a)
+DSAMuon_ndof | float[] | data,mc,signal | ndof of DSA muon
+DSAMuon_normChi2 | float[] | data,mc,signal | normChi2 of DSA muon
+DSAMuon_outerEta | float[] | data,mc,signal | eta of the momentum of the DSA track propagated to the outermost station layer with valid hits (SIDMNano/MiniAODDSA@65e6969a); -999 if the propagation failed
+DSAMuon_outerPhi | float[] | data,mc,signal | phi of the same momentum; -999 if the propagation failed
+DSAMuon_outerStatus | uint8_t[] | data,mc,signal | 0: outer direction found, 1: propagation failed
+DSAMuon_phi | float[] | data,mc,signal | phi of DSA muon
+DSAMuon_phiErr | float[] | data,mc,signal | phiErr of DSA muon
+DSAMuon_pt | float[] | data,mc,signal | pt of DSA muon
+DSAMuon_ptErr | float[] | data,mc,signal | ptErr of DSA muon
+DSAMuon_rpcTimeAtIpInOut | float[] | data,mc,signal | time at the IP for a muon moving outwards, RPC, of the linked displaced PAT muon (ns); -999 if no displaced PAT muon is linked, 0 if rpcTimeNDof is 0
+DSAMuon_rpcTimeAtIpInOutErr | float[] | data,mc,signal | its uncertainty (ns); -999 if no displaced PAT muon is linked, 0 if rpcTimeNDof is 0
+DSAMuon_rpcTimeAtIpOutIn | float[] | data,mc,signal | time at the IP for a muon moving inwards, RPC, of the linked displaced PAT muon (ns); -999 if no displaced PAT muon is linked, 0 if rpcTimeNDof is 0
+DSAMuon_rpcTimeAtIpOutInErr | float[] | data,mc,signal | its uncertainty (ns); -999 if no displaced PAT muon is linked, 0 if rpcTimeNDof is 0
+DSAMuon_rpcTimeNDof | int32_t[] | data,mc,signal | number of measurements of the RPC time; -1 if no displaced PAT muon is linked
+DSAMuon_timeAtIpInOut | float[] | data,mc,signal | time at the IP for a muon moving outwards, DT and CSC combined, of the linked displaced PAT muon (ns); -999 if no displaced PAT muon is linked, 0 if timeNDof is 0
+DSAMuon_timeAtIpInOutErr | float[] | data,mc,signal | its uncertainty (ns); -999 if no displaced PAT muon is linked, 0 if timeNDof is 0
+DSAMuon_timeAtIpOutIn | float[] | data,mc,signal | time at the IP for a muon moving inwards, DT and CSC combined, of the linked displaced PAT muon (ns); -999 if no displaced PAT muon is linked, 0 if timeNDof is 0
+DSAMuon_timeAtIpOutInErr | float[] | data,mc,signal | its uncertainty (ns); -999 if no displaced PAT muon is linked, 0 if timeNDof is 0
+DSAMuon_timeNDof | int32_t[] | data,mc,signal | number of measurements of the DT and CSC combined time; -1 if no displaced PAT muon is linked
+DSAMuon_trkNumCSCHits | float[] | data,mc,signal | valid CSC hits
+DSAMuon_trkNumDTHits | float[] | data,mc,signal | valid DT hits
+DSAMuon_trkNumHits | float[] | data,mc,signal | valid muon hits
+DSAMuon_trkNumPlanes | float[] | data,mc,signal | muon stations with valid hits
+DSAMuon_vx | float[] | data,mc,signal | vx of DSA muon
+DSAMuon_vy | float[] | data,mc,signal | vy of DSA muon
+DSAMuon_vz | float[] | data,mc,signal | vz of DSA muon
+nDSAMuon | int32_t | data,mc,signal | Displaced standalone muon tracks
+DST_* in data: no suffix 7
+DST_* in mc: no suffix 17
+DST_* in signal: no suffix 17
+Dataset_ScoutingPFMonitor | bool | data,mc,signal | Trigger/flag bit (process: HLT)
+Dataset_ScoutingPFRun3 | bool | data,mc,signal | Trigger/flag bit (process: HLT)
+DeepMETResolutionTune_phi | float | data,mc,signal | DeepmET ResolutionTune phi
+DeepMETResolutionTune_pt | float | data,mc,signal | DeepMET ResolutionTune pt
+DeepMETResponseTune_phi | float | data,mc,signal | DeepMET ResponseTune phi
+DeepMETResponseTune_pt | float | data,mc,signal | DeepMET ResponseTune pt
+Electron_IPx | float[] | data,mc,signal | x coordinate of impact parameter vector
+Electron_IPy | float[] | data,mc,signal | y coordinate of impact parameter vector
+Electron_IPz | float[] | data,mc,signal | z coordinate of impact parameter vector
+Electron_PreshowerEnergy | float[] | data,mc,signal | energy deposited in preshower
+Electron_charge | int32_t[] | data,mc,signal | electric charge
+Electron_convVeto | bool[] | data,mc,signal | pass conversion veto
+Electron_cutBased | uint8_t[] | data,mc,signal | cut-based ID RunIII Winter22: fail ==0, veto >=1 (to veto, ask for <1), loose >=2, medium >=3, tight >=4
+Electron_cutBased_HEEP | bool[] | data,mc,signal | cut-based HEEP ID
+Electron_deltaEtaSC | float[] | data,mc,signal | delta eta (SC,ele) with sign
+Electron_dr03EcalRecHitSumEt | float[] | data,mc,signal | Non-PF Ecal isolation within a delta R cone of 0.3 with electron pt > 35 GeV
+Electron_dr03HcalDepth1TowerSumEt | float[] | data,mc,signal | Non-PF Hcal isolation within a delta R cone of 0.3 with electron pt > 35 GeV
+Electron_dr03TkSumPt | float[] | data,mc,signal | Non-PF track isolation within a delta R cone of 0.3 with electron pt > 35 GeV
+Electron_dr03TkSumPtHEEP | float[] | data,mc,signal | Non-PF track isolation within a delta R cone of 0.3 with electron pt > 35 GeV used in HEEP ID
+Electron_dxy | float[] | data,mc,signal | dxy (with sign) wrt first PV, in cm
+Electron_dxyErr | float[] | data,mc,signal | dxy uncertainty, in cm
+Electron_dz | float[] | data,mc,signal | dz (with sign) wrt first PV, in cm
+Electron_dzErr | float[] | data,mc,signal | dz uncertainty, in cm
+Electron_eInvMinusPInv | float[] | data,mc,signal | 1/E_SC - 1/p_trk
+Electron_ecalEnergy | float[] | data,mc,signal | energy after ECAL-only regression applied
+Electron_ecalEnergyError | float[] | data,mc,signal | ecalEnergy error
+Electron_energyErr | float[] | data,mc,signal | energy error of the cluster-track combination
+Electron_eta | float[] | data,mc,signal | eta
+Electron_fbrem | float[] | data,mc,signal | Fraction of brem
+Electron_fsrPhotonIdx | int16_t[] | data,mc,signal | Index of the lowest-dR/ET2 among associated FSR photons
+Electron_genPartFlav | uint8_t[] | mc,signal | Flavour of genParticle (DressedLeptons for electrons) for MC matching to status==1 electrons or photons: 1 = prompt electron (including gamma*->mu mu), 15 = electron from prompt tau, 22 = prompt photon (likely conversion), 5 = electron from b, 4 = electron from c, 3 = electron from light or unknown, 0 = unmatched
+Electron_genPartIdx | int16_t[] | mc,signal | Index into genParticle list for MC matching to status==1 electrons or photons
+Electron_gsfTrketaMode | float[] | data,mc,signal | GSF track etaMode
+Electron_gsfTrkpMode | float[] | data,mc,signal | GSF track pMode
+Electron_gsfTrkpModeErr | float[] | data,mc,signal | GSF track pMode error
+Electron_gsfTrkphiMode | float[] | data,mc,signal | GSF track phiMode
+Electron_hoe | float[] | data,mc,signal | H over E
+Electron_ip3d | float[] | data,mc,signal | 3D impact parameter wrt first PV, in cm
+Electron_ipLengthSig | float[] | data,mc,signal | significance of impact parameter
+Electron_isEB | bool[] | data,mc,signal | object in barrel if true derived from the seedCrystal and detID information
+Electron_isEcalDriven | bool[] | data,mc,signal | is ECAL driven if true
+Electron_isPFcand | bool[] | data,mc,signal | electron is PF candidate
+Electron_jetDF | float[] | data,mc,signal | value of the DEEPJET b tagging algorithm discriminator of the associated jet (0 if none)
+Electron_jetIdx | int16_t[] | data,mc,signal | index of the associated jet (-1 if none)
+Electron_jetNDauCharged | uint8_t[] | data,mc,signal | number of charged daughters of the closest jet
+Electron_jetPtRelv2 | float[] | data,mc,signal | Relative momentum of the lepton with respect to the closest jet after subtracting the lepton
+Electron_jetRelIso | float[] | data,mc,signal | Relative isolation in matched jet (1/ptRatio-1), -1 if none
+Electron_lostHits | uint8_t[] | data,mc,signal | number of missing inner hits
+Electron_mass | float[] | data,mc,signal | mass
+Electron_miniPFRelIso_all | float[] | data,mc,signal | mini PF relative isolation, total (with scaled rho*EA PU Winter22V1 corrections)
+Electron_miniPFRelIso_chg | float[] | data,mc,signal | mini PF relative isolation, charged component
+Electron_mvaFall17V2Iso | float[] | data,mc,signal | MVA Iso ID score, Fall17V2 (Run 2 training)
+Electron_mvaFall17V2Iso_WP80 | bool[] | data,mc,signal | MVA Iso ID WP80, Fall17V2 (Run 2 training)
+Electron_mvaFall17V2Iso_WP90 | bool[] | data,mc,signal | MVA Iso ID WP90, Fall17V2 (Run 2 training)
+Electron_mvaFall17V2Iso_WPL | bool[] | data,mc,signal | MVA Iso ID loose WP, Fall17V2 (Run 2 training)
+Electron_mvaFall17V2noIso | float[] | data,mc,signal | MVA noIso ID score, Fall17V2 (Run 2 training)
+Electron_mvaFall17V2noIso_WP80 | bool[] | data,mc,signal | MVA noIso ID WP80, Fall17V2 (Run 2 training)
+Electron_mvaFall17V2noIso_WP90 | bool[] | data,mc,signal | MVA noIso ID WP90, Fall17V2 (Run 2 training)
+Electron_mvaFall17V2noIso_WPL | bool[] | data,mc,signal | MVA noIso ID loose WP, Fall17V2 (Run 2 training)
+Electron_mvaHZZIso | float[] | data,mc,signal | HZZ MVA Iso ID score
+Electron_mvaIso | float[] | data,mc,signal | MVA Iso ID score, Winter22V1
+Electron_mvaIso_WP80 | bool[] | data,mc,signal | MVA Iso ID WP80, Winter22V1
+Electron_mvaIso_WP90 | bool[] | data,mc,signal | MVA Iso ID WP90, Winter22V1
+Electron_mvaIso_WPHZZ | bool[] | data,mc,signal | MVA Iso ID WPHZZ, Winter22V1
+Electron_mvaNoIso | float[] | data,mc,signal | MVA noIso ID score, Winter22V1
+Electron_mvaNoIso_WP80 | bool[] | data,mc,signal | MVA noIso ID WP80, Winter22V1
+Electron_mvaNoIso_WP90 | bool[] | data,mc,signal | MVA noIso ID WP90, Winter22V1
+Electron_pdgId | int32_t[] | data,mc,signal | PDG code assigned by the event reconstruction (not by MC truth)
+Electron_pfRelIso03_all | float[] | data,mc,signal | PF relative isolation dR=0.3, total (with rho*EA PU Winter22V1 corrections)
+Electron_pfRelIso03_chg | float[] | data,mc,signal | PF relative isolation dR=0.3, charged component
+Electron_pfRelIso04_all | float[] | data,mc,signal | PF relative isolation dR=0.4, total (with rho*EA PU Winter22V1 corrections)
+Electron_phi | float[] | data,mc,signal | phi
+Electron_photonIdx | int16_t[] | data,mc,signal | index of the first associated photon (-1 if none)
+Electron_promptMVA | float[] | data,mc,signal | Prompt MVA lepton ID score. Corresponds to the previous mvaTTH
+Electron_pt | float[] | data,mc,signal | pt
+Electron_r9 | float[] | data,mc,signal | R9 of the supercluster, calculated with full 5x5 region
+Electron_rawEnergy | float[] | data,mc,signal | raw energy of Supercluster
+Electron_scEtOverPt | float[] | data,mc,signal | (supercluster transverse energy)/pt-1
+Electron_seedGain | uint8_t[] | data,mc,signal | Gain of the seed crystal
+Electron_seediEtaOriX | int16_t[] | data,mc,signal | iEta or iX of seed crystal. iEta is barrel-only, iX is endcap-only. iEta runs from -85 to +85, with no crystal at iEta=0. iX runs from 1 to 100.
+Electron_seediPhiOriY | int16_t[] | data,mc,signal | iPhi or iY of seed crystal. iPhi is barrel-only, iY is endcap-only. iPhi runs from 1 to 360. iY runs from 1 to 100.
+Electron_sieie | float[] | data,mc,signal | sigma_IetaIeta of the supercluster, calculated with full 5x5 region
+Electron_sip3d | float[] | data,mc,signal | 3D impact parameter significance wrt first PV, in cm
+Electron_superclusterEta | float[] | data,mc,signal | supercluster eta
+Electron_svIdx | int16_t[] | data,mc,signal | index of matching secondary vertex
+Electron_tightCharge | uint8_t[] | data,mc,signal | Tight charge criteria (0:none, 1:isGsfScPixChargeConsistent, 2:isGsfCtfScPixChargeConsistent)
+Electron_vidNestedWPBitmap | int32_t[] | data,mc,signal | VID compressed bitmap (MinPtCut,GsfEleSCEtaMultiRangeCut,GsfEleEBEECut,GsfEleEBEECut,GsfEleEBEECut,GsfEleHadronicOverEMEnergyScaledCut,GsfEleEBEECut,GsfEleRelPFIsoScaledCut,GsfEleConversionVetoCut,GsfEleMissingHitsCut), 3 bits per cut
+Electron_vidNestedWPBitmapHEEP | int32_t[] | data,mc,signal | VID compressed bitmap (MinPtCut,GsfEleSCEtaMultiRangeCut,GsfEleEBEECut,GsfEleEBEECut,GsfEleFull5x5SigmaIEtaIEtaWithSatCut,GsfEleFull5x5E2x5OverE5x5WithSatCut,GsfEleHadronicOverEMLinearCut,GsfEleTrkPtIsoCut,GsfEleEmHadD1IsoRhoCut,GsfEleDxyCut,GsfEleMissingHitsCut,GsfEleEcalDrivenCut), 1 bits per cut
+nElectron | int32_t | data,mc,signal | slimmedElectrons after basic selection (pt > 5 )
+FatJet_area | float[] | data,mc,signal | jet catchment area, for JECs
+FatJet_chEmEF | float[] | data,mc,signal | charged Electromagnetic Energy Fraction
+FatJet_chHEF | float[] | data,mc,signal | charged Hadron Energy Fraction
+FatJet_chMultiplicity | int16_t[] | data,mc,signal | (Puppi-weighted) Number of charged particles in the jet
+FatJet_electronIdx3SJ | int16_t[] | data,mc,signal | index of electron matched to jet
+FatJet_eta | float[] | data,mc,signal | eta
+FatJet_genJetAK8Idx | int16_t[] | mc,signal | index of matched gen AK8 jet
+FatJet_globalParT3_QCD | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 QCD score.
+FatJet_globalParT3_TopbWev | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 Top->bWev score
+FatJet_globalParT3_TopbWmv | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 Top->bWmv score
+FatJet_globalParT3_TopbWq | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 Top->bWq score
+FatJet_globalParT3_TopbWqq | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 Top->bWqq score
+FatJet_globalParT3_TopbWtauhv | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 Top->bWtauhv score
+FatJet_globalParT3_WvsQCD | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 (Xqq+Xcs/Xqq+Xcs+QCD) binarized score.
+FatJet_globalParT3_XWW3q | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->WW3q score
+FatJet_globalParT3_XWW4q | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->WW4q score
+FatJet_globalParT3_XWWqqev | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->WWqqev score
+FatJet_globalParT3_XWWqqmv | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->WWqqmv score
+FatJet_globalParT3_Xbb | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->bb score. Note: For sig vs bkg (e.g. bkg=QCD) tagging, use sig/(sig+bkg) to construct the discriminator
+FatJet_globalParT3_Xcc | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->cc score
+FatJet_globalParT3_Xcs | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->cs score
+FatJet_globalParT3_Xqq | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->qq (ss/dd/uu) score
+FatJet_globalParT3_Xtauhtaue | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->tauhtaue score
+FatJet_globalParT3_Xtauhtauh | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->tauhtauh score
+FatJet_globalParT3_Xtauhtaum | float[] | data,mc,signal | Mass-decorrelated GlobalParT-3 X->tauhtaum score
+FatJet_globalParT3_massCorrGeneric | float[] | data,mc,signal | GlobalParT-3 mass regression corrector with respect to the original jet mass, optimised for generic jet cases. Use (massCorrGeneric * mass * (1 - rawFactor)) to get the regressed mass
+FatJet_globalParT3_massCorrX2p | float[] | data,mc,signal | GlobalParT-3 mass regression corrector with respect to the original jet mass, optimised for resonance 2-prong (bb/cc/cs/ss/qq) jets. Use (massCorrX2p * mass * (1 - rawFactor)) to get the regressed mass
+FatJet_globalParT3_withMassTopvsQCD | float[] | data,mc,signal | GlobalParT-3 tagger (w/mass) Top vs QCD discriminator
+FatJet_globalParT3_withMassWvsQCD | float[] | data,mc,signal | GlobalParT-3 tagger (w/mass) W vs QCD discriminator
+FatJet_globalParT3_withMassZvsQCD | float[] | data,mc,signal | GlobalParT-3 tagger (w/mass) Z vs QCD discriminator
+FatJet_hadronFlavour | uint8_t[] | mc,signal | flavour from hadron ghost clustering
+FatJet_hfEmEF | float[] | data,mc,signal | electromagnetic Energy Fraction in HF
+FatJet_hfHEF | float[] | data,mc,signal | hadronic Energy Fraction in HF
+FatJet_lsf3 | float[] | data,mc,signal | Lepton Subjet Fraction (3 subjets)
+FatJet_mass | float[] | data,mc,signal | mass
+FatJet_msoftdrop | float[] | data,mc,signal | Corrected soft drop mass with PUPPI
+FatJet_muEF | float[] | data,mc,signal | muon Energy Fraction
+FatJet_muonIdx3SJ | int16_t[] | data,mc,signal | index of muon matched to jet
+FatJet_n2b1 | float[] | data,mc,signal | N2 with beta=1 (for jets with raw pT>250 GeV)
+FatJet_n3b1 | float[] | data,mc,signal | N3 with beta=1 (for jets with raw pT>250 GeV)
+FatJet_nConstituents | uint8_t[] | data,mc,signal | Number of particles in the jet
+FatJet_neEmEF | float[] | data,mc,signal | neutral Electromagnetic Energy Fraction
+FatJet_neHEF | float[] | data,mc,signal | neutral Hadron Energy Fraction
+FatJet_neMultiplicity | int16_t[] | data,mc,signal | (Puppi-weighted) Number of neutral particles in the jet
+FatJet_particleNetLegacy_QCD | float[] | data,mc,signal | Mass-decorrelated ParticleNet Legacy Run-2 tagger raw QCD score
+FatJet_particleNetLegacy_Xbb | float[] | data,mc,signal | Mass-decorrelated ParticleNet Legacy Run-2 tagger raw X->bb score. For X->bb vs QCD tagging, use Xbb/(Xbb+QCD)
+FatJet_particleNetLegacy_Xcc | float[] | data,mc,signal | Mass-decorrelated ParticleNet Legacy Run-2 tagger raw X->cc score. For X->cc vs QCD tagging, use Xcc/(Xcc+QCD)
+FatJet_particleNetLegacy_Xqq | float[] | data,mc,signal | Mass-decorrelated ParticleNet Legacy Run-2 tagger raw X->qq (uds) score. For X->qq vs QCD tagging, use Xqq/(Xqq+QCD). For W vs QCD tagging, use (Xcc+Xqq)/(Xcc+Xqq+QCD)
+FatJet_particleNetLegacy_mass | float[] | data,mc,signal | ParticleNet Legacy Run-2 mass regression
+FatJet_particleNetWithMass_H4qvsQCD | float[] | data,mc,signal | ParticleNet tagger (w/ mass) H(->VV->qqqq) vs QCD discriminator
+FatJet_particleNetWithMass_HbbvsQCD | float[] | data,mc,signal | ParticleNet tagger (w/mass) H(->bb) vs QCD discriminator
+FatJet_particleNetWithMass_HccvsQCD | float[] | data,mc,signal | ParticleNet tagger (w/mass) H(->cc) vs QCD discriminator
+FatJet_particleNetWithMass_QCD | float[] | data,mc,signal | ParticleNet tagger (w/ mass) QCD(bb,cc,b,c,others) sum
+FatJet_particleNetWithMass_TvsQCD | float[] | data,mc,signal | ParticleNet tagger (w/ mass) top vs QCD discriminator
+FatJet_particleNetWithMass_WvsQCD | float[] | data,mc,signal | ParticleNet tagger (w/ mass) W vs QCD discriminator
+FatJet_particleNetWithMass_ZvsQCD | float[] | data,mc,signal | ParticleNet tagger (w/ mass) Z vs QCD discriminator
+FatJet_particleNet_QCD | float[] | data,mc,signal | ParticleNet tagger QCD(0+1+2HF) sum
+FatJet_particleNet_QCD0HF | float[] | data,mc,signal | ParticleNet tagger QCD 0 HF (b/c) score
+FatJet_particleNet_QCD1HF | float[] | data,mc,signal | ParticleNet tagger QCD 1 HF (b/c) score
+FatJet_particleNet_QCD2HF | float[] | data,mc,signal | ParticleNet tagger QCD 2 HF (b/c) score
+FatJet_particleNet_WVsQCD | float[] | data,mc,signal | ParticleNet W->qq vs. QCD score: Xqq+Xcc/(Xqq+Xcc+QCD)
+FatJet_particleNet_XbbVsQCD | float[] | data,mc,signal | ParticleNet X->bb vs. QCD score: Xbb/(Xbb+QCD)
+FatJet_particleNet_XccVsQCD | float[] | data,mc,signal | ParticleNet X->cc vs. QCD score: Xcc/(Xcc+QCD)
+FatJet_particleNet_XggVsQCD | float[] | data,mc,signal | ParticleNet X->gg vs. QCD score: Xgg/(Xgg+QCD)
+FatJet_particleNet_XqqVsQCD | float[] | data,mc,signal | ParticleNet X->qq (uds) vs. QCD score: Xqq/(Xqq+QCD)
+FatJet_particleNet_XteVsQCD | float[] | data,mc,signal | ParticleNet X->e tau_h vs. QCD score: Xte/(Xte+QCD)
+FatJet_particleNet_XtmVsQCD | float[] | data,mc,signal | ParticleNet X->mu tau_h vs. QCD score: Xtm/(Xtm+QCD)
+FatJet_particleNet_XttVsQCD | float[] | data,mc,signal | ParticleNet X->tau_h tau_h vs. QCD score: Xtt/(Xtt+QCD)
+FatJet_particleNet_massCorr | float[] | data,mc,signal | ParticleNet mass regression, relative correction to JEC-corrected jet mass (no softdrop)
+FatJet_phi | float[] | data,mc,signal | phi
+FatJet_pt | float[] | data,mc,signal | pt
+FatJet_rawFactor | float[] | data,mc,signal | 1 - Factor to get back to raw pT
+FatJet_subJetIdx1 | int16_t[] | data,mc,signal | index of first subjet
+FatJet_subJetIdx2 | int16_t[] | data,mc,signal | index of second subjet
+FatJet_tau1 | float[] | data,mc,signal | Nsubjettiness (1 axis)
+FatJet_tau2 | float[] | data,mc,signal | Nsubjettiness (2 axis)
+FatJet_tau3 | float[] | data,mc,signal | Nsubjettiness (3 axis)
+FatJet_tau4 | float[] | data,mc,signal | Nsubjettiness (4 axis)
+nFatJet | int32_t | data,mc,signal | slimmedJetsAK8, i.e. ak8 fat jets for boosted analysis
+FatJetPFCand_jetIdx | int32_t[] | data,mc,signal | Index of the parent jet
+FatJetPFCand_pfCandIdx | int32_t[] | data,mc,signal | Index in the PFCand table
+nFatJetPFCand | int32_t | data,mc,signal | 
+FiducialMET_phi | float | mc,signal | phi
+FiducialMET_pt | float | mc,signal | pt
+Flag_BadChargedCandidateFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_BadChargedCandidateFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_BadChargedCandidateSummer16Filter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_BadChargedCandidateSummer16Filter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_BadPFMuonDzFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_BadPFMuonDzFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_BadPFMuonFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_BadPFMuonFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_BadPFMuonSummer16Filter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_BadPFMuonSummer16Filter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_CSCTightHalo2015Filter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_CSCTightHalo2015Filter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_CSCTightHaloFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_CSCTightHaloFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_CSCTightHaloTrkMuUnvetoFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_CSCTightHaloTrkMuUnvetoFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_EcalDeadCellBoundaryEnergyFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_EcalDeadCellBoundaryEnergyFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_EcalDeadCellTriggerPrimitiveFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_EcalDeadCellTriggerPrimitiveFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_HBHENoiseFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_HBHENoiseFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_HBHENoiseIsoFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_HBHENoiseIsoFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_HcalStripHaloFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_HcalStripHaloFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_METFilters | bool | data | Trigger/flag bit (process: RECO)
+Flag_chargedHadronTrackResolutionFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_chargedHadronTrackResolutionFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_ecalBadCalibFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_ecalBadCalibFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_ecalLaserCorrFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_ecalLaserCorrFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_eeBadScFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_eeBadScFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_globalSuperTightHalo2016Filter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_globalSuperTightHalo2016Filter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_globalTightHalo2016Filter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_globalTightHalo2016Filter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_goodVertices | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_goodVertices_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_hcalLaserEventFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_hcalLaserEventFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_hfNoisyHitsFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_hfNoisyHitsFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_muonBadTrackFilter | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_muonBadTrackFilter_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_trackingFailureFilter | bool | signal | Trigger/flag bit (process: NANO)
+Flag_trkPOGFilters | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_trkPOGFilters_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_trkPOG_logErrorTooManyClusters | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_trkPOG_logErrorTooManyClusters_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_trkPOG_manystripclus53X | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_trkPOG_manystripclus53X_pRECO | bool | data | Trigger/flag bit (process: RECO)
+Flag_trkPOG_toomanystripclus53X | bool | data,mc,signal | Trigger/flag bit (process: PAT)
+Flag_trkPOG_toomanystripclus53X_pRECO | bool | data | Trigger/flag bit (process: RECO)
+FsrPhoton_dROverEt2 | float[] | data,mc,signal | deltaR to associated muon divided by photon et2
+FsrPhoton_electronIdx | int16_t[] | data,mc,signal | index of associated electron
+FsrPhoton_eta | float[] | data,mc,signal | eta
+FsrPhoton_muonIdx | int16_t[] | data,mc,signal | index of associated muon
+FsrPhoton_phi | float[] | data,mc,signal | phi
+FsrPhoton_pt | float[] | data,mc,signal | pt
+FsrPhoton_relIso03 | float[] | data,mc,signal | relative isolation in a 0.3 cone without CHS
+nFsrPhoton | int32_t | data,mc,signal | Final state radiation photons emitted by muons or electrons
+GenDressedLepton_eta | float[] | mc,signal | eta
+GenDressedLepton_hasTauAnc | bool[] | mc,signal | true if Dressed lepton has a tau as ancestor
+GenDressedLepton_mass | float[] | mc,signal | mass
+GenDressedLepton_pdgId | int32_t[] | mc,signal | PDG id
+GenDressedLepton_phi | float[] | mc,signal | phi
+GenDressedLepton_pt | float[] | mc,signal | pt
+nGenDressedLepton | int32_t | mc,signal | Dressed leptons from Rivet-based ParticleLevelProducer
+GenIsolatedPhoton_eta | float[] | mc,signal | eta
+GenIsolatedPhoton_mass | float[] | mc,signal | mass
+GenIsolatedPhoton_phi | float[] | mc,signal | phi
+GenIsolatedPhoton_pt | float[] | mc,signal | pt
+nGenIsolatedPhoton | int32_t | mc,signal | Isolated photons from Rivet-based ParticleLevelProducer
+GenJet_eta | float[] | mc,signal | eta
+GenJet_hadronFlavour | uint8_t[] | mc,signal | flavour from hadron ghost clustering
+GenJet_mass | float[] | mc,signal | mass
+GenJet_nBHadrons | uint8_t[] | mc,signal | number of b-hadrons
+GenJet_nCHadrons | uint8_t[] | mc,signal | number of c-hadrons
+GenJet_partonFlavour | int16_t[] | mc,signal | flavour from parton matching
+GenJet_phi | float[] | mc,signal | phi
+GenJet_pt | float[] | mc,signal | pt
+nGenJet | int32_t | mc,signal | slimmedGenJets, i.e. ak4 Jets made with visible genparticles
+GenJetAK8_eta | float[] | mc,signal | eta
+GenJetAK8_hadronFlavour | uint8_t[] | mc,signal | flavour from hadron ghost clustering
+GenJetAK8_mass | float[] | mc,signal | mass
+GenJetAK8_nBHadrons | uint8_t[] | mc,signal | number of b-hadrons
+GenJetAK8_nCHadrons | uint8_t[] | mc,signal | number of c-hadrons
+GenJetAK8_partonFlavour | int16_t[] | mc,signal | flavour from parton matching
+GenJetAK8_phi | float[] | mc,signal | phi
+GenJetAK8_pt | float[] | mc,signal | pt
+nGenJetAK8 | int32_t | mc,signal | slimmedGenJetsAK8, i.e. ak8 Jets made with visible genparticles
+GenMET_phi | float | mc,signal | phi
+GenMET_pt | float | mc,signal | pt
+GenPart_eta | float[] | mc,signal | eta
+GenPart_genPartIdxMother | int16_t[] | mc,signal | index of the mother particle
+GenPart_iso | float[] | mc,signal | Isolation for leptons
+GenPart_mass | float[] | mc,signal | Mass stored for all particles with the exception of quarks (except top), leptons/neutrinos, photons with mass < 1 GeV, gluons, pi0(111), pi+(211), D0(421), and D+(411). For these particles, you can lookup the value from PDG.
+GenPart_pdgId | int32_t[] | mc,signal | PDG id
+GenPart_phi | float[] | mc,signal | phi
+GenPart_pt | float[] | mc,signal | pt
+GenPart_px | float[] | mc,signal | gen particle momentum x coordinate
+GenPart_py | float[] | mc,signal | gen particle momentum y coordinate
+GenPart_pz | float[] | mc,signal | gen particle momentum z coordinate
+GenPart_status | int32_t[] | mc,signal | Particle status. 1=stable
+GenPart_statusFlags | uint16_t[] | mc,signal | gen status flags stored bitwise, bits are: 0 : isPrompt, 1 : isDecayedLeptonHadron, 2 : isTauDecayProduct, 3 : isPromptTauDecayProduct, 4 : isDirectTauDecayProduct, 5 : isDirectPromptTauDecayProduct, 6 : isDirectHadronDecayProduct, 7 : isHardProcess, 8 : fromHardProcess, 9 : isHardProcessTauDecayProduct, 10 : isDirectHardProcessTauDecayProduct, 11 : fromHardProcessBeforeFSR, 12 : isFirstCopy, 13 : isLastCopy, 14 : isLastCopyBeforeFSR, 
+GenPart_vx | float[] | mc,signal | gen particle production vertex x coordinate (cm)
+GenPart_vy | float[] | mc,signal | gen particle production vertex y coordinate (cm)
+GenPart_vz | float[] | mc,signal | gen particle production vertex z coordinate (cm)
+nGenPart | int32_t | mc,signal | interesting gen particles 
+GenProton_isPU | bool[] | mc,signal | pileup proton?
+GenProton_px | float[] | mc,signal | proton horizontal momentum
+GenProton_py | float[] | mc,signal | proton vertical momentum
+GenProton_pz | float[] | mc,signal | proton longitudinal momentum
+GenProton_vz | float[] | mc,signal | proton vertex longitudinal coordinate
+nGenProton | int32_t | mc,signal | 
+GenVisTau_charge | int16_t[] | mc,signal | charge
+GenVisTau_eta | float[] | mc,signal | eta
+GenVisTau_genPartIdxMother | int16_t[] | mc,signal | index of the mother particle
+GenVisTau_mass | float[] | mc,signal | mass
+GenVisTau_phi | float[] | mc,signal | phi
+GenVisTau_pt | float[] | mc,signal | pt
+GenVisTau_status | uint8_t[] | mc,signal | Hadronic tau decay mode. 0=OneProng0PiZero, 1=OneProng1PiZero, 2=OneProng2PiZero, 10=ThreeProng0PiZero, 11=ThreeProng1PiZero, 15=Other
+nGenVisTau | int32_t | mc,signal | gen hadronic taus 
+GenVtx_t0 | float | mc,signal | gen vertex t0
+GenVtx_x | float | mc,signal | gen vertex x
+GenVtx_y | float | mc,signal | gen vertex y
+GenVtx_z | float | mc,signal | gen vertex z
+Generator_binvar | float | mc,signal | MC generation binning value
+Generator_id1 | int32_t | mc,signal | id of first parton
+Generator_id2 | int32_t | mc,signal | id of second parton
+Generator_scalePDF | float | mc,signal | Q2 scale for PDF
+Generator_weight | float | mc,signal | MC generator weight
+Generator_x1 | float | mc,signal | x1 fraction of proton momentum carried by the first parton
+Generator_x2 | float | mc,signal | x2 fraction of proton momentum carried by the second parton
+Generator_xpdf1 | float | mc,signal | x*pdf(x) for the first parton
+Generator_xpdf2 | float | mc,signal | x*pdf(x) for the second parton
+HLT_* in data: no suffix 702
+HLT_* in mc: no suffix 716
+HLT_* in signal: no suffix 716
+HLTriggerFinalPath | bool | data,mc,signal | Trigger/flag bit (process: HLT)
+HLTriggerFirstPath | bool | data,mc,signal | Trigger/flag bit (process: HLT)
+HTXS_Higgs_pt | float | mc,signal | pt of the Higgs boson as identified in HTXS
+HTXS_Higgs_y | float | mc,signal | rapidity of the Higgs boson as identified in HTXS
+HTXS_Mjj | float | mc,signal | invariant mass of the dijet (pt>30) system as identified in HTXS
+HTXS_V_pt | float | mc,signal | pt of the vector boson as identified in HTXS
+HTXS_dPhijj | float | mc,signal | DeltaPhi between jets (pt>30) in dijet system as identified in HTXS
+HTXS_njets25 | uint8_t | mc,signal | number of jets with pt>25 GeV as identified in HTXS
+HTXS_njets30 | uint8_t | mc,signal | number of jets with pt>30 GeV as identified in HTXS
+HTXS_ptHjj | float | mc,signal | pt of the dijet(pt>30)-plus-higgs system as identified in HTXS
+HTXS_stage1_1_cat_pTjet25GeV | int32_t | mc,signal | HTXS stage-1.1 category(jet pt>25 GeV)
+HTXS_stage1_1_cat_pTjet30GeV | int32_t | mc,signal | HTXS stage-1.1 category(jet pt>30 GeV)
+HTXS_stage1_1_fine_cat_pTjet25GeV | int32_t | mc,signal | HTXS stage-1.1-fine category(jet pt>25 GeV)
+HTXS_stage1_1_fine_cat_pTjet30GeV | int32_t | mc,signal | HTXS stage-1.1-fine category(jet pt>30 GeV)
+HTXS_stage1_2_cat_pTjet25GeV | int32_t | mc,signal | HTXS stage-1.2 category(jet pt>25 GeV)
+HTXS_stage1_2_cat_pTjet30GeV | int32_t | mc,signal | HTXS stage-1.2 category(jet pt>30 GeV)
+HTXS_stage1_2_fine_cat_pTjet25GeV | int32_t | mc,signal | HTXS stage-1.2-fine category(jet pt>25 GeV)
+HTXS_stage1_2_fine_cat_pTjet30GeV | int32_t | mc,signal | HTXS stage-1.2-fine category(jet pt>30 GeV)
+HTXS_stage_0 | int32_t | mc,signal | HTXS stage-0 category
+HTXS_stage_1_pTjet25 | int32_t | mc,signal | HTXS stage-1 category (jet pt>25 GeV)
+HTXS_stage_1_pTjet30 | int32_t | mc,signal | HTXS stage-1 category (jet pt>30 GeV)
+IsoTrack_charge | int16_t[] | data,mc,signal | electric charge
+IsoTrack_dxy | float[] | data,mc,signal | dxy (with sign) wrt first PV, in cm
+IsoTrack_dz | float[] | data,mc,signal | dz (with sign) wrt first PV, in cm
+IsoTrack_eta | float[] | data,mc,signal | eta
+IsoTrack_fromPV | int16_t[] | data,mc,signal | isolated track comes from PV
+IsoTrack_isFromLostTrack | bool[] | data,mc,signal | if isolated track comes from a lost track
+IsoTrack_isHighPurityTrack | bool[] | data,mc,signal | track is high purity
+IsoTrack_isPFcand | bool[] | data,mc,signal | if isolated track is a PF candidate
+IsoTrack_miniPFRelIso_all | float[] | data,mc,signal | mini PF relative isolation, total (with scaled rho*EA PU corrections)
+IsoTrack_miniPFRelIso_chg | float[] | data,mc,signal | mini PF relative isolation, charged component
+IsoTrack_pdgId | int32_t[] | data,mc,signal | PDG id of PF cand
+IsoTrack_pfRelIso03_all | float[] | data,mc,signal | PF relative isolation dR=0.3, total (deltaBeta corrections)
+IsoTrack_pfRelIso03_chg | float[] | data,mc,signal | PF relative isolation dR=0.3, charged component
+IsoTrack_phi | float[] | data,mc,signal | phi
+IsoTrack_pt | float[] | data,mc,signal | pt
+nIsoTrack | int32_t | data,mc,signal | isolated tracks after basic selection (((pt>5 && (abs(pdgId) == 11 || abs(pdgId) == 13)) || pt > 10) && (abs(pdgId) < 15 || abs(eta) < 2.5) && ((abs(dxy) < 0.2 && abs(dz) < 0.1) || pt>15) && ((pfIsolationDR03().chargedHadronIso < 5 && pt < 25) || pfIsolationDR03().chargedHadronIso/pt < 0.2)) and lepton veto
+Jet_PNetRegPtRawCorr | float[] | data,mc,signal | ParticleNet universal flavor-aware visible pT regression (no neutrinos), correction relative to raw jet pT
+Jet_PNetRegPtRawCorrNeutrino | float[] | data,mc,signal | ParticleNet universal flavor-aware pT regression neutrino correction, relative to visible. To apply full regression, multiply raw jet pT by both PNetRegPtRawCorr and PNetRegPtRawCorrNeutrino.
+Jet_PNetRegPtRawRes | float[] | data,mc,signal | ParticleNet universal flavor-aware jet pT resolution estimator, (q84 - q16)/2
+Jet_UParTAK4RegPtRawCorr | float[] | data,mc,signal | UnifiedParT universal flavor-aware visible pT regression (no neutrinos), correction relative to raw jet pT
+Jet_UParTAK4RegPtRawCorrNeutrino | float[] | data,mc,signal | UnifiedParT universal flavor-aware pT regression neutrino correction, relative to visible. Correction relative to raw jet pT
+Jet_UParTAK4RegPtRawRes | float[] | data,mc,signal | UnifiedParT universal flavor-aware jet pT resolution estimator, (q84 - q16)/2
+Jet_UParTAK4V1RegPtRawCorr | float[] | data,mc,signal | UnifiedParT V1 universal flavor-aware visible pT regression (no neutrinos), correction relative to raw jet pT
+Jet_UParTAK4V1RegPtRawCorrNeutrino | float[] | data,mc,signal | UnifiedParT V1 universal flavor-aware pT regression neutrino correction, relative to visible. Correction relative to raw jet pT
+Jet_UParTAK4V1RegPtRawRes | float[] | data,mc,signal | UnifiedParT V1 universal flavor-aware jet pT resolution estimator, (q84 - q16)/2
+Jet_area | float[] | data,mc,signal | jet catchment area, for JECs
+Jet_btagDeepFlavB | float[] | data,mc,signal | DeepJet b+bb+lepb tag discriminator
+Jet_btagDeepFlavCvB | float[] | data,mc,signal | DeepJet c vs b+bb+lepb discriminator
+Jet_btagDeepFlavCvL | float[] | data,mc,signal | DeepJet c vs uds+g discriminator
+Jet_btagDeepFlavQG | float[] | data,mc,signal | DeepJet g vs uds discriminator
+Jet_btagPNetB | float[] | data,mc,signal | ParticleNet b vs. udscg
+Jet_btagPNetCvB | float[] | data,mc,signal | ParticleNet c vs. b
+Jet_btagPNetCvL | float[] | data,mc,signal | ParticleNet c vs. udsg
+Jet_btagPNetCvNotB | float[] | data,mc,signal | ParticleNet C vs notB
+Jet_btagPNetQvG | float[] | data,mc,signal | ParticleNet q (udsbc) vs. g
+Jet_btagPNetTauVJet | float[] | data,mc,signal | ParticleNet tau vs. jet
+Jet_btagUParTAK4B | float[] | data,mc,signal | UnifiedParT b vs. udscg
+Jet_btagUParTAK4CvB | float[] | data,mc,signal | UnifiedParT c vs. b
+Jet_btagUParTAK4CvL | float[] | data,mc,signal | UnifiedParT c vs. udsg
+Jet_btagUParTAK4CvNotB | float[] | data,mc,signal | UnifiedParT c vs. not b
+Jet_btagUParTAK4Ele | float[] | data,mc,signal | UnifiedParT electron raw score
+Jet_btagUParTAK4Mu | float[] | data,mc,signal | UnifiedParT muon raw score
+Jet_btagUParTAK4QvG | float[] | data,mc,signal | UnifiedParT q (uds) vs. g
+Jet_btagUParTAK4SvCB | float[] | data,mc,signal | UnifiedParT s vs. bc
+Jet_btagUParTAK4SvUDG | float[] | data,mc,signal | UnifiedParT s vs. udg
+Jet_btagUParTAK4TauVJet | float[] | data,mc,signal | UnifiedParT tau vs. jet
+Jet_btagUParTAK4UDG | float[] | data,mc,signal | UnifiedParT u+d+g raw score
+Jet_btagUParTAK4probb | float[] | data,mc,signal | UnifiedParT b raw score
+Jet_btagUParTAK4probbb | float[] | data,mc,signal | UnifiedParT bb raw score
+Jet_chEmEF | float[] | data,mc,signal | charged Electromagnetic Energy Fraction
+Jet_chHEF | float[] | data,mc,signal | charged Hadron Energy Fraction
+Jet_chMultiplicity | uint8_t[] | data,mc,signal | (Puppi-weighted) Number of charged particles in the jet
+Jet_electronIdx1 | int16_t[] | data,mc,signal | index of first matching electron
+Jet_electronIdx2 | int16_t[] | data,mc,signal | index of second matching electron
+Jet_eta | float[] | data,mc,signal | eta
+Jet_genJetIdx | int16_t[] | mc,signal | index of matched gen jet
+Jet_hadronFlavour | uint8_t[] | mc,signal | flavour from hadron ghost clustering
+Jet_hfEmEF | float[] | data,mc,signal | electromagnetic Energy Fraction in HF
+Jet_hfHEF | float[] | data,mc,signal | hadronic Energy Fraction in HF
+Jet_hfadjacentEtaStripsSize | int32_t[] | data,mc,signal | eta size of the strips next to the central tower strip in HF (noise discriminating variable)
+Jet_hfcentralEtaStripSize | int32_t[] | data,mc,signal | eta size of the central tower strip in HF (noise discriminating variable)
+Jet_hfsigmaEtaEta | float[] | data,mc,signal | sigmaEtaEta for HF jets (noise discriminating variable)
+Jet_hfsigmaPhiPhi | float[] | data,mc,signal | sigmaPhiPhi for HF jets (noise discriminating variable)
+Jet_mass | float[] | data,mc,signal | mass
+Jet_muEF | float[] | data,mc,signal | muon Energy Fraction
+Jet_muonIdx1 | int16_t[] | data,mc,signal | index of first matching muon
+Jet_muonIdx2 | int16_t[] | data,mc,signal | index of second matching muon
+Jet_muonSubtrDeltaEta | float[] | data,mc,signal | muon-subtracted raw eta - eta
+Jet_muonSubtrDeltaPhi | float[] | data,mc,signal | muon-subtracted raw phi - phi
+Jet_muonSubtrFactor | float[] | data,mc,signal | 1-(muon-subtracted raw pt)/(raw pt)
+Jet_nConstituents | uint8_t[] | data,mc,signal | Number of particles in the jet
+Jet_nElectrons | uint8_t[] | data,mc,signal | number of electrons in the jet
+Jet_nMuons | uint8_t[] | data,mc,signal | number of muons in the jet
+Jet_nSVs | uint8_t[] | data,mc,signal | number of secondary vertices in the jet
+Jet_neEmEF | float[] | data,mc,signal | neutral Electromagnetic Energy Fraction
+Jet_neHEF | float[] | data,mc,signal | neutral Hadron Energy Fraction
+Jet_neMultiplicity | uint8_t[] | data,mc,signal | (Puppi-weighted) Number of neutral particles in the jet
+Jet_partonFlavour | int16_t[] | mc,signal | flavour from parton matching
+Jet_phi | float[] | data,mc,signal | phi
+Jet_pt | float[] | data,mc,signal | pt
+Jet_puIdDisc | float[] | data,mc,signal | Pileup ID BDT discriminant with 133X Winter24 PuppiV18 training
+Jet_rawFactor | float[] | data,mc,signal | 1 - Factor to get back to raw pT
+Jet_svIdx1 | int16_t[] | data,mc,signal | index of first matching secondary vertex
+Jet_svIdx2 | int16_t[] | data,mc,signal | index of second matching secondary vertex
+nJet | int32_t | data,mc,signal | slimmedJetsPuppi, i.e. ak4 PFJets Puppi with JECs applied, after basic selection (pt > 15)
+JetPFCand_jetIdx | int32_t[] | data,mc,signal | Index of the parent jet
+JetPFCand_pfCandIdx | int32_t[] | data,mc,signal | Index in the PFCand table
+nJetPFCand | int32_t | data,mc,signal | 
+L1_* in data: no suffix 406, PAT 406, RECO 406
+L1_* in mc: no suffix 412
+L1_* in signal: no suffix 412, NANO 412
+L1Reco_step | bool | data,mc,signal | Trigger/flag bit (process: RECO)
+L1simulation_step | bool | mc,signal | Trigger/flag bit (process: HLT)
+LHE_AlphaS | float | mc,signal | Per-event alphaS
+LHE_HT | float | mc,signal | HT, scalar sum of parton pTs at LHE step
+LHE_HTIncoming | float | mc,signal | HT, scalar sum of parton pTs at LHE step, restricted to partons
+LHE_Nb | uint8_t | mc,signal | Number of b partons at LHE step
+LHE_Nc | uint8_t | mc,signal | Number of c partons at LHE step
+LHE_Nglu | uint8_t | mc,signal | Number of gluon partons at LHE step
+LHE_Njets | uint8_t | mc,signal | Number of jets (partons) at LHE step
+LHE_NpLO | uint8_t | mc,signal | number of partons at LO
+LHE_NpNLO | uint8_t | mc,signal | number of partons at NLO
+LHE_Nuds | uint8_t | mc,signal | Number of u,d,s partons at LHE step
+LHE_Vpt | float | mc,signal | pT of the W or Z boson at LHE step
+LHEPart_eta | float[] | mc,signal | Pseodorapidity of LHE particles
+LHEPart_firstMotherIdx | int16_t[] | mc,signal | Index of this particle's first mother in the LHEPart collection
+LHEPart_incomingpz | float[] | mc,signal | Pz of incoming LHE particles
+LHEPart_lastMotherIdx | int16_t[] | mc,signal | Index of this particle's last mother in the LHEPart collection
+LHEPart_mass | float[] | mc,signal | Mass of LHE particles
+LHEPart_pdgId | int32_t[] | mc,signal | PDG ID of LHE particles
+LHEPart_phi | float[] | mc,signal | Phi of LHE particles
+LHEPart_pt | float[] | mc,signal | Pt of LHE particles
+LHEPart_spin | int32_t[] | mc,signal | Spin of LHE particles
+LHEPart_status | int32_t[] | mc,signal | LHE particle status; -1:incoming, 1:outgoing
+nLHEPart | int32_t | mc,signal | 
+LHEPdfWeight | float[] | mc,signal | LHE pdf variation weights (w_var / w_nominal) for LHA IDs 325300 - 325402
+nLHEPdfWeight | int32_t | mc,signal | 
+LHEReweightingWeight | float[] | mc,signal | 
+nLHEReweightingWeight | int32_t | mc,signal | 
+LHEScaleWeight | float[] | mc,signal | LHE scale variation weights (w_var / w_nominal); [0] is renscfact=0.5d0 facscfact=0.5d0 ; [1] is renscfact=0.5d0 facscfact=1d0 ; [2] is renscfact=0.5d0 facscfact=2d0 ; [3] is renscfact=1d0 facscfact=0.5d0 ; [4] is renscfact=1d0 facscfact=1d0 ; [5] is renscfact=1d0 facscfact=2d0 ; [6] is renscfact=2d0 facscfact=0.5d0 ; [7] is renscfact=2d0 facscfact=1d0 ; [8] is renscfact=2d0 facscfact=2d0 
+nLHEScaleWeight | int32_t | mc,signal | 
+LHEWeight_originalXWGTUP | float | mc,signal | Nominal event weight in the LHE file
+LowPtElectron_ID | float[] | data,mc,signal | ID, BDT (raw) score
+LowPtElectron_charge | int32_t[] | data,mc,signal | electric charge
+LowPtElectron_convVeto | bool[] | data,mc,signal | pass conversion veto
+LowPtElectron_convVtxRadius | float[] | data,mc,signal | conversion vertex radius (cm)
+LowPtElectron_convWP | uint8_t[] | data,mc,signal | conversion flag bit map: 1=Veto, 2=Loose, 3=Tight
+LowPtElectron_deltaEtaSC | float[] | data,mc,signal | delta eta (SC,ele) with sign
+LowPtElectron_dxy | float[] | data,mc,signal | dxy (with sign) wrt first PV, in cm
+LowPtElectron_dxyErr | float[] | data,mc,signal | dxy uncertainty, in cm
+LowPtElectron_dz | float[] | data,mc,signal | dz (with sign) wrt first PV, in cm
+LowPtElectron_dzErr | float[] | data,mc,signal | dz uncertainty, in cm
+LowPtElectron_eInvMinusPInv | float[] | data,mc,signal | 1/E_SC - 1/p_trk
+LowPtElectron_electronIdx | int16_t[] | data,mc,signal | index of the overlapping PF electron (-1 if none)
+LowPtElectron_energyErr | float[] | data,mc,signal | energy error of the cluster-track combination
+LowPtElectron_eta | float[] | data,mc,signal | eta
+LowPtElectron_genPartFlav | uint8_t[] | mc,signal | Flavour of genParticle (DressedLeptons for electrons) for MC matching to status==1 electrons or photons: 1 = prompt electron (including gamma*->mu mu), 15 = electron from prompt tau, 22 = prompt photon (likely conversion), 5 = electron from b, 4 = electron from c, 3 = electron from light or unknown, 0 = unmatched
+LowPtElectron_genPartIdx | int16_t[] | mc,signal | Index into genParticle list for MC matching to status==1 electrons or photons
+LowPtElectron_hoe | float[] | data,mc,signal | H over E
+LowPtElectron_lostHits | uint8_t[] | data,mc,signal | number of missing inner hits
+LowPtElectron_mass | float[] | data,mc,signal | mass
+LowPtElectron_miniPFRelIso_all | float[] | data,mc,signal | mini PF relative isolation, total (with scaled rho*EA PU corrections)
+LowPtElectron_miniPFRelIso_chg | float[] | data,mc,signal | mini PF relative isolation, charged component
+LowPtElectron_pdgId | int32_t[] | data,mc,signal | PDG code assigned by the event reconstruction (not by MC truth)
+LowPtElectron_phi | float[] | data,mc,signal | phi
+LowPtElectron_photonIdx | int16_t[] | data,mc,signal | index of the first associated photon (-1 if none)
+LowPtElectron_pt | float[] | data,mc,signal | pt
+LowPtElectron_ptbiased | float[] | data,mc,signal | ElectronSeed, pT- and dxy- dependent BDT (raw) score
+LowPtElectron_r9 | float[] | data,mc,signal | R9 of the SC, calculated with full 5x5 region
+LowPtElectron_scEtOverPt | float[] | data,mc,signal | (SC energy)/pt-1
+LowPtElectron_sieie | float[] | data,mc,signal | sigma_IetaIeta of the SC, calculated with full 5x5 region
+LowPtElectron_unbiased | float[] | data,mc,signal | ElectronSeed, pT- and dxy- agnostic BDT (raw) score
+nLowPtElectron | int32_t | data,mc,signal | slimmedLowPtElectrons after basic selection (pt > 1. && electronID('ID') > -0.25)
+MC_PFScouting | bool | mc,signal | Trigger/flag bit (process: HLT)
+Muon_CQChi2Position | float[] | data,mc,signal | combinedQuality().chi2LocalPosition
+Muon_CQTrackKink | float[] | data,mc,signal | combinedQuality().trkKink
+Muon_IPx | float[] | data,mc,signal | x coordinate of impact parameter vector
+Muon_IPy | float[] | data,mc,signal | y coordinate of impact parameter vector
+Muon_IPz | float[] | data,mc,signal | z coordinate of impact parameter vector
+Muon_VXBS_Cov00 | float[] | data,mc,signal | 0, 0 element of the VXBS Covariance matrix
+Muon_VXBS_Cov03 | float[] | data,mc,signal | 0, 3 element of the VXBS Covariance matrix
+Muon_VXBS_Cov33 | float[] | data,mc,signal | 3, 3 element of the VXBS Covariance matrix
+Muon_bestTrackType | uint8_t[] | data,mc,signal | Type of track used (1=inner, 2=STA, 3=global, 4=TPFMS, 5=Picky, 6=DYT)
+Muon_bsConstrainedChi2 | float[] | data,mc,signal | chi2 of beamspot constraint
+Muon_bsConstrainedPt | float[] | data,mc,signal | pT with beamspot constraint
+Muon_bsConstrainedPtErr | float[] | data,mc,signal | pT error with beamspot constraint 
+Muon_charge | int32_t[] | data,mc,signal | electric charge
+Muon_dxy | float[] | data,mc,signal | dxy (with sign) wrt first PV, in cm
+Muon_dxyErr | float[] | data,mc,signal | dxy uncertainty, in cm
+Muon_dxyPVSigned | float[] | data,mc,signal | 
+Muon_dxyPVSignedErr | float[] | data,mc,signal | 
+Muon_dxyPVTraj | float[] | data,mc,signal | 
+Muon_dxyPVTrajErr | float[] | data,mc,signal | 
+Muon_dxybs | float[] | data,mc,signal | dxy (with sign) wrt the beam spot, in cm
+Muon_dxybsErr | float[] | data,mc,signal | dxy uncertainty wrt the beam spot, in cm
+Muon_dz | float[] | data,mc,signal | dz (with sign) wrt first PV, in cm
+Muon_dzErr | float[] | data,mc,signal | dz uncertainty, in cm
+Muon_dzPV | float[] | data,mc,signal | 
+Muon_dzPVErr | float[] | data,mc,signal | 
+Muon_eta | float[] | data,mc,signal | eta
+Muon_fsrPhotonIdx | int16_t[] | data,mc,signal | Index of the lowest-dR/ET2 among associated FSR photons
+Muon_genPartFlav | uint8_t[] | mc,signal | Flavour of genParticle (DressedLeptons for electrons) for MC matching to status==1 muons: 1 = prompt muon (including gamma*->mu mu), 15 = muon from prompt tau, 5 = muon from b, 4 = muon from c, 3 = muon from light or unknown, 0 = unmatched
+Muon_genPartIdx | int16_t[] | mc,signal | Index into genParticle list for MC matching to status==1 muons
+Muon_globalTrackNormalizedChi2 | float[] | data,mc,signal | ? globalTrack().isNonnull() ? globalTrack().normalizedChi2() : -1
+Muon_highPtId | uint8_t[] | data,mc,signal | high-pT cut-based ID (1 = tracker high pT, 2 = global high pT, which includes tracker high pT)
+Muon_highPurity | bool[] | data,mc,signal | inner track is high purity
+Muon_idx | float[] | data,mc,signal | muon index
+Muon_inTimeMuon | bool[] | data,mc,signal | inTimeMuon ID
+Muon_innerEta | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().eta() : -5
+Muon_innerPhi | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().phi() : -5
+Muon_innerPt | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().pt() : -1
+Muon_innerTrackValidFraction | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().validFraction() : -1
+Muon_innerVx | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().vx() : -1
+Muon_innerVy | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().vy() : -1
+Muon_innerVz | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().vz() : -1
+Muon_ip3DPVSigned | float[] | data,mc,signal | 
+Muon_ip3DPVSignedErr | float[] | data,mc,signal | 
+Muon_ip3d | float[] | data,mc,signal | 3D impact parameter wrt first PV, in cm
+Muon_ipLengthSig | float[] | data,mc,signal | significance of impact parameter
+Muon_isGlobal | bool[] | data,mc,signal | muon is global muon
+Muon_isPFcand | bool[] | data,mc,signal | muon is PF candidate
+Muon_isStandalone | bool[] | data,mc,signal | muon is a standalone muon
+Muon_isTracker | bool[] | data,mc,signal | muon is tracker muon
+Muon_jetDF | float[] | data,mc,signal | value of the DEEPJET b tagging algorithm discriminator of the associated jet (0 if none)
+Muon_jetFatIdx | int32_t[] | data,mc,signal | 
+Muon_jetIdx | int16_t[] | data,mc,signal | index of the associated jet (-1 if none)
+Muon_jetNDauCharged | uint8_t[] | data,mc,signal | number of charged daughters of the closest jet
+Muon_jetPtRatio | float[] | data,mc,signal | 
+Muon_jetPtRel | float[] | data,mc,signal | 
+Muon_jetPtRelv2 | float[] | data,mc,signal | Relative momentum of the lepton with respect to the closest jet after subtracting the lepton
+Muon_jetRelIso | float[] | data,mc,signal | Relative isolation in matched jet (1/ptRatio-1), -1 if none
+Muon_jetSelectedChargedMultiplicity | int32_t[] | data,mc,signal | 
+Muon_jetSubIdx | int32_t[] | data,mc,signal | 
+Muon_looseId | bool[] | data,mc,signal | muon is loose muon
+Muon_mass | float[] | data,mc,signal | mass
+Muon_mediumId | bool[] | data,mc,signal | cut-based ID, medium WP
+Muon_mediumPromptId | bool[] | data,mc,signal | cut-based ID, medium prompt WP
+Muon_miniIsoId | uint8_t[] | data,mc,signal | MiniIso ID from miniAOD selector (1=MiniIsoLoose, 2=MiniIsoMedium, 3=MiniIsoTight, 4=MiniIsoVeryTight)
+Muon_miniPFRelIso_all | float[] | data,mc,signal | mini PF relative isolation, total (with scaled rho*EA PU corrections)
+Muon_miniPFRelIso_chg | float[] | data,mc,signal | mini PF relative isolation, charged component
+Muon_multiIsoId | uint8_t[] | data,mc,signal | MultiIsoId from miniAOD selector (1=MultiIsoLoose, 2=MultiIsoMedium)
+Muon_mvaLowPt | float[] | data,mc,signal | Low pt muon ID score
+Muon_mvaMuID | float[] | data,mc,signal | MVA-based ID score
+Muon_mvaMuID_WP | uint8_t[] | data,mc,signal | MVA-based ID selector WPs (1=MVAIDwpMedium,2=MVAIDwpTight)
+Muon_nDupChamber | uint8_t[] | data,mc,signal | DT/CSC chambers that appear in more than one chamber match of this muon (each counts once in the DSA shared-segment count)
+Muon_nStations | uint8_t[] | data,mc,signal | number of matched stations with default arbitration (segment & track)
+Muon_nTrackerLayers | uint8_t[] | data,mc,signal | number of layers in the tracker
+Muon_normChi2 | float[] | data,mc,signal | 
+Muon_numberInnerHits | float[] | data,mc,signal | ? globalTrack().isNonnull() ? globalTrack().hitPattern().numberOfValidMuonHits() : ? outerTrack().isNonnull() ? outerTrack().hitPattern().numberOfValidMuonHits() : 0
+Muon_numberInnerHitsMissing | int32_t[] | data,mc,signal | 
+Muon_numberOfMatchedStation | float[] | data,mc,signal | numberOfMatchedStations
+Muon_numberOfValidPixelHits | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().hitPattern().numberOfValidPixelHits() : 0
+Muon_numberOfValidTrackerHits | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().hitPattern().numberOfValidTrackerHits() : 0
+Muon_outerEta | float[] | data,mc,signal | eta of the momentum of the muon's track (global, else standalone, else tuneP) propagated from its reference point to the outermost station (tracker layer) with valid hits (SIDMNano/MiniAODDSA@65e6969a); -5 if none
+Muon_outerPhi | float[] | data,mc,signal | phi of the same momentum; -5 if none
+Muon_outerStatus | uint8_t[] | data,mc,signal | 0: outer direction found, 1: none (propagation failed)
+Muon_pdgId | int32_t[] | data,mc,signal | PDG code assigned by the event reconstruction (not by MC truth)
+Muon_pfIsoId | uint8_t[] | data,mc,signal | PFIso ID from miniAOD selector (1=PFIsoVeryLoose, 2=PFIsoLoose, 3=PFIsoMedium, 4=PFIsoTight, 5=PFIsoVeryTight, 6=PFIsoVeryVeryTight)
+Muon_pfRelIso03_all | float[] | data,mc,signal | PF relative isolation dR=0.3, total (deltaBeta corrections)
+Muon_pfRelIso03_chg | float[] | data,mc,signal | PF relative isolation dR=0.3, charged component
+Muon_pfRelIso04_all | float[] | data,mc,signal | PF relative isolation dR=0.4, total (deltaBeta corrections)
+Muon_phi | float[] | data,mc,signal | phi
+Muon_pnScore_heavy | float[] | data,mc,signal | PNet muon ID score for lepton from B or D hadrons
+Muon_pnScore_light | float[] | data,mc,signal | PNet muon ID score for lepton from hadrons w/o b or c quarks OR w/o generator matching
+Muon_pnScore_prompt | float[] | data,mc,signal | PNet muon ID score for lepton from W/Z/H bosons
+Muon_pnScore_tau | float[] | data,mc,signal | PNet muon ID score for decay of tau to light leptons (mu)
+Muon_promptMVA | float[] | data,mc,signal | Prompt MVA lepton ID score. Corresponds to the previous mvaTTH
+Muon_pt | float[] | data,mc,signal | pt
+Muon_ptErr | float[] | data,mc,signal | ptError of the muon track
+Muon_puppiIsoId | uint8_t[] | data,mc,signal | PuppiIsoId from miniAOD selector (1=Loose, 2=Medium, 3=Tight)
+Muon_relIso0p4 | float[] | data,mc,signal | 
+Muon_rpcTimeAtIpInOut | float[] | data,mc,signal | time at the IP for a muon moving outwards, RPC (ns); 0 if rpcTimeNDof is 0
+Muon_rpcTimeAtIpInOutErr | float[] | data,mc,signal | its uncertainty (ns)
+Muon_rpcTimeAtIpOutIn | float[] | data,mc,signal | time at the IP for a muon moving inwards, RPC (ns); 0 if rpcTimeNDof is 0
+Muon_rpcTimeAtIpOutInErr | float[] | data,mc,signal | its uncertainty (ns)
+Muon_rpcTimeNDof | int32_t[] | data,mc,signal | number of measurements of the RPC time
+Muon_segmentComp | float[] | data,mc,signal | muon segment compatibility
+Muon_sip3d | float[] | data,mc,signal | 3D impact parameter significance wrt first PV
+Muon_softId | bool[] | data,mc,signal | soft cut-based ID
+Muon_softMva | float[] | data,mc,signal | soft MVA ID score
+Muon_softMvaId | bool[] | data,mc,signal | soft MVA ID
+Muon_softMvaRun3 | float[] | data,mc,signal | soft MVA Run3 ID score
+Muon_svIdx | int16_t[] | data,mc,signal | index of matching secondary vertex
+Muon_tightCharge | uint8_t[] | data,mc,signal | Tight charge criterion using pterr/pt of muonBestTrack (0:fail, 2:pass)
+Muon_tightId | bool[] | data,mc,signal | cut-based ID, tight WP
+Muon_timeAtIpInOut | float[] | data,mc,signal | time at the IP for a muon moving outwards, DT and CSC combined (ns); 0 if timeNDof is 0
+Muon_timeAtIpInOutErr | float[] | data,mc,signal | its uncertainty (ns)
+Muon_timeAtIpOutIn | float[] | data,mc,signal | time at the IP for a muon moving inwards, DT and CSC combined (ns); 0 if timeNDof is 0
+Muon_timeAtIpOutInErr | float[] | data,mc,signal | its uncertainty (ns)
+Muon_timeNDof | int32_t[] | data,mc,signal | number of measurements of the DT and CSC combined time
+Muon_tkIsoId | uint8_t[] | data,mc,signal | TkIso ID (1=TkIsoLoose, 2=TkIsoTight)
+Muon_tkRelIso | float[] | data,mc,signal | Tracker-based relative isolation dR=0.3 for highPt, trkIso/pt
+Muon_trackerLayersWithMeasurement | float[] | data,mc,signal | ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().hitPattern().trackerLayersWithMeasurement() : 0
+Muon_triggerIdLoose | bool[] | data,mc,signal | TriggerIdLoose ID
+Muon_trkNumCSCHits | float[] | data,mc,signal | 
+Muon_trkNumDTHits | float[] | data,mc,signal | 
+Muon_trkNumHits | float[] | data,mc,signal | 
+Muon_trkNumPixelHits | float[] | data,mc,signal | 
+Muon_trkNumPlanes | float[] | data,mc,signal | 
+Muon_trkNumTrkLayers | float[] | data,mc,signal | 
+Muon_trkPt | float[] | data,mc,signal | 
+Muon_trkPtErr | float[] | data,mc,signal | 
+Muon_tuneP_charge | float[] | data,mc,signal | tunePMuonBestTrack() charge
+Muon_tuneP_pterr | float[] | data,mc,signal | pTerr from tunePMuonBestTrack
+Muon_tunepRelPt | float[] | data,mc,signal | TuneP relative pt, tunePpt/pt
+nMuon | int32_t | data,mc,signal | slimmedMuons after basic selection (pt > 15 || (pt > 3 && (passed('CutBasedIdLoose') || passed('SoftCutBasedId') || passed('SoftMvaId') || passed('CutBasedIdGlobalHighPt') || passed('CutBasedIdTrkHighPt'))))
+OtherPV_score | float[] | data,mc,signal | scores of other primary vertices, excluding the main PV
+OtherPV_z | float[] | data,mc,signal | Z position of other primary vertices, excluding the main PV
+nOtherPV | int32_t | data,mc,signal | 
+PFCand_d0 | float[] | data,mc,signal | dxy of the track (cm); -999 without track details
+PFCand_dz | float[] | data,mc,signal | dz of the track (cm); -999 without track details
+PFCand_eta | float[] | data,mc,signal | eta
+PFCand_fromPV | uint8_t[] | data,mc,signal | association to the leading vertex: 0 none, 1 loose, 2 tight, 3 used in its fit
+PFCand_mass | float[] | data,mc,signal | Puppi-weighted mass
+PFCand_pdgId | int32_t[] | data,mc,signal | PF candidate type (+/-211 = ChgHad, 130 = NeuHad, 22 = Photon, +/-11 = Electron, +/-13 = Muon, 1 = HFHad, 2 = HFEM)
+PFCand_phi | float[] | data,mc,signal | phi
+PFCand_pt | float[] | data,mc,signal | Puppi-weighted pt
+PFCand_puppiWeight | float[] | data,mc,signal | PUPPI weight (pt and mass are weighted with it)
+PFCand_puppiWeightNoLep | float[] | data,mc,signal | PUPPI weight computed without leptons
+nPFCand | int32_t | data,mc,signal | PF candidate constituents of AK8 puppi jets (FatJet) with |eta| <= 2.5 and AK4 puppi jets (Jet)
+PFMET_covXX | float | data,mc,signal | xx element of met covariance matrix
+PFMET_covXY | float | data,mc,signal | xy element of met covariance matrix
+PFMET_covYY | float | data,mc,signal | yy element of met covariance matrix
+PFMET_phi | float | data,mc,signal | phi
+PFMET_phiUnclusteredDown | float | data,mc,signal | Unclustered down phi
+PFMET_phiUnclusteredUp | float | data,mc,signal | Unclustered up phi
+PFMET_pt | float | data,mc,signal | pt
+PFMET_ptUnclusteredDown | float | data,mc,signal | Unclustered down pt
+PFMET_ptUnclusteredUp | float | data,mc,signal | Unclustered up pt
+PFMET_significance | float | data,mc,signal | MET significance
+PFMET_sumEt | float | data,mc,signal | scalar sum of Et
+PFMET_sumPtUnclustered | float | data,mc,signal | sumPt used for MET significance
+PPSLocalTrack_decRPId | int32_t[] | data | local track detector dec id
+PPSLocalTrack_multiRPProtonIdx | int32_t[] | data | local track - proton correspondence
+PPSLocalTrack_rpType | int32_t[] | data | strip=3, pixel=4, diamond=5, timing=6
+PPSLocalTrack_singleRPProtonIdx | int32_t[] | data | local track - proton correspondence
+PPSLocalTrack_time | float[] | data | local track time
+PPSLocalTrack_timeUnc | float[] | data | local track time uncertainty
+PPSLocalTrack_x | float[] | data | local track x
+PPSLocalTrack_y | float[] | data | local track y
+nPPSLocalTrack | int32_t | data | ppsLocalTrack variables
+PSWeight | float[] | mc,signal | PS weights (w_var / w_nominal) [0] isr.murfac=2.0; [1] fsr.murfac=2.0; [2] isr.murfac=0.5; [3] fsr.murfac=0.5; 
+nPSWeight | int32_t | mc,signal | 
+PV_chi2 | float | data,mc,signal | main primary vertex reduced chi2
+PV_ndof | float | data,mc,signal | main primary vertex number of degree of freedom
+PV_npvs | uint8_t | data,mc,signal | total number of reconstructed primary vertices
+PV_npvsGood | uint8_t | data,mc,signal | number of good reconstructed primary vertices. selection:!isFake && ndof > 4 && abs(z) <= 24 && position.Rho <= 2
+PV_score | float | data,mc,signal | main primary vertex score, i.e. sum pt2 of clustered objects
+PV_sumpt2 | float | data,mc,signal | sum pt2 of pf charged candidates for the main primary vertex
+PV_sumpx | float | data,mc,signal | sum px of pf charged candidates for the main primary vertex
+PV_sumpy | float | data,mc,signal | sum py of pf charged candidates for the main primary vertex
+PV_x | float | data,mc,signal | main primary vertex position x coordinate
+PV_y | float | data,mc,signal | main primary vertex position y coordinate
+PV_z | float | data,mc,signal | main primary vertex position z coordinate
+PVBS_chi2 | float[] | data,mc,signal | reduced chi2, i.e. chi2/ndof
+PVBS_cov00 | float[] | data,mc,signal | vertex covariance (0,0)
+PVBS_cov10 | float[] | data,mc,signal | vertex covariance (1,0)
+PVBS_cov11 | float[] | data,mc,signal | vertex covariance (1,1)
+PVBS_cov20 | float[] | data,mc,signal | vertex covariance (2,0)
+PVBS_cov21 | float[] | data,mc,signal | vertex covariance (2,1)
+PVBS_cov22 | float[] | data,mc,signal | vertex covariance (2,2)
+PVBS_x | float[] | data,mc,signal | position x coordinate, in cm
+PVBS_y | float[] | data,mc,signal | position y coordinate, in cm
+PVBS_z | float[] | data,mc,signal | position z coordinate, in cm
+nPVBS | int32_t | data,mc,signal | main primary vertex with beam-spot
+Photon_cutBased | uint8_t[] | data,mc,signal | cut-based ID bitmap, RunIIIWinter22V1: fail ==0, loose >=1 , medium >=2, tight >=3
+Photon_ecalPFClusterIso | float[] | data,mc,signal | sum pt of ecal clusters, vetoing clusters part of photon
+Photon_electronIdx | int16_t[] | data,mc,signal | index of the associated electron (-1 if none)
+Photon_electronVeto | bool[] | data,mc,signal | pass electron veto
+Photon_energyErr | float[] | data,mc,signal | energy error of the cluster from regression
+Photon_energyRaw | float[] | data,mc,signal | raw energy of photon supercluster
+Photon_esEffSigmaRR | float[] | data,mc,signal | preshower sigmaRR
+Photon_esEnergyOverRawE | float[] | data,mc,signal | ratio of preshower energy to raw supercluster energy
+Photon_eta | float[] | data,mc,signal | eta
+Photon_etaWidth | float[] | data,mc,signal | Width of the photon supercluster in eta
+Photon_genPartFlav | uint8_t[] | mc,signal | Flavour of genParticle (DressedLeptons for electrons) for MC matching to status==1 photons or electrons: 1 = prompt photon, 11 = prompt electron, 0 = unknown or unmatched
+Photon_genPartIdx | int16_t[] | mc,signal | Index into genParticle list for MC matching to status==1 photons or electrons
+Photon_haloTaggerMVAVal | float[] | data,mc,signal | Value of MVA based BDT based  beam halo tagger in the Ecal endcap (valid for pT > 200 GeV)
+Photon_hasConversionTracks | bool[] | data,mc,signal | Variable specifying if photon has associated conversion tracks (one-legged or two-legged)
+Photon_hcalPFClusterIso | float[] | data,mc,signal | sum pt of hcal clusters, vetoing clusters part of photon
+Photon_hoe | float[] | data,mc,signal | H over E
+Photon_hoe_PUcorr | float[] | data,mc,signal | PU corrected H/E (cone-based with quadraticEA*rho*rho + linearEA*rho Winter22V1 corrections)
+Photon_hoe_Tower | float[] | data,mc,signal | H over E Tower based calculation
+Photon_isScEtaEB | bool[] | data,mc,signal | is supercluster eta within barrel acceptance
+Photon_isScEtaEE | bool[] | data,mc,signal | is supercluster eta within endcap acceptance
+Photon_jetIdx | int16_t[] | data,mc,signal | index of the associated jet (-1 if none)
+Photon_mvaID | float[] | data,mc,signal | MVA ID score, Winter22V1
+Photon_mvaID_WP80 | bool[] | data,mc,signal | MVA ID WP80, Winter22V1
+Photon_mvaID_WP90 | bool[] | data,mc,signal | MVA ID WP90, Winter22V1
+Photon_pfChargedIso | float[] | data,mc,signal | PF absolute isolation dR=0.3, charged component with dxy,dz match to PV
+Photon_pfChargedIsoPFPV | float[] | data,mc,signal | PF absolute isolation dR=0.3, charged component (PF PV only)
+Photon_pfChargedIsoWorstVtx | float[] | data,mc,signal | PF absolute isolation dR=0.3, charged component (Vertex with largest isolation)
+Photon_pfPhoIso03 | float[] | data,mc,signal | PF absolute isolation dR=0.3, photon component (uncorrected)
+Photon_pfRelIso03_all_quadratic | float[] | data,mc,signal | PF relative isolation dR=0.3, total (with quadraticEA*rho*rho + linearEA*rho Winter22V1 corrections)
+Photon_pfRelIso03_chg_quadratic | float[] | data,mc,signal | PF relative isolation dR=0.3, charged hadron component (with quadraticEA*rho*rho + linearEA*rho Winter22V1 corrections)
+Photon_phi | float[] | data,mc,signal | phi
+Photon_phiWidth | float[] | data,mc,signal | Width of the photon supercluster in phi
+Photon_pixelSeed | bool[] | data,mc,signal | has pixel seed
+Photon_pt | float[] | data,mc,signal | pt
+Photon_r9 | float[] | data,mc,signal | R9 of the supercluster, calculated with full 5x5 region
+Photon_s4 | float[] | data,mc,signal | e2x2/e5x5 of the supercluster, calculated with full 5x5 region
+Photon_seedGain | uint8_t[] | data,mc,signal | Gain of the seed crystal
+Photon_seediEtaOriX | int16_t[] | data,mc,signal | iEta or iX of seed crystal. iEta is barrel-only, iX is endcap-only. iEta runs from -85 to +85, with no crystal at iEta=0. iX runs from 1 to 100.
+Photon_seediPhiOriY | int16_t[] | data,mc,signal | iPhi or iY of seed crystal. iPhi is barrel-only, iY is endcap-only. iPhi runs from 1 to 360. iY runs from 1 to 100.
+Photon_sieie | float[] | data,mc,signal | sigma_IetaIeta of the supercluster, calculated with full 5x5 region
+Photon_sieip | float[] | data,mc,signal | sigma_IetaIphi of the supercluster, calculated with full 5x5 region
+Photon_sipip | float[] | data,mc,signal | sigmaIphiIphi of the supercluster
+Photon_superclusterEta | float[] | data,mc,signal | supercluster eta
+Photon_trkSumPtHollowConeDR03 | float[] | data,mc,signal | Sum of track pT in a hollow cone of outer radius, inner radius
+Photon_trkSumPtSolidConeDR04 | float[] | data,mc,signal | Sum of track pT in a cone of dR=0.4
+Photon_vidNestedWPBitmap | int32_t[] | data,mc,signal | RunIIIWinter22V1 VID compressed bitmap (MinPtCut,PhoSCEtaMultiRangeCut,PhoFull5x5SigmaIEtaIEtaCut,PhoGenericQuadraticRhoPtScaledCut,PhoGenericQuadraticRhoPtScaledCut,PhoGenericQuadraticRhoPtScaledCut,PhoGenericQuadraticRhoPtScaledCut), 2 bits per cut
+Photon_x_calo | float[] | data,mc,signal | photon supercluster position on calorimeter, x coordinate (cm)
+Photon_y_calo | float[] | data,mc,signal | photon supercluster position on calorimeter, y coordinate (cm)
+Photon_z_calo | float[] | data,mc,signal | photon supercluster position on calorimeter, z coordinate (cm)
+nPhoton | int32_t | data,mc,signal | slimmedPhotons after basic selection (pt > 5 )
+Pileup_gpudensity | float | mc,signal | Generator-level PU vertices / mm
+Pileup_nPU | int32_t | mc,signal | the number of pileup interactions that have been added to the event in the current bunch crossing
+Pileup_nTrueInt | float | mc,signal | the true mean number of the poisson distribution for this event from which the number of interactions each bunch crossing has been sampled
+Pileup_pthatmax | float | mc,signal | Maximum pt-hat
+Pileup_pudensity | float | mc,signal | PU vertices / mm
+Pileup_sumEOOT | int32_t | mc,signal | number of early out of time pileup
+Pileup_sumLOOT | int32_t | mc,signal | number of late out of time pileup
+Proton_multiRP_arm | uint8_t[] | data | 0 = sector45, 1 = sector56
+Proton_multiRP_t | float[] | data | Mandelstam variable t
+Proton_multiRP_thetaX | float[] | data | theta x
+Proton_multiRP_thetaY | float[] | data | theta y
+Proton_multiRP_time | float[] | data | time
+Proton_multiRP_timeUnc | float[] | data | time uncertainty
+Proton_multiRP_xi | float[] | data | xi or dp/p
+Proton_singleRP_decRPId | int16_t[] | data | Detector ID
+Proton_singleRP_thetaY | float[] | data | th y
+Proton_singleRP_xi | float[] | data | xi or dp/p
+nProton_multiRP | int32_t | data | bon
+nProton_singleRP | int32_t | data | bon
+PuppiMET_covXX | float | data,mc,signal | xx element of met covariance matrix
+PuppiMET_covXY | float | data,mc,signal | xy element of met covariance matrix
+PuppiMET_covYY | float | data,mc,signal | yy element of met covariance matrix
+PuppiMET_phi | float | data,mc,signal | phi
+PuppiMET_phiUnclusteredDown | float | data,mc,signal | Unclustered down phi
+PuppiMET_phiUnclusteredUp | float | data,mc,signal | Unclustered up phi
+PuppiMET_pt | float | data,mc,signal | pt
+PuppiMET_ptUnclusteredDown | float | data,mc,signal | Unclustered down pt
+PuppiMET_ptUnclusteredUp | float | data,mc,signal | Unclustered up pt
+PuppiMET_significance | float | data,mc,signal | MET significance
+PuppiMET_sumEt | float | data,mc,signal | scalar sum of Et
+PuppiMET_sumPtUnclustered | float | data,mc,signal | sumPt used for MET significance
+RawPFMET_phi | float | data,mc,signal | phi
+RawPFMET_pt | float | data,mc,signal | pt
+RawPFMET_sumEt | float | data,mc,signal | scalar sum of Et
+RawPuppiMET_phi | float | data,mc,signal | phi
+RawPuppiMET_pt | float | data,mc,signal | pt
+RawPuppiMET_sumEt | float | data,mc,signal | scalar sum of Et
+Rho_fixedGridRhoAll | float | data,mc,signal | rho from all PF Candidates, no foreground removal (for isolation of prompt photons)
+Rho_fixedGridRhoFastjetAll | float | data,mc,signal | rho from all PF Candidates, used e.g. for JECs
+Rho_fixedGridRhoFastjetCentral | float | data,mc,signal | rho from all PF Candidates for central region, used e.g. for JECs
+Rho_fixedGridRhoFastjetCentralCalo | float | data,mc,signal | rho from calo towers with |eta| < 2.5, used e.g. egamma PFCluster isolation
+Rho_fixedGridRhoFastjetCentralChargedPileUp | float | data,mc,signal | rho from charged PF Candidates for central region, used e.g. for JECs
+Rho_fixedGridRhoFastjetCentralNeutral | float | data,mc,signal | rho from neutral PF Candidates with |eta| < 2.5, used e.g. for rho corrections of some lepton isolations
+SV_charge | int16_t[] | data,mc,signal | sum of the charge of the SV tracks
+SV_chi2 | float[] | data,mc,signal | reduced chi2, i.e. chi/ndof
+SV_dlen | float[] | data,mc,signal | decay length in cm
+SV_dlenSig | float[] | data,mc,signal | decay length significance
+SV_dxy | float[] | data,mc,signal | 2D decay length in cm
+SV_dxySig | float[] | data,mc,signal | 2D decay length significance
+SV_eta | float[] | data,mc,signal | eta
+SV_mass | float[] | data,mc,signal | mass
+SV_ndof | float[] | data,mc,signal | number of degrees of freedom
+SV_ntracks | uint8_t[] | data,mc,signal | number of tracks
+SV_pAngle | float[] | data,mc,signal | pointing angle, i.e. acos(p_SV * (SV - PV)) 
+SV_phi | float[] | data,mc,signal | phi
+SV_pt | float[] | data,mc,signal | pt
+SV_x | float[] | data,mc,signal | secondary vertex X position, in cm
+SV_y | float[] | data,mc,signal | secondary vertex Y position, in cm
+SV_z | float[] | data,mc,signal | secondary vertex Z position, in cm
+nSV | int32_t | data,mc,signal | secondary vertices from IVF algorithm
+SoftActivityJet_eta | float[] | data,mc,signal | eta
+SoftActivityJet_phi | float[] | data,mc,signal | phi
+SoftActivityJet_pt | float[] | data,mc,signal | pt
+nSoftActivityJet | int32_t | data,mc,signal | jets clustered from charged candidates compatible with primary vertex (charge()!=0 && pvAssociationQuality()>=5 && vertexRef().key()==0)
+SoftActivityJetHT | float | data,mc,signal | scalar sum of soft activity jet pt, pt>1
+SoftActivityJetHT10 | float | data,mc,signal | scalar sum of soft activity jet pt , pt >10
+SoftActivityJetHT2 | float | data,mc,signal | scalar sum of soft activity jet pt, pt >2
+SoftActivityJetHT5 | float | data,mc,signal | scalar sum of soft activity jet pt, pt>5
+SoftActivityJetNjets10 | int32_t | data,mc,signal | number of soft activity jet pt, pt >10
+SoftActivityJetNjets2 | int32_t | data,mc,signal | number of soft activity jet pt, pt >2
+SoftActivityJetNjets5 | int32_t | data,mc,signal | number of soft activity jet pt, pt >5
+SubGenJetAK8_eta | float[] | mc,signal | eta
+SubGenJetAK8_mass | float[] | mc,signal | mass
+SubGenJetAK8_phi | float[] | mc,signal | phi
+SubGenJetAK8_pt | float[] | mc,signal | pt
+nSubGenJetAK8 | int32_t | mc,signal | slimmedGenJetsAK8SoftDropSubJets, i.e. subjets of ak8 Jets made with visible genparticles
+SubJet_UParTAK4RegPtRawCorr | float[] | data,mc,signal | UnifiedParT universal flavor-aware visible pT regression (no neutrinos), correction relative to raw jet pT
+SubJet_UParTAK4RegPtRawCorrNeutrino | float[] | data,mc,signal | UnifiedParT universal flavor-aware pT regression neutrino correction, relative to visible. Correction relative to raw jet pT
+SubJet_UParTAK4RegPtRawRes | float[] | data,mc,signal | UnifiedParT universal flavor-aware jet pT resolution estimator, (q84 - q16)/2
+SubJet_UParTAK4V1RegPtRawCorr | float[] | data,mc,signal | UnifiedParT V1 universal flavor-aware visible pT regression (no neutrinos), correction relative to raw jet pT
+SubJet_UParTAK4V1RegPtRawCorrNeutrino | float[] | data,mc,signal | UnifiedParT V1 universal flavor-aware pT regression neutrino correction, relative to visible. Correction relative to raw jet pT
+SubJet_UParTAK4V1RegPtRawRes | float[] | data,mc,signal | UnifiedParT V1 universal flavor-aware jet pT resolution estimator, (q84 - q16)/2
+SubJet_area | float[] | data,mc,signal | jet catchment area, for JECs
+SubJet_btagDeepFlavB | float[] | data,mc,signal | DeepJet b+bb+lepb tag discriminator
+SubJet_btagUParTAK4B | float[] | data,mc,signal | UnifiedParT b vs. udscg
+SubJet_eta | float[] | data,mc,signal | eta
+SubJet_hadronFlavour | uint8_t[] | mc,signal | flavour from hadron ghost clustering
+SubJet_mass | float[] | data,mc,signal | mass
+SubJet_n2b1 | float[] | data,mc,signal | N2 with beta=1
+SubJet_n3b1 | float[] | data,mc,signal | N3 with beta=1
+SubJet_nBHadrons | uint8_t[] | mc,signal | number of b-hadrons
+SubJet_nCHadrons | uint8_t[] | mc,signal | number of c-hadrons
+SubJet_phi | float[] | data,mc,signal | phi
+SubJet_pt | float[] | data,mc,signal | pt
+SubJet_rawFactor | float[] | data,mc,signal | 1 - Factor to get back to raw pT
+SubJet_subGenJetAK8Idx | int16_t[] | mc,signal | index of matched gen subjet in SubGenJetAK8
+SubJet_tau1 | float[] | data,mc,signal | Nsubjettiness (1 axis)
+SubJet_tau2 | float[] | data,mc,signal | Nsubjettiness (2 axis)
+SubJet_tau3 | float[] | data,mc,signal | Nsubjettiness (3 axis)
+SubJet_tau4 | float[] | data,mc,signal | Nsubjettiness (4 axis)
+nSubJet | int32_t | data,mc,signal | slimmedJetsAK8PFPuppiSoftDropPacked::SubJets, i.e. soft-drop subjets for ak8 fat jets for boosted analysis
+Tau_IPx | float[] | data,mc,signal | x coordinate of impact parameter vector
+Tau_IPy | float[] | data,mc,signal | y coordinate of impact parameter vector
+Tau_IPz | float[] | data,mc,signal | z coordinate of impact parameter vector
+Tau_charge | int16_t[] | data,mc,signal | electric charge
+Tau_chargedIso | float[] | data,mc,signal | charged isolation
+Tau_decayMode | uint8_t[] | data,mc,signal | decayMode()
+Tau_decayModePNet | int16_t[] | data,mc,signal | decay mode of the highest tau score of ParticleNet (CHS Jets)
+Tau_decayModeUParT | int16_t[] | data,mc,signal | decay mode of the highest tau score of Unified ParT 2024 (PUPPI Jets)
+Tau_dxy | float[] | data,mc,signal | d_{xy} of lead track with respect to PV, in cm (with sign)
+Tau_dz | float[] | data,mc,signal | d_{z} of lead track with respect to PV, in cm (with sign)
+Tau_eleIdx | int16_t[] | data,mc,signal | index of first matching electron
+Tau_eta | float[] | data,mc,signal | eta
+Tau_genPartFlav | uint8_t[] | mc,signal | Flavour of genParticle (DressedLeptons for electrons) for MC matching to status==2 taus: 1 = prompt electron, 2 = prompt muon, 3 = tau->e decay, 4 = tau->mu decay, 5 = hadronic tau decay, 0 = unknown or unmatched
+Tau_genPartIdx | int16_t[] | mc,signal | Index into genParticle list for MC matching to status==2 taus
+Tau_hasRefitSV | bool[] | data,mc,signal | has SV refit using miniAOD quantities
+Tau_idAntiEleDeadECal | bool[] | data,mc,signal | Anti-electron dead-ECal discriminator
+Tau_idAntiMu | uint8_t[] | data,mc,signal | Anti-muon discriminator V3: : 1 = Loose, 2 = Tight
+Tau_idDecayModeNewDMs | bool[] | data,mc,signal | (?isTauIDAvailable('decayModeFindingNewDMs')?tauID('decayModeFindingNewDMs'):-1) > 0
+Tau_idDecayModeOldDMs | bool[] | data,mc,signal | (?isTauIDAvailable('decayModeFinding')?tauID('decayModeFinding'):-1) > 0
+Tau_idDeepTau2018v2p5VSe | uint8_t[] | data,mc,signal | byDeepTau2018v2p5VSe ID working points (deepTau2018v2p5): 1 = VVVLoose, 2 = VVLoose, 3 = VLoose, 4 = Loose, 5 = Medium, 6 = Tight, 7 = VTight, 8 = VVTight
+Tau_idDeepTau2018v2p5VSjet | uint8_t[] | data,mc,signal | byDeepTau2018v2p5VSjet ID working points (deepTau2018v2p5): 1 = VVVLoose, 2 = VVLoose, 3 = VLoose, 4 = Loose, 5 = Medium, 6 = Tight, 7 = VTight, 8 = VVTight
+Tau_idDeepTau2018v2p5VSmu | uint8_t[] | data,mc,signal | byDeepTau2018v2p5VSmu ID working points (deepTau2018v2p5): 1 = VLoose, 2 = Loose, 3 = Medium, 4 = Tight
+Tau_ipLengthSig | float[] | data,mc,signal | significance of impact parameter
+Tau_jetIdx | int16_t[] | data,mc,signal | index of the associated jet (-1 if none)
+Tau_leadTkDeltaEta | float[] | data,mc,signal | eta of the leading track, minus tau eta
+Tau_leadTkDeltaPhi | float[] | data,mc,signal | phi of the leading track, minus tau phi
+Tau_leadTkPtOverTauPt | float[] | data,mc,signal | pt of the leading track divided by tau pt
+Tau_mass | float[] | data,mc,signal | mass
+Tau_muIdx | int16_t[] | data,mc,signal | index of first matching muon
+Tau_nSVs | uint8_t[] | data,mc,signal | number of secondary vertices in the tau
+Tau_neutralIso | float[] | data,mc,signal | neutral (photon) isolation
+Tau_phi | float[] | data,mc,signal | phi
+Tau_photonsOutsideSignalCone | float[] | data,mc,signal | sum of photons outside signal cone
+Tau_probDM0PNet | float[] | data,mc,signal | normalised probablity of decayMode 0, 1h+0pi0 (PNet 2023 - CHS Jets)
+Tau_probDM0UParT | float[] | data,mc,signal | normalised probablity of decayMode 0, 1h+0pi0 (Unified ParT 2024 - PUPPI Jets)
+Tau_probDM10PNet | float[] | data,mc,signal | normalised probablity of decayMode 10, 3h+0pi0 (PNet 2023 - CHS Jets)
+Tau_probDM10UParT | float[] | data,mc,signal | normalised probablity of decayMode 10, 3h+0pi0 (Unified ParT 2024 - PUPPI Jets)
+Tau_probDM11PNet | float[] | data,mc,signal | normalised probablity of decayMode 11, 3h+1pi0 (PNet 2023 - CHS Jets)
+Tau_probDM11UParT | float[] | data,mc,signal | normalised probablity of decayMode 11, 3h+1pi0 (Unified ParT 2024 - PUPPI Jets)
+Tau_probDM1PNet | float[] | data,mc,signal | normalised probablity of decayMode 1, 1h+1pi0 (PNet 2023 - CHS Jets)
+Tau_probDM1UParT | float[] | data,mc,signal | normalised probablity of decayMode 1, 1h+1pi0 (Unified ParT 2024 - PUPPI Jets)
+Tau_probDM2PNet | float[] | data,mc,signal | normalised probablity of decayMode 2, 1h+2pi0 (PNet 2023 - CHS Jets)
+Tau_probDM2UParT | float[] | data,mc,signal | normalised probablity of decayMode 2, 1h+2pi0 (Unified ParT 2024 - PUPPI Jets)
+Tau_pt | float[] | data,mc,signal | pt
+Tau_ptCorrPNet | float[] | data,mc,signal | pt correction (PNet 2023 - CHS Jets)
+Tau_ptCorrUParT | float[] | data,mc,signal | pt correction (Unified ParT 2024 - PUPPI Jets)
+Tau_puCorr | float[] | data,mc,signal | pileup correction
+Tau_qConfPNet | float[] | data,mc,signal | signed charge confidence (PNet 2023 - CHS Jets)
+Tau_qConfUParT | float[] | data,mc,signal | signed charge confidence (Unified ParT 2024 - PUPPI Jets)
+Tau_rawDeepTau2018v2p5VSe | float[] | data,mc,signal | byDeepTau2018v2p5VSe raw output discriminator (deepTau2018v2p5)
+Tau_rawDeepTau2018v2p5VSjet | float[] | data,mc,signal | byDeepTau2018v2p5VSjet raw output discriminator (deepTau2018v2p5)
+Tau_rawDeepTau2018v2p5VSmu | float[] | data,mc,signal | byDeepTau2018v2p5VSmu raw output discriminator (deepTau2018v2p5)
+Tau_rawIso | float[] | data,mc,signal | combined isolation (deltaBeta corrections)
+Tau_rawIsodR03 | float[] | data,mc,signal | combined isolation (deltaBeta corrections, dR=0.3)
+Tau_rawPNetVSe | float[] | data,mc,signal | raw output of ParticleNetVsE discriminator (PNet 2023 - CHS Jets)
+Tau_rawPNetVSjet | float[] | data,mc,signal | raw output of ParticleNetVsJet discriminator (PNet 2023 - CHS Jets)
+Tau_rawPNetVSmu | float[] | data,mc,signal | raw output of ParticleNetVsMu discriminator (PNet 2023 - CHS Jets)
+Tau_rawUParTVSe | float[] | data,mc,signal | raw output of UParTVsE discriminator (Unified ParT 2024 - PUPPI Jets)
+Tau_rawUParTVSjet | float[] | data,mc,signal | raw output of UParTVsJet discriminator (Unified ParT 2024 - PUPPI Jets)
+Tau_rawUParTVSmu | float[] | data,mc,signal | raw output of UParTVsMu discriminator (Unified ParT 2024 - PUPPI Jets)
+Tau_refitSVchi2 | float[] | data,mc,signal | reduced chi2, i.e. chi2/ndof, of SV fit
+Tau_refitSVcov00 | float[] | data,mc,signal | Covariance of SV (0,0)
+Tau_refitSVcov10 | float[] | data,mc,signal | Covariance of SV (1,0)
+Tau_refitSVcov11 | float[] | data,mc,signal | Covariance of SV (1,1)
+Tau_refitSVcov20 | float[] | data,mc,signal | Covariance of SV (2,0)
+Tau_refitSVcov21 | float[] | data,mc,signal | Covariance of SV (2,1)
+Tau_refitSVcov22 | float[] | data,mc,signal | Covariance of SV (2,2)
+Tau_refitSVx | float[] | data,mc,signal | x coordinate of SV
+Tau_refitSVy | float[] | data,mc,signal | y coordinate of SV
+Tau_refitSVz | float[] | data,mc,signal | z coordinate of SV
+Tau_svIdx1 | int16_t[] | data,mc,signal | index of first matching secondary vertex
+Tau_svIdx2 | int16_t[] | data,mc,signal | index of second matching secondary vertex
+nTau | int32_t | data,mc,signal | slimmedTaus after basic selection (pt > 18 && ((tauID('decayModeFindingNewDMs') > 0.5 && (tauID('byLooseCombinedIsolationDeltaBetaCorr3Hits') || (tauID('chargedIsoPtSumdR03')+max(0.,tauID('neutralIsoPtSumdR03')-0.072*tauID('puCorrPtSum'))<2.5) || tauID('byVVVLooseDeepTau2018v2p5VSjet'))) || (?isTauIDAvailable('byUTagCHSVSjetraw')?tauID('byUTagCHSVSjetraw'):-1) > 0.05 || (?isTauIDAvailable('byUTagPUPPIVSjetraw')?tauID('byUTagPUPPIVSjetraw'):-1) > 0.05))
+TauProd_eta | float[] | data,mc,signal | eta
+TauProd_pdgId | int32_t[] | data,mc,signal | PDG code assigned by the event reconstruction (not by MC truth)
+TauProd_phi | float[] | data,mc,signal | phi
+TauProd_pt | float[] | data,mc,signal | pt
+TauProd_tauIdx | int16_t[] | data,mc,signal | index of the mother tau
+nTauProd | int32_t | data,mc,signal | tau signal candidates
+TauSpinner_weight_cp_0 | double | mc,signal | TauSpinner weight for theta_CP = 0
+TauSpinner_weight_cp_0_alt | double | mc,signal | TauSpinner weight for theta_CP = 0 (alternative hadronic currents)
+TauSpinner_weight_cp_0p25 | double | mc,signal | TauSpinner weight for theta_CP = 0p25
+TauSpinner_weight_cp_0p25_alt | double | mc,signal | TauSpinner weight for theta_CP = 0p25 (alternative hadronic currents)
+TauSpinner_weight_cp_0p375 | double | mc,signal | TauSpinner weight for theta_CP = 0p375
+TauSpinner_weight_cp_0p375_alt | double | mc,signal | TauSpinner weight for theta_CP = 0p375 (alternative hadronic currents)
+TauSpinner_weight_cp_0p5 | double | mc,signal | TauSpinner weight for theta_CP = 0p5
+TauSpinner_weight_cp_0p5_alt | double | mc,signal | TauSpinner weight for theta_CP = 0p5 (alternative hadronic currents)
+TauSpinner_weight_cp_minus0p25 | double | mc,signal | TauSpinner weight for theta_CP = minus0p25
+TauSpinner_weight_cp_minus0p25_alt | double | mc,signal | TauSpinner weight for theta_CP = minus0p25 (alternative hadronic currents)
+TrackGenJetAK4_eta | float[] | mc,signal | eta
+TrackGenJetAK4_phi | float[] | mc,signal | phi
+TrackGenJetAK4_pt | float[] | mc,signal | pt
+nTrackGenJetAK4 | int32_t | mc,signal | AK4 GenJets made with charged particles only
+TrackGenJetAK4Njets10 | int32_t | mc,signal | number of TrackGenJetAK4 with pt>10
+TrackGenJetAK4Njets2 | int32_t | mc,signal | number of TrackGenJetAK4 with pt>2
+TrackGenJetAK4Njets5 | int32_t | mc,signal | number of TrackGenJetAK4 with pt>5
+TrackGenJetSoftActivityHT10 | float | mc,signal | scalar sum of TrackGenJetAK4 pt, pt>10
+TrackGenJetSoftActivityHT2 | float | mc,signal | scalar sum of TrackGenJetAK4 pt, pt>2
+TrackGenJetSoftActivityHT5 | float | mc,signal | scalar sum of TrackGenJetAK4 pt, pt>5
+TrigObj_eta | float[] | data,mc,signal | eta
+TrigObj_filterBits | uint64_t[] | data,mc,signal | extra bits of associated information: 0 => HLT_AK8PFJetX_SoftDropMassY_PFAK8ParticleNetTauTau0p30, 1 => HLT_AK8PFJetX_SoftDropMassY_PNetTauTau0p03, 2 => HLT_AK8PFJetX_SoftDropMassY_PNetTauTau0p05 for BoostedTau; 0 => CaloIdL_TrackIdL_IsoVL, 1 => 1e (WPTight with possibile contribution from Xtriggers besides singleElectron), 2 => 1e (WPLoose), 3 => OverlapFilter PFTau, 4 => 2e (Leg 1), 5 => 2e (Leg 2), 6 => 1e-1mu, 7 => 1e-1tau, 8 => 3e, 9 => 2e-1mu, 10 => 1e-2mu, 11 => 1e (32_L1DoubleEG_AND_L1SingleEGOr), 12 => 1e (CaloIdVT_GsfTrkIdT), 13 => 1e (PFJet), 14 => 1e (Photon175_OR_Photon200), 15 => 2e (CaloIdL_MW seeded), 16 => 2e (CaloIdL_MW unseeded), 17 => 1e-1tau PNet, 18 => 1e (HLT30WPTightGSfTrackIso), 19 => WPTightGsfTrackIso for VBF for Electron; 0 => , 1 => hltAK8SingleCaloJet200, 2 => , 3 => hltAK8SinglePFJets230SoftDropMass40BTagParticleNetBB0p35 OR hltAK8SinglePFJets250SoftDropMass40BTagParticleNetBB0p35 OR hltAK8SinglePFJets275SoftDropMass40BTagParticleNetBB0p35, 4 => hltAK8DoublePFJetSDModMass30, 5 => hltAK8DoublePFJetSDModMass50, 6 => hltAK8SinglePFJets*SoftDropMass*PNetBBTag0p06 for FatJet; 0 => hltL1sTripleJetVBFIorHTTIorDoubleJetCIorSingleJet, 1 => hltL1sQuadJetC50IorQuadJetC60IorHTT280IorHTT300IorHTT320IorTripleJet846848VBFIorTripleJet887256VBFIorTripleJet927664VBF OR hltL1sQuadJetCIorTripleJetVBFIorHTT, 2 => hltL1sQuadJetC60IorHTT380IorHTT280QuadJetIorHTT300QuadJet OR hltL1sQuadJetC50to60IorHTT280to500IorHTT250to340QuadJet, 3 => hltCaloQuadJet30HT300 OR hltCaloQuadJet30HT320, 4 => hltPFCentralJetsLooseIDQuad30HT300 OR hltPFCentralJetsLooseIDQuad30HT330, 5 => hltPFHT280Jet30 for HT; 0 => hlt4PixelOnlyPFCentralJetTightIDPt20, 1 => hlt3PixelOnlyPFCentralJetTightIDPt30, 2 => hltPFJetFilterTwoC30, 3 => hlt4PFCentralJetTightIDPt30, 4 => hlt4PFCentralJetTightIDPt35, 5 => hltQuadCentralJet30, 6 => hlt2PixelOnlyPFCentralJetTightIDPt40, 7 => hltL1sTripleJet1008572VBFIorHTTIorDoubleJetCIorSingleJet OR hltL1sTripleJet1058576VBFIorHTTIorDoubleJetCIorSingleJet OR hltL1sTripleJetVBFIorHTTIorSingleJet, 8 => hlt3PFCentralJetTightIDPt40, 9 => hlt3PFCentralJetTightIDPt45, 10 => hltL1sQuadJetC60IorHTT380IorHTT280QuadJetIorHTT300QuadJet OR hltL1sQuadJetC50to60IorHTT280to500IorHTT250to340QuadJet, 11 => hltBTagCaloDeepCSVp17Double, 12 => hltPFCentralJetLooseIDQuad30, 13 => hlt1PFCentralJetLooseID75, 14 => hlt2PFCentralJetLooseID60, 15 => hlt3PFCentralJetLooseID45, 16 => hlt4PFCentralJetLooseID40, 17 => (DiTau+Jet (Jet) Signal), 18 => (VBF DiTau Jets), 19 => (VBF SingleTau Jets), 20 => Muon+Tau+Jet (Jet) Monitoring, 21 => hlt2PFCentralJetTightIDPt50, 22 => hlt1PixelOnlyPFCentralJetTightIDPt60, 23 => hlt1PFCentralJetTightIDPt70, 24 => hltBTagPFDeepJet1p5Single, 25 => hltBTagPFDeepJet4p5Triple, 26 => hltBTagCentralJetPt35PFParticleNet2BTagSum0p65 OR hltBTagCentralJetPt30PFParticleNet2BTagSum0p65 OR hltPFJetTwoC30PFBTagParticleNet2BTagSum0p65 OR hltPFCentralJetPt30PNet2BTagMean0p55, 27 => hlt2PixelOnlyPFCentralJetTightIDPt20 OR hlt1PixelOnlyPFCentralJetTightIDPt50, 28 => hlt2PFCentralJetTightIDPt30 OR hltPF2CentralJetTightIDPt30, 29 => hlt1PFCentralJetTightIDPt60, 30 => hltPF2CentralJetPt30PNet2BTagMean0p50, 31 => hlt4PFCentralJetPt25, 32 => hltPFCentralJetNoIDPt25PNet1BTag0p20, 33 => hltPFCentralJetNoIDPt25PNet1TauHTag0p50, 34 => hlt4PFCentralJetTightIDPt25, 35 => hltPFCentralJetPt25PNet2BTagMean0p55, 36 => hltL1PFJetCategoriesVBFinclLoose OR hltL1PFJetCategoriesVBFinclLooseTripleJet OR hltL1PFJetCategoriesVBFinclTight1050, 37 => hltL1PFJetCategoriesVBFdijetQuadjet OR hltL1PFJetCategoriesVBFdijetFivejets OR hltL1PFJetCategoriesVBFdijetSixjets OR hltL1PFJetCategoriesVBFdijetTightQuadjet800, 38 => hltL1PFJetCategoriesVBFMET OR hltL1PFJetCategoriesVBFMETTripleJet OR hltL1PFJetCategoriesVBFMETTight650, 39 => hltL1PFJetCategoriesVBFMu OR hltL1PFJetCategoriesVBFMuTripleJet OR hltL1PFJetCategoriesVBFMuTight750, 40 => hltOverlapFilterDoublePFJet45Photon12 OR hltOverlapFilterDoublePFJet45Photon17 OR hltDiPFJet50Photon22OverlapFilter, 41 => hltOverlapFilterDoublePFJet45Ele12 OR hltOverlapFilterDoublePFJet45Ele17 OR hltDiPFJet50Ele22OverlapFilter, 42 => SinglePFJetX, 43 => SinglePFJetFwdX, 44 => DiPFJetAveX, 45 => DiPFJetAveX_HFJEC for Jet; 0 => hltCaloQuadJet30HT300 OR hltCaloQuadJet30HT320, 1 => hltPFCentralJetsLooseIDQuad30HT300 OR hltPFCentralJetsLooseIDQuad30HT330 for MHT; 0 => TrkIsoVVL, 1 => Iso, 2 => OverlapFilter PFTau, 3 => 1mu, 4 => 2mu, 5 => 1mu-1e, 6 => 1mu-1tau, 7 => 3mu, 8 => 2mu-1e, 9 => 1mu-2e, 10 => 1mu (Mu50), 11 => 1mu (Mu100), 12 => 1mu-1photon, 13 => 1mu-1tau PNet, 32 => DoubleL2Mu23NoVtx_2Cha (last filter), 33 => DoubleL2Mu23NoVtx_2Cha_CosmicSeed (last filter), 34 => DoubleL2Mu25NoVtx_2Cha_Eta2p4 (last filter), 35 => DoubleL2Mu25NoVtx_2Cha_CosmicSeed_Eta2p4 (last filter) for Muon; 0 => hltEG33L1EG26HEFilter, 1 => hltEG50HEFilter, 2 => hltEG75HEFilter, 3 => hltEG90HEFilter, 4 => hltEG120HEFilter, 5 => hltEG150HEFilter, 6 => hltEG175HEFilter, 7 => hltEG200HEFilter, 8 => hltHtEcal800, 9 => hltEG45EBTightIDTightIsoTrackIsoFilter, 10 => hltEG50EBTightIDTightIsoTrackIsoFilter, 11 => hltEG110EBTightIDTightIsoTrackIsoFilter, 12 => hltEG120EBTightIDTightIsoTrackIsoFilter, 13 => 1mu-1photon, 14 => hltEG30LR9Id85b90eHE12R9Id50b80eR9IdLastFilter, 15 => hltEG30LIso60CaloId15b35eHE12R9Id50b80eEcalIsoLastFilter, 16 => hltEG22Iso60CaloId15b35eHE12R9Id50b80eTrackIsoUnseededLastFilter, 17 => hltEG22R9Id85b90eHE12R9Id50b80eR9UnseededLastFilter, 18 => hltEG30Iso60CaloId15b35eR9Id50b90eHE12b10eR9Id50b80eEcalIsoFilter, 19 => hltEG18TrackIso60Iso60CaloId15b35eR9Id50b90eHE12b10eR9Id50b80eTrackIsoUnseededFilter, 20 => hltEG*L1VBFLooseIsoEGHEFilter for Photon; 0 => Loose, 1 => Medium, 2 => Tight, 3 => DeepTau no spec WP, 4 => PNet no specified WP, 5 => ChargedIso, 6 => Dxy, 7 => e-tau inside filter, 8 => mu-tau inside filter, 9 => Single Tau, 10 => VBF DiTau, 11 => di-tau, 12 => e-tau, 13 => mu-tau, 14 => di-tau + PFJet, 15 => e-tau displaced, 16 => mu-tau displaced, 17 => di-tau displaced, 18 => Monitoring, 19 => VBF SingleTau Monitoring, 20 => DiTau+Jet Monitoring, 21 => Monitoring muTau displaced, 22 => OneProng, 23 => DiTau Monitoring, 24 => OverlapFilter, 25 => VBF DiTau monitoring, 26 => SingleTau Monitoring, 27 => MatchL1HLT, 28 => HPS, 29 => single PF-tau inside filter, 30 => VBF SingleTau for Tau; 
+TrigObj_id | uint16_t[] | data,mc,signal | ID of the object: 1515 = BoostedTau, 11 = Electron(PixelMatched e/gamma), 6 = FatJet, 3 = HT, 1 = Jet, 2 = MET, 4 = MHT, 13 = Muon, 22 = Photon, 15 = Tau
+TrigObj_l1charge | int16_t[] | data,mc,signal | charge of associated L1 seed
+TrigObj_l1iso | int32_t[] | data,mc,signal | iso of associated L1 seed
+TrigObj_l1pt | float[] | data,mc,signal | pt of associated L1 seed
+TrigObj_l1pt_2 | float[] | data,mc,signal | pt of associated secondary L1 seed
+TrigObj_l2pt | float[] | data,mc,signal | pt of associated 'L2' seed (i.e. HLT before tracking/PF)
+TrigObj_phi | float[] | data,mc,signal | phi
+TrigObj_pt | float[] | data,mc,signal | pt
+nTrigObj | int32_t | data,mc,signal | 
+TrkMET_phi | float | data,mc,signal | raw track MET phi
+TrkMET_pt | float | data,mc,signal | raw track MET pt
+TrkMET_sumEt | float | data,mc,signal | raw track scalar sum of Et
+boostedTau_charge | int32_t[] | data,mc,signal | electric charge
+boostedTau_chargedIso | float[] | data,mc,signal | charged isolation
+boostedTau_decayMode | int32_t[] | data,mc,signal | decayMode()
+boostedTau_eta | float[] | data,mc,signal | eta
+boostedTau_genPartFlav | uint8_t[] | mc,signal | Flavour of genParticle (DressedLeptons for electrons) for MC matching to status==2 taus: 1 = prompt electron, 2 = prompt muon, 3 = tau->e decay, 4 = tau->mu decay, 5 = hadronic tau decay, 0 = unknown or unmatched
+boostedTau_genPartIdx | int16_t[] | mc,signal | Index into genParticle list for MC matching to status==2 taus
+boostedTau_idAntiEle2018 | uint8_t[] | data,mc,signal | Anti-electron MVA discriminator V6 (2018): 1 = VLoose, 2 = Loose, 3 = Medium, 4 = Tight, 5 = VTight
+boostedTau_idAntiMu | uint8_t[] | data,mc,signal | Anti-muon discriminator V3: : 1 = Loose, 2 = Tight
+boostedTau_idMVAnewDM2017v2 | uint8_t[] | data,mc,signal | IsolationMVArun2DBnewDMwLT ID working point (2017v2): 1 = VVLoose, 2 = VLoose, 3 = Loose, 4 = Medium, 5 = Tight, 6 = VTight, 7 = VVTight
+boostedTau_idMVAoldDM2017v2 | uint8_t[] | data,mc,signal | IsolationMVArun2DBoldDMwLT ID working point (2017v2): 1 = VVLoose, 2 = VLoose, 3 = Loose, 4 = Medium, 5 = Tight, 6 = VTight, 7 = VVTight
+boostedTau_jetIdx | int16_t[] | data,mc,signal | index of the associated jet (-1 if none)
+boostedTau_leadTkDeltaEta | float[] | data,mc,signal | eta of the leading track, minus tau eta
+boostedTau_leadTkDeltaPhi | float[] | data,mc,signal | phi of the leading track, minus tau phi
+boostedTau_leadTkPtOverTauPt | float[] | data,mc,signal | pt of the leading track divided by tau pt
+boostedTau_mass | float[] | data,mc,signal | mass
+boostedTau_neutralIso | float[] | data,mc,signal | neutral (photon) isolation
+boostedTau_phi | float[] | data,mc,signal | phi
+boostedTau_photonsOutsideSignalCone | float[] | data,mc,signal | sum of photons outside signal cone
+boostedTau_pt | float[] | data,mc,signal | pt
+boostedTau_puCorr | float[] | data,mc,signal | pileup correction
+boostedTau_rawAntiEle2018 | float[] | data,mc,signal | Anti-electron MVA discriminator V6 raw output discriminator (2018)
+boostedTau_rawAntiEleCat2018 | int16_t[] | data,mc,signal | Anti-electron MVA discriminator V6 category (2018)
+boostedTau_rawBoostedDeepTauRunIIv2p0VSe | float[] | data,mc,signal | BoostedDeepTau(v2p0) tagger for boostedTaus raw scores Vs e
+boostedTau_rawBoostedDeepTauRunIIv2p0VSjet | float[] | data,mc,signal | BoostedDeepTau(v2p0) tagger for boostedTaus raw scores Vs jet
+boostedTau_rawBoostedDeepTauRunIIv2p0VSmu | float[] | data,mc,signal | BoostedDeepTau(v2p0) tagger for boostedTaus raw scores Vs mu
+boostedTau_rawIso | float[] | data,mc,signal | combined isolation (deltaBeta corrections)
+boostedTau_rawIsodR03 | float[] | data,mc,signal | combined isolation (deltaBeta corrections, dR=0.3)
+boostedTau_rawMVAnewDM2017v2 | float[] | data,mc,signal | byIsolationMVArun2DBnewDMwLT raw output discriminator (2017v2)
+boostedTau_rawMVAoldDM2017v2 | float[] | data,mc,signal | byIsolationMVArun2DBoldDMwLT raw output discriminator (2017v2)
+bunchCrossing | uint32_t | data,mc,signal,empty | bunchCrossing/i
+event | uint64_t | data,mc,signal,empty | event/l
+genTtbarId | int32_t | mc,signal | ttbar categorization
+genWeight | float | mc,signal | generator weight
+luminosityBlock | uint32_t | data,mc,signal,empty | luminosityBlock/i
+nboostedTau | int32_t | data,mc,signal | slimmedBoostedTaus after basic selection (pt > 25 && tauID('decayModeFindingNewDMs') && (tauID('byVVLooseIsolationMVArun2DBoldDMwLT') || tauID('byVVLooseIsolationMVArun2DBnewDMwLT') || tauID('byBoostedDeepTau20161718v2p0VSjetraw') > 0.82))
+orbitNumber | uint32_t | data,mc,signal,empty | orbitNumber/i
+run | uint32_t | data,mc,signal,empty | run/i

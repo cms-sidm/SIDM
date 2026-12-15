@@ -1,0 +1,7 @@
+=== <work>/condor_r4/out/s2b_development_ws20.root (development) against <evaluator>/s2b_g2.root
+events: maker 4178, evaluator 4178; maker events missing in the evaluator 0, evaluator events missing in the maker 0; repeated keys maker 0, evaluator 0
+events with different DSA or PF muon counts: 0
+DSA muons 11419 (DSA kinematics differing: 0); differing in slots or nSegments: 0 (of them pt > 10, |eta| < 2.4: 0); outer direction differing beyond one ulp: 5, within one ulp: 26
+PF muons 6956; outer direction differing beyond one ulp: 1, within one ulp: 3
+direction differences: largest |d| DSA 2.38e-07, PF 1.19e-07; above max(1 ulp of the value, 2.38e-07): DSA 0, PF 0; above 2.38e-07 in absolute size: DSA 0, PF 0
+RESULT: PASS, 0 differing

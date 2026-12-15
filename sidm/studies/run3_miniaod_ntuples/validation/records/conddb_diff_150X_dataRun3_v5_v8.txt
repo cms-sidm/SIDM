@@ -1,0 +1,6 @@
+[2026-11-27 09:01:46,885] INFO: Connecting to pro [frontier://PromptProd/cms_conditions]
+Record                Label       pro::150X_dataRun3_v5 Tag                                              pro::150X_dataRun3_v8 Tag                                               
+--------------------  ----------  ---------------------------------------------------------------------  ---------------------------------------------------------------------   
+JetCorrectionsRecord  AK4PFchs    JetCorrectorParametersCollection_Run2_Run3_DATA_AK4PFchs_offline_v4    JetCorrectorParametersCollection_Run2_Run3_DATA_AK4PFchs_offline_v5     
+JetCorrectionsRecord  AK8PFPuppi  JetCorrectorParametersCollection_Run2_Run3_DATA_AK8PFPuppi_offline_v4  JetCorrectorParametersCollection_Run2_Run3_DATA_AK8PFPuppi_offline_v5   
+ 

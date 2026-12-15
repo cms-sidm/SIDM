@@ -1,0 +1,5 @@
+# reference built at 6c1ed9d5, new file built at dee86fd0; printed by validation/regression.py of fad1d15c
+$ python3 regression.py <work>/r4s1f/S1_production_ws20.root <work>/condor_r7/reg/S1_production_ws20.root
+2110 common branches, 300 common events (reference 300, new 300)
+RESULT: PASS
+exit code 0

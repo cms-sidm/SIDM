@@ -1,0 +1,5 @@
+# reference built at ad962585, new file built at dee86fd0; printed by validation/regression.py of fad1d15c
+$ python3 regression.py <work>/condor_r4/out/Muon_2022D_h1_production_ws20.root <work>/condor_r7/out/Muon_2022D_h1_production_ws20_gt-150X_dataRun3_v8.root
+1842 common branches, 11033 common events (reference 11033, new 11033)
+RESULT: FAIL: branches only in the reference ['DSAMuon_cls', 'DSAMuon_dispMuIdx', 'DSAMuon_dispMuIdxRef', 'DSAMuon_dispMuNCand', 'DSAMuon_dispMuPt', 'DSAMuon_dispMuTrkEta', 'DSAMuon_dispMuTrkPhi', 'DSAMuon_dispMuTrkPt', 'DSAMuon_dispMuType', 'DSAMuon_nCSCStations', 'DSAMuon_nDTStations', 'DSAMuon_rb_outerEta', 'DSAMuon_rb_outerPhi', 'DSAMuon_rb_outerStation', 'DSAMuon_rb_outerSubdet'], only in the new file []
+exit code 1

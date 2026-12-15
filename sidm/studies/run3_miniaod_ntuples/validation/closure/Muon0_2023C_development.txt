@@ -1,0 +1,7 @@
+=== <work>/condor_r4/out/Muon0_2023C_h1_development_ws20.root,<work>/condor_r4/out/Muon0_2023C_h2_development_ws20.root (development) against <evaluator>/Muon0_2023C_g2.root
+events: maker 23556, evaluator 23556; maker events missing in the evaluator 0, evaluator events missing in the maker 0; repeated keys maker 0, evaluator 0
+events with different DSA or PF muon counts: 0
+DSA muons 69490 (DSA kinematics differing: 0); differing in slots or nSegments: 0 (of them pt > 10, |eta| < 2.4: 0); outer direction differing beyond one ulp: 55, within one ulp: 226
+PF muons 43783; outer direction differing beyond one ulp: 14, within one ulp: 57
+direction differences: largest |d| DSA 2.38e-07, PF 2.38e-07; above max(1 ulp of the value, 2.38e-07): DSA 0, PF 0; above 2.38e-07 in absolute size: DSA 0, PF 0
+RESULT: PASS, 0 differing

@@ -1,0 +1,17 @@
+=== <work>/condor_r4/out/Muon_2022D_h1_production_ws30.root,<work>/condor_r4/out/Muon_2022D_h2_production_ws30.root (production) against <evaluator>/Muon_2022D_g2.root
+events: maker 22065, evaluator 22065; maker events missing in the evaluator 0, evaluator events missing in the maker 0; repeated keys maker 0, evaluator 0
+events with different DSA or PF muon counts: 0
+DSA muons 60191 (DSA kinematics differing: 0); differing in slots or nSegments: 1257 (of them pt > 10, |eta| < 2.4: 207); outer direction differing beyond one ulp: 28, within one ulp: 171
+PF muons 38192; outer direction differing beyond one ulp: 9, within one ulp: 48
+direction differences: largest |d| DSA 4.77e-07, PF 2.38e-07; above max(1 ulp of the value, 2.38e-07): DSA 0, PF 0; above 2.38e-07 in absolute size: DSA 1, PF 0
+  run 357803 lumi 28 event 45159378 DSA 0 pt 2.926: maker [2.0, 2.0, 0.0, 0.0, -1.0, 2.0, 0.0, 3.0, 1.0, -1.0, 2.0] evaluator [2.0, 1.0, 0.0, 0.0, -1.0, 2.0, 0.0, 3.0, 1.0, -1.0, 2.0]
+  run 357803 lumi 28 event 43824212 DSA 2 pt 7.162: maker [4.0, 1.0, -1.0, -1.0, -1.0, 1.0, 0.0, -1.0, -1.0, -1.0, 4.0] evaluator [4.0, 0.0, -1.0, -1.0, -1.0, 1.0, 0.0, -1.0, -1.0, -1.0, 4.0]
+  run 357803 lumi 28 event 44812814 DSA 1 pt 5.942: maker [3.0, 0.0, 0.0, -1.0, -1.0, 2.0, 1.0, 0.0, -1.0, -1.0, 3.0] evaluator [2.0, 0.0, 0.0, -1.0, -1.0, 2.0, 1.0, 0.0, -1.0, -1.0, 3.0]
+  run 357803 lumi 28 event 44156159 DSA 0 pt 8.321: maker [4.0, 0.0, -1.0, -1.0, -1.0, 0.0, 1.0, -1.0, -1.0, -1.0, 4.0] evaluator [3.0, 0.0, -1.0, -1.0, -1.0, 0.0, 1.0, -1.0, -1.0, -1.0, 4.0]
+  run 357803 lumi 28 event 43939101 DSA 2 pt 3.914: maker [2.0, 2.0, 0.0, -1.0, -1.0, 2.0, 1.0, 0.0, -1.0, -1.0, 3.0] evaluator [2.0, 1.0, 0.0, -1.0, -1.0, 2.0, 1.0, 0.0, -1.0, -1.0, 3.0]
+  run 357803 lumi 28 event 44572038 DSA 0 pt 3.453: maker [4.0, 0.0, 0.0, 0.0, -1.0, 3.0, 2.0, 1.0, 0.0, -1.0, 4.0] evaluator [3.0, 0.0, 0.0, 0.0, -1.0, 3.0, 2.0, 1.0, 0.0, -1.0, 4.0]
+  run 357803 lumi 28 event 44843806 DSA 2 pt 2.776: maker [1.0, 0.0, 0.0, -1.0, -1.0, 0.0, 2.0, 1.0, -1.0, -1.0, 2.0] evaluator [0.0, 0.0, 0.0, -1.0, -1.0, 2.0, 1.0, 0.0, -1.0, -1.0, 2.0]
+  run 357803 lumi 28 event 44969496 DSA 1 pt 11.441: maker [2.0, -1.0, -1.0, -1.0, -1.0, 0.0, -1.0, -1.0, -1.0, -1.0, 4.0] evaluator [1.0, -1.0, -1.0, -1.0, -1.0, 0.0, -1.0, -1.0, -1.0, -1.0, 4.0]
+  run 357803 lumi 28 event 45330649 DSA 0 pt 8.812: maker [3.0, 1.0, 0.0, -1.0, -1.0, 0.0, 2.0, 1.0, -1.0, -1.0, 3.0] evaluator [3.0, 0.0, 0.0, -1.0, -1.0, 0.0, 2.0, 1.0, -1.0, -1.0, 3.0]
+  run 357803 lumi 28 event 44393082 DSA 0 pt 4.882: maker [4.0, -1.0, -1.0, -1.0, -1.0, 0.0, -1.0, -1.0, -1.0, -1.0, 4.0] evaluator [3.0, -1.0, -1.0, -1.0, -1.0, 0.0, -1.0, -1.0, -1.0, -1.0, 4.0]
+RESULT: FAIL: DSA muons differing in slots or nSegments 1257

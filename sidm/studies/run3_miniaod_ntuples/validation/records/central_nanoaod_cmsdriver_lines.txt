@@ -1,0 +1,36 @@
+== /Muon0/Run2023C-NanoAODv15-v1/NANOAOD
+--conditions 150X_dataRun3_v5 --era Run3_2023,run3_nanoAOD_pre142X --step NANO 
+== /Muon0/Run2024D-MINIv6NANOv15-v1/NANOAOD
+--conditions 150X_dataRun3_v2 --era Run3_2024 --step PAT,NANO 
+== /DYto2Mu_MLL-50to120_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer22NanoAODv15-150X_mcRun3_2022_realistic_v1-v3/NANOAODSIM
+--conditions 150X_mcRun3_2022_realistic_v1 --step NANO --era Run3,run3_nanoAOD_pre142X 
+== /DYto2Mu_MLL-50to120_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer22EENanoAODv15-150X_mcRun3_2022_realistic_postEE_v1-v4/NANOAODSIM
+--conditions 150X_mcRun3_2022_realistic_postEE_v1 --step NANO --era Run3,run3_nanoAOD_pre142X 
+== /DYto2Mu_MLL-50to120_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer23NanoAODv15-150X_mcRun3_2023_realistic_v1-v3/NANOAODSIM
+--conditions 150X_mcRun3_2023_realistic_v1 --step NANO --era Run3_2023,run3_nanoAOD_pre142X 
+== /DYto2Mu_MLL-50to120_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer23BPixNanoAODv15-150X_mcRun3_2023_realistic_postBPix_v1-v3/NANOAODSIM
+--conditions 150X_mcRun3_2023_realistic_postBPix_v1 --step NANO --era Run3_2023,run3_nanoAOD_pre142X 
+== /TTALPto2Mu_Fil-MuVtxR7Z10-MuFromALP_Par-ctau-1e2mm-MALP-7_TuneCP5_13p6TeV_madgraph-pythia8/RunIII2024Summer24NanoAODv15-EXONanoV15_150X_mcRun3_2024_realistic_v2-v1/NANOAODSIM
+--conditions 150X_mcRun3_2024_realistic_v2 --step PAT,NANO:@EXO --era Run3_2024 
+== /DYto2Mu_MLL-50to120_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2/NANOAODSIM
+  lookup failed: DAS returned no request configuration for this dataset (asked: config dataset=/DYto2Mu_MLL-50to120_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer23NanoAODv12-130X_mcRun3_2023_realistic_v14-v2/NANOAODSIM)
+== /DYto2Mu_MLL-50to120_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer22NanoAODv12-130X_mcRun3_2022_realistic_v5-v2/NANOAODSIM
+  lookup failed: DAS returned no request configuration for this dataset (asked: config dataset=/DYto2Mu_MLL-50to120_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer22NanoAODv12-130X_mcRun3_2022_realistic_v5-v2/NANOAODSIM)
+== /Muon/Run2022D-NanoAODv15-v1/NANOAOD
+  url <reqmgr config cache URL>
+# with command line options: RECO --conditions 150X_dataRun3_v5 --customise Configuration/DataProcessing/Utils.addMonitoring --datatier NANOAOD --era Run3,run3_nanoAOD_pre142X --eventcontent NANOEDMAOD --filein _placeholder_.root --fileout file:ReReco-Run2022D-Muon-NanoAODv15-00001.root --nThreads 2 --no_exec --python_filename ReReco-Run2022D-Muon-NanoAODv15-00001_0_cfg.py --scenario pp --step NANO --data
+  release: CMSSW_15_0_15_patch4
+== /Muon/Run2022F-NanoAODv15-v1/NANOAOD
+  url <reqmgr config cache URL>
+# with command line options: RECO --conditions 150X_dataRun3_v5 --customise Configuration/DataProcessing/Utils.addMonitoring --datatier NANOAOD --era Run3,run3_nanoAOD_pre142X --eventcontent NANOEDMAOD --filein _placeholder_.root --fileout file:ReReco-Run2022F-Muon-NanoAODv15-00001.root --nThreads 2 --no_exec --python_filename ReReco-Run2022F-Muon-NanoAODv15-00001_0_cfg.py --scenario pp --step NANO --data
+  release: CMSSW_15_0_15_patch4 
+== /Muon0/Run2023D-NanoAODv15-v1/NANOAOD
+  url <reqmgr config cache URL>
+# with command line options: RECO --conditions 150X_dataRun3_v5 --customise Configuration/DataProcessing/Utils.addMonitoring --datatier NANOAOD --era Run3_2023,run3_nanoAOD_pre142X --eventcontent NANOEDMAOD --filein _placeholder_.root --fileout file:ReReco-Run2023D-Muon0-NanoAODv15-00001.root --nThreads 2 --no_exec --python_filename ReReco-Run2023D-Muon0-NanoAODv15-00001_0_cfg.py --scenario pp --step NANO --data
+  url <reqmgr config cache URL>
+# with command line options: RECO --conditions 150X_dataRun3_v5 --customise Configuration/DataProcessing/Utils.addMonitoring --datatier NANOAOD --era Run3_2023,run3_nanoAOD_pre142X --eventcontent NANOEDMAOD --filein _placeholder_.root --fileout file:ReReco-Run2023D-Muon0-NanoAODv15-00001.root --nThreads 2 --no_exec --python_filename ReReco-Run2023D-Muon0-NanoAODv15-00001_0_cfg.py --scenario pp --step NANO --data
+  release: CMSSW_15_0_15_patch4 
+== /Muon0/Run2023D-NanoAODv15_v2-v1/NANOAOD
+  url <reqmgr config cache URL>
+# with command line options: RECO --conditions 150X_dataRun3_v5 --customise Configuration/DataProcessing/Utils.addMonitoring --datatier NANOAOD --era Run3_2023,run3_nanoAOD_pre142X --eventcontent NANOEDMAOD --filein _placeholder_.root --fileout file:ReReco-Run2023D-Muon0-NanoAODv15_v2-00001.root --nThreads 2 --no_exec --python_filename ReReco-Run2023D-Muon0-NanoAODv15_v2-00001_0_cfg.py --scenario pp --step NANO --data
+  release: CMSSW_15_0_15_patch4 

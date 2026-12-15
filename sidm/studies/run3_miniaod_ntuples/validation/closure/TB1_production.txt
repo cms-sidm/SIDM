@@ -1,0 +1,7 @@
+=== <work>/condor_r6/out/TB1_production_ws20.root (production) against <evaluator>/TB1_g2.root
+events: maker 200, evaluator 200; maker events missing in the evaluator 0, evaluator events missing in the maker 0; repeated keys maker 0, evaluator 0
+events with different DSA or PF muon counts: 0
+DSA muons 487 (DSA kinematics differing: 0); differing in slots or nSegments: 0 (of them pt > 10, |eta| < 2.4: 0); outer direction differing beyond one ulp: 0, within one ulp: 0
+PF muons 316; outer direction differing beyond one ulp: 0, within one ulp: 0
+direction differences: largest |d| DSA 0, PF 0; above max(1 ulp of the value, 2.38e-07): DSA 0, PF 0; above 2.38e-07 in absolute size: DSA 0, PF 0
+RESULT: PASS, 0 differing

@@ -1,0 +1,5 @@
+# reference built at ad962585, new file built at 6c1ed9d5; printed by validation/regression.py of fad1d15c
+$ python3 regression.py <work>/r4s1/S1_production_ws20.root <work>/r4s1f/S1_production_ws20.root
+2110 common branches, 300 common events (reference 300, new 300)
+RESULT: FAIL: branches only in the reference ['DSAMuon_cls', 'DSAMuon_dispMuIdx', 'DSAMuon_dispMuIdxRef', 'DSAMuon_dispMuNCand', 'DSAMuon_dispMuPt', 'DSAMuon_dispMuTrkEta', 'DSAMuon_dispMuTrkPhi', 'DSAMuon_dispMuTrkPt', 'DSAMuon_dispMuType', 'DSAMuon_nCSCStations', 'DSAMuon_nDTStations', 'DSAMuon_rb_outerEta', 'DSAMuon_rb_outerPhi', 'DSAMuon_rb_outerStation', 'DSAMuon_rb_outerSubdet'], only in the new file []
+exit code 1

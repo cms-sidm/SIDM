@@ -1,0 +1,8 @@
+job              exit   read written fatal   CPU s CPU s/ev  RSS MB  lumis
+DY2022MiniAODv4_production_ws20    0    743     743     0     322    0.434    2332  600
+DY2022EEMiniAODv4_production_ws20    0   2000    2000     0     461    0.230    2857  3298,3347,3359
+DY2023MiniAODv4_production_ws20    0   2000    2000     0     804    0.402    2811  501,502
+DY2023BPixMiniAODv4_production_ws20    0   2000    2000     0     792    0.396    2774  1025,1026
+DY2022EEMiniAODv4_production_ws20.root DSA rows 4152 PF rows 2929 selected 2051 muonMatch1>0 99.7%
+DY2023BPixMiniAODv4_production_ws20.root DSA rows 4792 PF rows 3282 selected 2130 muonMatch1>0 99.2%
+DY2023MiniAODv4_production_ws20.root DSA rows 4617 PF rows 3109 selected 2071 muonMatch1>0 99.6%

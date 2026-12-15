@@ -1,0 +1,5 @@
+events a 29836, b 29836, joined 29836
+events with different DSA or PF muon counts: 0
+DSA muons 93115 (selected 20405); slot or nSegments differing: 0 (selected 0)
+largest outer direction difference: DSA 0 (DSA muons with any difference 0), PF 0 (PF muons with any difference 0)
+(DSA muon, slot) pairs with a PF muon in both: 193806; outer dR on different sides of 0.1: 0 (selected DSA muons: 0)
