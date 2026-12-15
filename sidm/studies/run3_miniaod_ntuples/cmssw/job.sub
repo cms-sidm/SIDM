@@ -1,0 +1,27 @@
+# Condor submit file for the jobs written by make_nano_job.py --condor.
+#   condor_submit job.sub cfgdir=<dir> outdir=<dir> area=<tarball> [jobs=<job list>]
+# cfgdir holds <name>_cfg.py and the job list (default jobs.txt; another name when make_nano_job.py wrote it with
+# --jobs-file; lines: name, threads, memory, extra input file); area is the tarball made by make_tarball.sh, of any
+# name (run_job.sh gets its base name). The paths are taken relative to the directory condor_submit runs in (the
+# submit directory), both for "queue ... from" and for the file transfer: no initialdir is set, and the transfer paths
+# are prefixed with $ENV(PWD). outdir must exist and have a subdirectory logs/. Give them as relative paths.
+# The grid proxy comes from the environment: export X509_USER_PROXY=<your proxy file> before condor_submit.
+universe = vanilla
+executable = run_job.sh
+arguments = $(name) $Fnx(area)
+transfer_input_files = $ENV(PWD)/$(area), $ENV(PWD)/$(cfgdir)/$(name)_cfg.py, $(extra)
+# <name>_out/ with the trailing slash: its contents come back (<name>.root on success, <name>.failed on
+# failure)
+transfer_output_files = $(name)_out/, $(name).log.gz, $(name).time, $(name)_fjr.xml
+transfer_output_remaps = "$(name).root = $ENV(PWD)/$(outdir)/$(name).root; $(name).failed = $ENV(PWD)/$(outdir)/$(name).failed; $(name).log.gz = $ENV(PWD)/$(outdir)/$(name).log.gz; $(name).time = $ENV(PWD)/$(outdir)/$(name).time; $(name)_fjr.xml = $ENV(PWD)/$(outdir)/$(name)_fjr.xml"
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+output = $(outdir)/logs/$(name).$(Cluster).out
+error  = $(outdir)/logs/$(name).$(Cluster).err
+log    = $(outdir)/logs/$(name).$(Cluster).log
+request_cpus = $(cpus)
+request_memory = $(mem)
+request_disk = 6GB
+x509userproxy = $ENV(X509_USER_PROXY)
++ApptainerImage = "/cvmfs/singularity.opensciencegrid.org/cmssw/cms:rhel8"
+queue name, cpus, mem, extra from $(cfgdir)/$(jobs:jobs.txt)
