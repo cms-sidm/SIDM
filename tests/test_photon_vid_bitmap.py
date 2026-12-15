@@ -8,7 +8,7 @@ import unittest
 
 import awkward as ak
 
-from sidm.definitions.cuts import obj_cut_defs
+from sidm.definitions.cuts import obj_cut_defs, custom_cutbased_skipped, check_custom_cutbased_skipped
 from sidm.tools import utilities
 
 ALL_PASS = sum(0b01 << 2*slot for slot in range(7))
@@ -58,6 +58,16 @@ class CustomCutbased(unittest.TestCase):
         for year in ("2019", "2021", "Run3", ""):
             with self.assertRaises(ValueError):
                 custom_cutbased([[ALL_PASS]], year)
+
+    def test_skip_list_is_checked_before_any_cut(self):
+        """Inside the cut a ValueError would be reported and skipped, letting every photon pass"""
+        check_custom_cutbased_skipped(custom_cutbased_skipped)
+        run2, run3 = custom_cutbased_skipped["Run2"], custom_cutbased_skipped["Run3"]
+        for bad in ({"Run2": run2, "Run3": run2},          # Run 2 names in the Run 3 layout
+                    {"Run2": run2},                         # an era missing
+                    {"Run2": run2, "Run3": run3[:1] * 2}):  # one cut named twice
+            with self.assertRaises(ValueError, msg=bad):
+                check_custom_cutbased_skipped(bad)
 
 
 class Decoder(unittest.TestCase):
