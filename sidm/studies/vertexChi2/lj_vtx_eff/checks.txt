@@ -1,0 +1,110 @@
+inputs: 180 samples
+
+Closure (base_ljDisplacementIso_cosAlpha, mu-type LJs with >= 2 muons, by generated Lxy bin incl. '< 0' and overflow,
+against counts_lxy.csv):
+  samples compared 180, missing from reference 0, exact 122, differing 58
+  total |difference| over all bins and outcomes 142 of 5764154 LJs
+    2Mu2E_1000GeV_0p25GeV_0p2mm [10, 30): no_vertex +1, pass -1
+    2Mu2E_1000GeV_1p2GeV_0p96mm [30, 100): no_vertex +1, pass -1
+    2Mu2E_1000GeV_1p2GeV_4p8mm [30, 100): no_vertex +1, pass -1
+    2Mu2E_150GeV_1p2GeV_32p0mm [30, 100): pass -1
+    2Mu2E_200GeV_0p25GeV_5p0mm [30, 100): pass -1
+    2Mu2E_200GeV_1p2GeV_24p0mm [100, 300): no_vertex +1, chi2_ge5 -1, pass -1
+    2Mu2E_500GeV_0p25GeV_0p4mm [30, 100): no_vertex +1, pass -1
+    2Mu2E_500GeV_0p25GeV_2p0mm [30, 100): no_vertex +2, chi2_ge5 -1, pass -1
+    2Mu2E_500GeV_0p25GeV_4p0mm [30, 100): pass -1
+    2Mu2E_500GeV_1p2GeV_9p6mm [30, 100): chi2_ge5 +1, pass -1
+    2Mu2E_800GeV_1p2GeV_6p0mm [30, 100): no_vertex -1
+    2Mu2E_800GeV_5p0GeV_25p0mm [100, 300): no_vertex -1
+    2Mu2E_800GeV_5p0GeV_5p0mm [30, 100): no_vertex +1, chi2_ge5 -1
+    4Mu_1000GeV_0p25GeV_0p2mm [10, 30): pass -1
+    4Mu_1000GeV_0p25GeV_0p2mm [30, 100): no_vertex -1
+    4Mu_1000GeV_0p25GeV_1p0mm [30, 100): chi2_ge5 +1, pass -1
+    4Mu_1000GeV_0p25GeV_2p0mm [30, 100): pass -1
+    4Mu_1000GeV_1p2GeV_0p096mm [10, 30): pass -1
+    4Mu_1000GeV_1p2GeV_0p96mm [10, 30): pass -2
+    4Mu_1000GeV_1p2GeV_0p96mm [30, 100): no_vertex +2, chi2_ge5 +1, pass -3
+    4Mu_1000GeV_5p0GeV_0p4mm [10, 30): chi2_ge5 +1, pass -1
+    4Mu_1000GeV_5p0GeV_20p0mm [10, 30): pass -1
+    4Mu_1000GeV_5p0GeV_40p0mm [30, 100): pass -1
+    4Mu_1000GeV_5p0GeV_40p0mm [100, 300): chi2_ge5 +1, pass -1
+    4Mu_1000GeV_5p0GeV_4p0mm [10, 30): pass -1
+    4Mu_1000GeV_5p0GeV_4p0mm [100, 300): pass -1
+    4Mu_100GeV_0p25GeV_2p0mm [30, 100): pass -1
+    4Mu_100GeV_1p2GeV_9p6mm [10, 30): pass -1
+    4Mu_100GeV_1p2GeV_9p6mm [30, 100): no_vertex -1
+    4Mu_100GeV_5p0GeV_200mm [30, 100): pass -1
+    4Mu_100GeV_5p0GeV_400mm [10, 30): pass -1
+    4Mu_100GeV_5p0GeV_400mm [100, 300): pass -1
+    4Mu_100GeV_5p0GeV_40p0mm [30, 100): pass -1
+    4Mu_150GeV_0p25GeV_13p0mm [30, 100): no_vertex +1, chi2_ge5 -1, pass -1
+    4Mu_150GeV_0p25GeV_13p0mm [100, 300): no_vertex +1, pass -1
+    4Mu_150GeV_0p25GeV_1p3mm [30, 100): chi2_ge5 -1, pass -1
+    4Mu_150GeV_0p25GeV_6p7mm [100, 300): chi2_ge5 -1
+    4Mu_150GeV_1p2GeV_32p0mm [100, 300): pass -1
+    4Mu_150GeV_1p2GeV_64p0mm [100, 300): chi2_ge5 +1, pass -1
+    4Mu_150GeV_5p0GeV_130p0mm [10, 30): chi2_ge5 -1
+    4Mu_150GeV_5p0GeV_270p0mm [30, 100): pass -1
+    4Mu_150GeV_5p0GeV_27p0mm [3, 10): pass +1
+    4Mu_150GeV_5p0GeV_27p0mm [30, 100): pass -1
+    4Mu_200GeV_0p25GeV_1p0mm [30, 100): pass -2
+    4Mu_200GeV_0p25GeV_5p0mm [100, 300): chi2_ge5 +1, pass -1
+    4Mu_200GeV_1p2GeV_24p0mm [300, 1000): pass -1
+    4Mu_200GeV_1p2GeV_48p0mm [100, 300): pass -1
+    4Mu_200GeV_1p2GeV_4p8mm [30, 100): no_vertex -1, pass -2
+    4Mu_500GeV_0p25GeV_0p4mm [10, 30): pass -2
+    4Mu_500GeV_0p25GeV_0p4mm [30, 100): pass -2
+    4Mu_500GeV_0p25GeV_2p0mm [10, 30): no_vertex +1, pass -1
+    4Mu_500GeV_0p25GeV_2p0mm [30, 100): pass -1
+    4Mu_500GeV_0p25GeV_4p0mm [30, 100): pass +1
+    4Mu_500GeV_1p2GeV_0p19mm [3, 10): pass +1
+    4Mu_500GeV_1p2GeV_19p0mm [30, 100): no_vertex -2, pass -2
+    4Mu_500GeV_1p2GeV_1p9mm [30, 100): no_vertex +1, pass -1
+    4Mu_500GeV_1p2GeV_9p6mm [10, 30): no_vertex -1
+    4Mu_500GeV_1p2GeV_9p6mm [30, 100): no_vertex +1, chi2_ge5 +1, pass -5
+    4Mu_500GeV_5p0GeV_40p0mm [30, 100): chi2_ge5 +1, pass -3
+    4Mu_500GeV_5p0GeV_8p0mm [3, 10): no_vertex -1
+    4Mu_500GeV_5p0GeV_8p0mm [30, 100): no_vertex +1, pass -3
+    4Mu_800GeV_0p25GeV_0p25mm [3, 10): no_vertex +1, pass -1
+    4Mu_800GeV_0p25GeV_0p25mm [10, 30): chi2_ge5 +2, pass -5
+    4Mu_800GeV_0p25GeV_0p25mm [30, 100): no_vertex +2, pass -2
+    4Mu_800GeV_0p25GeV_1p2mm [30, 100): no_vertex -1, pass -2
+    4Mu_800GeV_0p25GeV_2p5mm [10, 30): pass -1
+    4Mu_800GeV_0p25GeV_2p5mm [30, 100): chi2_ge5 +1, pass -1
+    4Mu_800GeV_1p2GeV_12p0mm [30, 100): no_vertex -1, pass -2
+    4Mu_800GeV_1p2GeV_1p2mm [10, 30): no_vertex -1, pass -1
+    4Mu_800GeV_1p2GeV_6p0mm [30, 100): chi2_ge5 +1, pass -1
+    4Mu_800GeV_5p0GeV_25p0mm [30, 100): chi2_ge5 +1, pass -2
+    4Mu_800GeV_5p0GeV_25p0mm [100, 300): no_vertex -1
+    4Mu_800GeV_5p0GeV_50p0mm [30, 100): no_vertex +1, pass -1
+    4Mu_800GeV_5p0GeV_5p0mm [30, 100): pass -1
+  input events differing from vtxLxyDr_signal_2018 (outcome_by_sample.csv): 0 samples
+
+Closure against vtxGenDr_signal_2018 (counts_gen_dr.csv.gz, corrected dR_outer), coarse Lxy bins:
+  samples 180, exact 180, differing 0, total |difference| 0 of 5764086 LJs
+
+Denominator (baseNoLj_noTrigger): generated dark photons to muons against events passing
+times 2 (4Mu) or 1 (2Mu2E):
+  2Mu2E: samples 90, sum genA 11635395, sum expected 11635395, ratio 1.000000, per-sample ratio min 1.000000 max 1.000000; with two children 11635395 (histogram total 11635395)
+  4Mu: samples 90, sum genA 28120366, sum expected 28120366, ratio 1.000000, per-sample ratio min 1.000000 max 1.000000; with two children 28120366 (histogram total 28120366)
+
+Nesting, per (sample, acceptance, Lxy, dR, softer-pT) cell (18987 cells):
+  n_genA of base_ljDisplacementIso_cosAlpha <= that of baseNoLj_noTrigger: cells exceeding 0
+  n_genA_matched of base_ljDisplacementIso_cosAlpha <= that of baseNoLj_noTrigger: cells exceeding 0
+  n_genA of baseNoLj <= that of baseNoLj_noTrigger: cells exceeding 0
+  n_genA_matched of baseNoLj <= that of baseNoLj_noTrigger: cells exceeding 0
+  mu-type LJs with >= 2 muons (all outcomes) <= matched dark photons, same selection and cell (raises in baseNoLj_noTrigger and baseNoLj):
+    baseNoLj_noTrigger: cells exceeding 0, excess 0 LJs
+    baseNoLj: cells exceeding 0, excess 0 LJs
+    base_ljDisplacementIso_cosAlpha: cells exceeding 4, excess 5 LJs
+      2Mu2E_500GeV_5p0GeV_8p0mm 1 [10, 30) [0.05, 0.1) [20, 50): n_lj 7236, matched dark photons 7235
+      4Mu_100GeV_5p0GeV_200mm 1 [100, 300) [0.2, 0.5) [10, 20): n_lj 2044, matched dark photons 2042
+      4Mu_100GeV_5p0GeV_400mm 1 [100, 300) [0.2, 0.5) [0, 10): n_lj 433, matched dark photons 432
+      4Mu_800GeV_5p0GeV_50p0mm 1 [10, 30) [0.05, 0.1) [20, 50): n_lj 1665, matched dark photons 1664
+    (an LJ excess is a dark photon matched by two LJs: each LJ takes its nearest dark photon within dR < 0.4)
+  base_ljDisplacementIso_cosAlpha against baseNoLj, reported only: not nested, base_ljDisplacementIso_cosAlpha has no "DT + CSC hits > 3" on the PF muons:
+    n_genA: cells where base_ljDisplacementIso_cosAlpha exceeds 7193, excess 366355 (+1.8 % of baseNoLj's 20373234); totals 20737970 against 20373234
+    n_genA_matched: cells where base_ljDisplacementIso_cosAlpha exceeds 89, excess 631 (+0.00322 % of baseNoLj's 19603187); totals 5761623 against 19603187
+
+Vertex outcome: a NaN vtx_chi2 would fill the overflow of the vtx_chi2 axis (hist puts NaN there), so n_lj_chi2_ge5 holds
+chi2 >= 5 and any NaN together; the merged outputs cannot separate them.

@@ -1,0 +1,39 @@
+AODSIM, instrumented producer against the stored NanoAOD outcome
+   pairs 111567; same outcome 111561; both stored 38479, position within 0.01 cm 38478
+AODSIM, crossing intervention: invalid fits / pairs, and no stored vertex (invalid fit, or a
+valid one with the two tracks more than 15 cm apart) / pairs
+   nocross_orig    invalid 1939/2619 = 0.740   no stored vertex 1939/2619 = 0.740
+   tocross_move    invalid 86/2619 = 0.033   no stored vertex 93/2619 = 0.036
+   tocross_ctrl    invalid 1958/2619 = 0.748   no stored vertex 1979/2619 = 0.756
+   cross_orig      invalid 153/2240 = 0.068   no stored vertex 153/2240 = 0.068
+   touncross_move  invalid 683/2240 = 0.305   no stored vertex 803/2240 = 0.358
+   touncross_ctrl  invalid 179/2240 = 0.080   no stored vertex 258/2240 = 0.115
+
+2Mu2E DSA-DSA LJs, refit as produced
+   refit outcome equals the stored one for 25021 of 25368
+   refits without a vertex 8489; at the iteration limit (reason 4) 8489
+   circles cross          no vertex 1137/15119 = 0.0752
+   circles do not cross   no vertex 7405/10249 = 0.7225
+   no-vertex fraction by opening angle (rad) and crossing
+                             size   sum   mean
+      band          nocross                   
+      [0.0, 0.003)  0         950   471  0.496
+                    1        5810  4539  0.781
+      [0.003, 0.01) 0        1825   179  0.098
+                    1        2427  1959  0.807
+      [0.01, 0.03)  0        6299   326  0.052
+                    1        1253   805  0.642
+      [0.03, 0.1)   0        5684   159  0.028
+                    1         756   102  0.135
+      [0.1, 10.0)   0         361     2  0.006
+                    1           3     0  0.000
+
+Curvature classes: muons matched to distinct daughters within 0.1 for 14837 of 25368
+                                  n  share_not_crossing  f_no_vertex
+   region cls                                                       
+   barrel both reco above gen  1841               0.047        0.073
+          both reco below gen  2620               0.767        0.600
+          mixed                7684               0.478        0.390
+   endcap both reco above gen   438               0.094        0.055
+          both reco below gen   440               0.411        0.252
+          mixed                1490               0.321        0.185

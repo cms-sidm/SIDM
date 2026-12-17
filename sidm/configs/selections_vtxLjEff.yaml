@@ -1,0 +1,125 @@
+# Channels of the vtxLjEff_signal_2018 production (sidm/studies/vertexChi2/lj_vtx_eff), with the
+# cut lists written out in full (no anchors) in the order SidmProcessor.build_cuts applies them.
+#
+# - baseNoLj_noTrigger, baseNoLj: as in sidm/configs/selections.yaml at commit e3a64729. The
+#   LJ-source PF muons there require "DT + CSC hits > 3".
+# - base_ljDisplacementIso_cosAlpha: as in sidm/configs/selections_vertexChi2_as_run.yaml, the
+#   definition vtxLxyDr_signal_2018 ran with (its PF muons have no hit requirement), so that
+#   this production's vertex outcomes close against that one's.
+#
+# Load with SidmProcessor(..., selections_cfg="configs/selections_vtxLjEff.yaml").
+
+baseNoLj_noTrigger:
+  obj_cuts:
+    genMus:
+    - status 1
+    genEs:
+    - status 1
+    electrons:
+    - pT > 10 GeV
+    - '|eta| < 2.4'
+    - MVANonIsoWPL
+    - eta-phi_veto
+    muons:
+    - looseID
+    - pT > 5 GeV
+    - '|eta| < 2.4'
+    - eta-phi_veto
+    - DT + CSC hits > 3
+    photons:
+    - pT > 20 GeV
+    - '|eta| < 2.5'
+    - Custom Cutbased
+    - pixelSeed
+    - Photon DR Veto 0p025
+    - eta-phi_veto
+    dsaMuons:
+    - pT > 10 GeV
+    - '|eta| < 2.4'
+    - displaced ID
+    - all
+    - eta-phi_veto
+  evt_cuts:
+  - PV filter
+
+baseNoLj:
+  obj_cuts:
+    genMus:
+    - status 1
+    genEs:
+    - status 1
+    electrons:
+    - pT > 10 GeV
+    - '|eta| < 2.4'
+    - MVANonIsoWPL
+    - eta-phi_veto
+    muons:
+    - looseID
+    - pT > 5 GeV
+    - '|eta| < 2.4'
+    - eta-phi_veto
+    - DT + CSC hits > 3
+    photons:
+    - pT > 20 GeV
+    - '|eta| < 2.5'
+    - Custom Cutbased
+    - pixelSeed
+    - Photon DR Veto 0p025
+    - eta-phi_veto
+    dsaMuons:
+    - pT > 10 GeV
+    - '|eta| < 2.4'
+    - displaced ID
+    - all
+    - eta-phi_veto
+  evt_cuts:
+  - pass triggers
+  - PV filter
+  - '>=2 muons (pf or dsa) pT > 26 GeV'
+  - all cosAlpha(mu, mu) > -0.99
+
+base_ljDisplacementIso_cosAlpha:
+  obj_cuts:
+    genMus:
+    - status 1
+    genEs:
+    - status 1
+    electrons:
+    - pT > 10 GeV
+    - '|eta| < 2.4'
+    - MVANonIsoWPL
+    - eta-phi_veto
+    muons:
+    - looseID
+    - pT > 5 GeV
+    - '|eta| < 2.4'
+    - eta-phi_veto
+    photons:
+    - pT > 20 GeV
+    - '|eta| < 2.5'
+    - Custom Cutbased
+    - pixelSeed
+    - Photon DR Veto 0p025
+    - eta-phi_veto
+    dsaMuons:
+    - pT > 10 GeV
+    - '|eta| < 2.4'
+    - displaced ID
+    - all
+    - eta-phi_veto
+  postLj_obj_cuts:
+    ljs:
+    - pT > 30 GeV
+    - '|eta| < 2.4'
+    mu_ljs:
+    - Mu >= 2
+    - mu_lj_iso < 0.1
+    - displaced
+    egm_ljs:
+    - egm_lj_iso < 0.2
+    - displaced
+  evt_cuts:
+  - pass triggers
+  - PV filter
+  - '>=2 muons (pf or dsa) pT > 26 GeV'
+  - all cosAlpha(mu, mu) > -0.99

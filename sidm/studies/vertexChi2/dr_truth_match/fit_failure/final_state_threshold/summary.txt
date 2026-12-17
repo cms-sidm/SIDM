@@ -1,0 +1,21 @@
+Lxy [100, 300) cm, m_Zd = 5 GeV
+LJs: 2Mu2E 32986, 4Mu 161844
+2Mu2E: share with two LJ muons above the threshold 0.9986
+4Mu: share with two LJ muons above the threshold 0.6937
+
+cells: DSA coverage x mass                   2Mu2E 0.1437 +- 0.0019  4Mu 0.1502 +- 0.0010  4Mu - 2Mu2E +0.0065 +- 0.0022  kept 2Mu2E 1.000 4Mu 1.000
+cells: DSA coverage x mass x muons above     2Mu2E 0.1437 +- 0.0019  4Mu 0.1423 +- 0.0011  4Mu - 2Mu2E -0.0013 +- 0.0022  kept 2Mu2E 1.000 4Mu 0.990
+4Mu restricted to two muons above (112272 LJs), cells coverage x mass: 4Mu - 2Mu2E -0.0014 +- 0.0022
+   M = 100 GeV: +0.0022 +- 0.0127
+   M = 150 GeV: +0.0021 +- 0.0046
+   M = 200 GeV: +0.0030 +- 0.0043
+   M = 500 GeV: -0.0049 +- 0.0037
+   M = 800 GeV: -0.0050 +- 0.0053
+   M = 1000 GeV: +0.0032 +- 0.0060
+
+4Mu LJs with one muon above: 49178; softer of the two leading below 23 GeV in 1.000, a DSA muon with fewer than two segments in 0.000
+4Mu, both daughters DSA-covered: two above 0.1238 (100665); one above, at the mass mix of the former, 0.1545 +- 0.0023 (39194)
+
+Lxy [300, 1000) cm
+cells: DSA coverage x mass                   2Mu2E 0.0593 +- 0.0059  4Mu 0.0645 +- 0.0020  4Mu - 2Mu2E +0.0053 +- 0.0062  kept 2Mu2E 1.000 4Mu 1.000
+cells: DSA coverage x mass x muons above     2Mu2E 0.0593 +- 0.0059  4Mu 0.0717 +- 0.0027  4Mu - 2Mu2E +0.0124 +- 0.0065  kept 2Mu2E 1.000 4Mu 0.814

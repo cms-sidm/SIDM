@@ -1,0 +1,8 @@
+job,sample,chunk,file,lj_counts_table,lj_records
+7,2Mu2E_1000GeV_5p0GeV_4p0mm,2,CutDecayFalse_SIDM_BsTo2DpTo2Mu2e_MBs-1000_MDp-5p0_ctau-4p0_v3_part-40.root,20999,20291
+15,4Mu_1000GeV_1p2GeV_0p096mm,0,CutDecayFalse_SIDM_BsTo2DpTo4Mu_MBs-1000_MDp-1p2_ctau-0p096_v3_part-13.root,26,26
+17,2Mu2E_500GeV_1p2GeV_1p9mm,1,CutDecayFalse_SIDM_BsTo2DpTo2Mu2e_MBs-500_MDp-1p2_ctau-1p9_v3_part-18.root,1514,1485
+23,4Mu_150GeV_1p2GeV_0p064mm,1,CutDecayFalse_SIDM_BsTo2DpTo4Mu_MBs-150_MDp-1p2_ctau-0p064_v3_part-19.root,0,0
+23,2Mu2E_800GeV_5p0GeV_5p0mm,3,CutDecayFalse_SIDM_BsTo2DpTo2Mu2e_MBs-800_MDp-5p0_ctau-5p0_v3_part-41.root,25069,24393
+25,4Mu_800GeV_1p2GeV_0p012mm,5,CutDecayFalse_SIDM_BsTo2DpTo4Mu_MBs-800_MDp-1p2_ctau-0p012_v3_part-9.root,0,0
+30,4Mu_500GeV_1p2GeV_1p9mm,2,CutDecayFalse_SIDM_BsTo2DpTo4Mu_MBs-500_MDp-1p2_ctau-1p9_v3_part-35.root,32926,32426

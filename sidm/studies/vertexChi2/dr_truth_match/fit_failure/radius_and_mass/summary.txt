@@ -1,0 +1,20 @@
+pairs 25368; zg > 0 exactly when the circles do not cross: True
+
+(1000, 5) - (500, 5) GeV: pairs 6223 at 500, 3621 at 1000
+   cells ab x cross       min  5: +0.0095 +- 0.0066 (kept 1.000)
+   cells ab x cross       min 30: +0.0112 +- 0.0066 (kept 0.979)
+   cells ab x zb          min  5: +0.0052 +- 0.0058 (kept 0.969)
+   cells ab x zb          min 30: +0.0054 +- 0.0059 (kept 0.861)
+   cells lc x ab x zb     min  5: +0.0080 +- 0.0058 (kept 0.837)
+   cells lc x ab x zb     min 30: +0.0203 +- 0.0064 (kept 0.456)
+   cells ab x zb x region min  5: +0.0012 +- 0.0058 (kept 0.928)
+   cells ab x zb x region min 30: +0.0073 +- 0.0060 (kept 0.761)
+
+Lxy [200, 250) - [60, 110) cm: pairs 11828 inner, 1479 outer
+   cells mzd                   : -0.1387 +- 0.0097 (kept 1.000)
+   cells mzd x ab x cross      : -0.0218 +- 0.0058 (kept 0.923)
+   cells mzd x ab x zb         : -0.0087 +- 0.0049 (kept 0.603)
+   cells mzd x ab x zb x region: -0.0142 +- 0.0052 (kept 0.533)
+   cells mass x mzd x ab x zb  : -0.0120 +- 0.0048 (kept 0.516)
+
+control, endcap - barrel at cells ab x zb: -0.1204 +- 0.0046 (kept 0.942)
