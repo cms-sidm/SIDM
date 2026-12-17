@@ -17,7 +17,9 @@ pT >= 200 GeV that survive either veto.
 **Outcome.** The vertex veto tags the same cosmics as the Spread veto: it removes 98% of the
 mu-type LJs in the spread-inverted cosmic region (defined below). It keeps 0.690 of the signal
 LJs against 0.961 for the Spread veto, and it leaves the same data/MC above 200 GeV in DSA-muon
-pT (2.38 against 2.31 on the full background stack). Spread + cosAlpha, `main`'s baseline since
+pT (2.38 against 2.31 on the full background stack). Part of that loss comes from the tracks that
+the stored vertices are fitted from ("Which tracks are fitted" under `fit_failure/`); with every
+poor fit recovered the vertex veto would keep 0.823. Spread + cosAlpha, `main`'s baseline since
 PR #56, therefore stays, and the vertex veto is not adopted. The tail that survives the Spread
 veto stays as sections 5-8 of the write-up leave it: not cosmic (below 6.2% at 95% CL), and of
 the size DSA momentum mismeasurement would produce at roughly factor-1.5 precision. Section 10
@@ -1603,6 +1605,8 @@ python $D/pf_dsa_tracker.py $IN/pf_dsa_tracker > $D/pf_dsa_tracker/summary.txt
 python $D/dsa_pt_response.py $IN/dsa_pt_response > $D/dsa_pt_response/summary.txt
 ```
 
+`track_choice.py` and `stored_by_kind.py` start from other inputs, see "Which tracks are fitted".
+
 Each script writes `summary.txt` (and small CSVs) into the folder of its name, and its docstring
 says what its input tables hold. A rerun from a fresh copy of the inputs reproduces every committed
 output byte for byte. `aodsim/` holds the step that made the AODSIM tables: `aodsim/vertex_fit/` the
@@ -1738,6 +1742,60 @@ of its LJs), 0.012 +- 0.007 above 2Mu2E.
 - For dark photons with both muons DSA (227,849) the median reconstructed LJ pT is 0.982, 0.968,
   0.944 and 0.867 of the generated one at M = 100, 200, 500 and 1000 GeV, and in 4Mu the four-DSA
   mass is 0.993, 0.980, 0.957 and 0.838 of the generated mass.
+
+**Which tracks are fitted** (`track_choice.py`, `stored_by_kind.py`, `track_choice/`)
+
+`MuonVertexTableProducer` fits the combined track (tracker and muon chambers) of a global muon and
+the standalone track of a standalone muon (lines 198-200). `track_choice/refit/` fits the same
+generated Zd -> mu mu decays three times, with the producer's tracks, the tracker tracks and the
+TuneP tracks, in the AODSIM sample (`PairRefit.cc`, with the fitter of the 2018 production) and in
+eighteen 2024 4Mu samples with MINIAODSIM (`PairRefitMini.cc`; nine mass points, two lifetimes each,
+`samples_2024.txt`). With the producer's tracks the AODSIM refit gives the stored chi2 to 1% for 193
+of the 199 decays found in both, and the same outcome for 196 (`check_stored.txt`).
+
+```bash
+bash $D/track_choice/refit/run_refit.sh mini WORK build      # and "aod", inside cmssw-el7
+bash $D/track_choice/refit/run_refit.sh mini WORK inputFiles=... maxEvents=-1 out=PAIRS/<sample>.txt
+python $D/track_choice.py PAIRS $D/track_choice              # summary.txt, points.csv
+python $D/stored_by_kind.py RECORDS_2MU2E RECORDS_4MU > $D/track_choice/stored_by_kind.txt
+```
+
+Fraction with chi2/ndf < 5 for two selected PF muons (loose ID, DT + CSC hits > 3, pT > 5 GeV,
+|eta| < 2.4), decays within 10 cm, producer's tracks -> tracker tracks (statistical error at most
+0.01):
+
+| m_Zd | 200 GeV | 500 GeV | 1000 GeV |
+|---|---|---|---|
+| 0.25 GeV | 0.878 -> 0.885 | 0.793 -> 0.815 | 0.749 -> 0.778 |
+| 1.2 GeV | 0.920 -> 0.931 | 0.859 -> 0.924 (2018: 0.856 -> 0.919) | 0.805 -> 0.905 |
+| 5 GeV | 0.915 -> 0.934 | 0.862 -> 0.935 | 0.794 -> 0.939 |
+
+- **The extra poor fits (chi2/ndf >= 5) at high mediator mass come from the combined tracks.** Poor
+  fits are 0.058 to 0.202 of the pairs with the producer's tracks, more at high mediator mass, and
+  0.044 to 0.087 with the tracker tracks. At 1.2 and 5 GeV this is most of the dependence of the
+  PF+PF vertex efficiency on the mediator mass.
+- **They go with the muon momentum.** At m_Zd = 5 GeV they are 0.093 of the pairs with the softer
+  muon below 20 GeV and 0.479 above 200 GeV, against 0.068 and 0.091 with the tracker tracks. For
+  muons above 200 GeV there, the combined track misses the decay point along z by more than three
+  sigma in 0.136 of the cases, the tracker track in 0.030. Why the combined track is shifted was not
+  studied. The stored vertices of the 2Mu2E samples at 5 GeV rise the same way (0.152 at 20 to 50
+  GeV, 0.429 above 200 GeV, `stored_by_kind.txt`).
+- **Missing vertices do not depend on the track choice**: at most 0.007 apart for PF+PF pairs and
+  0.022 for PF+DSA pairs. At 0.25 GeV they dominate, so the fall with the mediator mass stays.
+- The TuneP track agrees with the tracker track within 0.013.
+- **The rise of the vertex efficiency beyond 100 cm at m_Zd = 5 GeV** is mostly the change from PF
+  to DSA muons: at 30 to 100 cm in 4Mu the fit is poor for 0.314 of the PF+PF pairs and 0.058 of the
+  DSA+DSA pairs. Each kind kept at its 30 to 100 cm outcome, the kinds of 100 to 300 cm alone take
+  the pass fraction from 0.751 to 0.811 at 200 GeV (observed 0.811), and in 2Mu2E from 0.708 to
+  0.765 at 500 GeV (0.781) and from 0.637 to 0.688 at 1000 GeV (0.718). The two failing outcomes are
+  not reproduced one by one (200 GeV: poor 0.070 against 0.097, no vertex 0.119 against 0.092).
+- **The veto.** Averaged over the 162 samples of `outcome_by_sample.csv`, 0.177 of the LJs have no
+  stored vertex and 0.133 a poor fit. With every poor fit recovered the vertex veto would keep 0.823,
+  against 0.961 for the Spread veto. At 5 GeV the two would be equal (0.934 and 0.927), and the
+  vertex veto would keep more in 23 samples, all at 100 to 200 GeV.
+
+Not tested: the 2018 samples at other mass points (no AODSIM), 2Mu2E, DSA+DSA pairs with other
+tracks, and cosmic muons or data with the tracker tracks.
 
 **Limits**
 
@@ -1964,8 +2022,10 @@ How to read Figure A (numbers from `lj_vtx_eff_vs_lxy_values.csv`):
   smallest eps_vtx over the six masses) goes from 0.1126 to 0.0343 below 10 cm and from 0.1380 to
   0.0095 at 10 to 100 cm, on 0.74 and 0.78 of the LJs (over all LJs the spread is 0.1803 and
   0.1550). At 0.25 GeV the same standardisation removes 0.62 of the spread at 10 to 100 cm (0.1225
-  to 0.0460) but only 0.41 below 10 cm (0.2584 to 0.1523). At 5 GeV the dR bins are too wide for
-  this; `dr_truth_match/mass_point_spread/` needs steps of 0.0025 there.
+  to 0.0460) but only 0.41 below 10 cm (0.2584 to 0.1523). At a fixed m_Zd the opening angle and the
+  momentum go together, so this does not separate them; at 1.2 and 5 GeV most of the fall with M for
+  two PF muons is the track that is fitted ("Which tracks are fitted" in `fit_failure/`). At 5 GeV
+  the dR bins are too wide for this; `dr_truth_match/mass_point_spread/` needs steps of 0.0025 there.
 - eps_vtx falls beyond 3 cm, by 0.080 to 0.156 from 3-10 to 10-30 cm, and for M = 200 GeV at 0.25
   and 1.2 GeV by as much again or more to 30-100 cm, as more of the LJ muons are DSA (table 17 of
   `dr_truth_match/`). Beyond 30 cm it no longer falls with M at 0.25 GeV (0.437 to 0.489). At 5 GeV
@@ -1974,8 +2034,9 @@ How to read Figure A (numbers from `lj_vtx_eff_vs_lxy_values.csv`):
   1000 GeV, the no-vertex fraction of DSA-DSA pairs falls with the radius (table 19 there, pattern
   (b) in `fit_failure/`). At 5 GeV and M = 100 to 200 GeV, though, most DSA-DSA pairs without a
   vertex are cut at 15 cm in both final states (0.741 in 4Mu and 0.686 in the wide-pair 2Mu2E set,
-  of the opposite-charge DSA-DSA LJs without a vertex; `lj_distance` above), so this rise in 4Mu
-  is not explained here. In eps_LJvtx it does not show: the fall of eps_LJ outweighs it.
+  of the opposite-charge DSA-DSA LJs without a vertex; `lj_distance` above). The rise is mostly the
+  change from PF+PF pairs, often with a poor fit there, to DSA+DSA pairs ("Which tracks are fitted"
+  in `fit_failure/`). In eps_LJvtx it does not show: the fall of eps_LJ outweighs it.
 
 **Why eps_LJ falls faster beyond 30 cm at large M** (`lj_vtx_eff_lxy_slope.py`, `lxy_slope.txt`;
 `pt_eta_pilot/`)
