@@ -1,0 +1,153 @@
+{
+ "input": "SIDMNANO ntuples made from MiniAOD, 2024 signal grid (run3_signal_miniaod/2024)",
+ "samples": 120,
+ "events_read_per_sample": {
+  "0.3 cm": [
+   2000
+  ],
+  "3 cm": [
+   2000
+  ],
+  "30 cm": [
+   10000
+  ],
+  "150 cm": [
+   2000
+  ],
+  "300 cm": [
+   2000
+  ]
+ },
+ "per_channel_and_lxy": {
+  "4mu_sr 0.3 cm": {
+   "samples": 12,
+   "events": 24000,
+   "sr_stored": 7686,
+   "sr_valid": 4,
+   "eff_stored": 0.32025,
+   "eff_valid": 0.00017,
+   "kept": 0.0005,
+   "kept_cp68": [
+    0.0003,
+    0.0009
+   ]
+  },
+  "4mu_sr 3 cm": {
+   "samples": 12,
+   "events": 24000,
+   "sr_stored": 7293,
+   "sr_valid": 248,
+   "eff_stored": 0.30388,
+   "eff_valid": 0.01033,
+   "kept": 0.034,
+   "kept_cp68": [
+    0.0319,
+    0.0363
+   ]
+  },
+  "4mu_sr 30 cm": {
+   "samples": 12,
+   "events": 120000,
+   "sr_stored": 21015,
+   "sr_valid": 11881,
+   "eff_stored": 0.17513,
+   "eff_valid": 0.09901,
+   "kept": 0.5654,
+   "kept_cp68": [
+    0.5619,
+    0.5688
+   ]
+  },
+  "4mu_sr 150 cm": {
+   "samples": 12,
+   "events": 24000,
+   "sr_stored": 1169,
+   "sr_valid": 920,
+   "eff_stored": 0.04871,
+   "eff_valid": 0.03833,
+   "kept": 0.787,
+   "kept_cp68": [
+    0.7743,
+    0.7991
+   ]
+  },
+  "4mu_sr 300 cm": {
+   "samples": 12,
+   "events": 24000,
+   "sr_stored": 457,
+   "sr_valid": 383,
+   "eff_stored": 0.01904,
+   "eff_valid": 0.01596,
+   "kept": 0.8381,
+   "kept_cp68": [
+    0.819,
+    0.8556
+   ]
+  },
+  "2mu2e_sr 0.3 cm": {
+   "samples": 12,
+   "events": 24000,
+   "sr_stored": 428,
+   "sr_valid": 13,
+   "eff_stored": 0.01783,
+   "eff_valid": 0.00054,
+   "kept": 0.0304,
+   "kept_cp68": [
+    0.0221,
+    0.0411
+   ]
+  },
+  "2mu2e_sr 3 cm": {
+   "samples": 12,
+   "events": 24000,
+   "sr_stored": 1766,
+   "sr_valid": 359,
+   "eff_stored": 0.07358,
+   "eff_valid": 0.01496,
+   "kept": 0.2033,
+   "kept_cp68": [
+    0.1936,
+    0.2133
+   ]
+  },
+  "2mu2e_sr 30 cm": {
+   "samples": 12,
+   "events": 120000,
+   "sr_stored": 12984,
+   "sr_valid": 9955,
+   "eff_stored": 0.1082,
+   "eff_valid": 0.08296,
+   "kept": 0.7667,
+   "kept_cp68": [
+    0.7629,
+    0.7704
+   ]
+  },
+  "2mu2e_sr 150 cm": {
+   "samples": 12,
+   "events": 24000,
+   "sr_stored": 791,
+   "sr_valid": 699,
+   "eff_stored": 0.03296,
+   "eff_valid": 0.02913,
+   "kept": 0.8837,
+   "kept_cp68": [
+    0.8711,
+    0.8952
+   ]
+  },
+  "2mu2e_sr 300 cm": {
+   "samples": 12,
+   "events": 24000,
+   "sr_stored": 308,
+   "sr_valid": 286,
+   "eff_stored": 0.01283,
+   "eff_valid": 0.01192,
+   "kept": 0.9286,
+   "kept_cp68": [
+    0.9107,
+    0.9433
+   ]
+  }
+ }
+}

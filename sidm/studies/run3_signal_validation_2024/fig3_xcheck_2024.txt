@@ -1,0 +1,11 @@
+# Fig. 3 cross-check: the EXONanoAOD numbers of the probe (probes/selection_inputs_run3) reproduced with fig3_run.sh
+# eight points, oos_follow_1/2.txt, login node, notebook venv:
+16 rows -> xcheck_eight_yields.csv
+compared 16 (sample, column) rows with the reference; all equal
+  sum over the compared samples, stored: 4mu_sr 611  2mu2e_sr 71  events 22400
+  sum over the compared samples, valid : 4mu_sr 382  2mu2e_sr 62  events 22400
+# lifetime scan, lifetime_scan_files.txt, condor (fig3_submit.sh, 4 jobs), worker venv:
+30 rows -> xcheck_exo_lifetime_yields.csv
+compared 30 (sample, column) rows with the reference; all equal
+  sum over the compared samples, stored: 4mu_sr 5971  2mu2e_sr 1389  events 36000
+  sum over the compared samples, valid : 4mu_sr 1806  2mu2e_sr 894  events 36000
