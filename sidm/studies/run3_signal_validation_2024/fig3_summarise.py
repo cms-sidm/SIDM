@@ -4,7 +4,8 @@ usage: python fig3_summarise.py OUT CSV [--ref REF ...]
   OUT  output directory of fig3_run.sh (files <sample>_pix-{stored,valid}_pho-2018_{cutflow.txt,.log})
   CSV  written: sample, column (stored / valid), events read (first row of the base cutflow), and the last cutflow
        row of the channels 4mu, 4mu_sr, 2mu2e, 2mu2e_sr, base, base_sr
-  --ref  tables of the EXONanoAOD probe (probes/selection_inputs_run3/summary.txt, lifetime_summary.txt): every
+  --ref  EXONanoAOD tables of the selection check of the MiniAOD-ntuple study
+         (probes/selection_inputs_run3/summary.txt, lifetime_summary.txt): every
          sample present in both is compared row by row for pix-stored_pho-2018 and pix-valid_pho-2018; prints the
          differences and the summed signal-region rows, exit code 1 if any number differs or a run is missing."""
 import argparse

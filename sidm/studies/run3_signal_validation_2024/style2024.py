@@ -7,7 +7,7 @@ exists, vector PDF). This module adds only what those figures need beyond it:
   that prints at >= 8 pt (min_fs(W, placed=f) for a figure placed at f times the text width);
 - the year/energy label on the right ("2018 (13 TeV), 2024 (13.6 TeV)"), as in the 2024 figures of the AN's
   Secs. 2.4-2.5 and App. A.6-A.7, in place of an_style's com= label, which takes one energy;
-- the era colors and line styles of those figures (2018 black solid, 2024 orange dash-dot);
+- the era colors and line styles of those figures (2018 black dashed, 2024 orange solid);
 - a PNG next to each PDF, for review.
 """
 import math

@@ -70,7 +70,7 @@ for name in (sorted(names) if names else eos_ls(BASE)):
     jobs = (["file"] * names[name] if names else
             sorted(f for f in eos_ls(f"{BASE}/{name}") if f.endswith("_SIDMNANO.root")))
     use = jobs[: a.max_jobs] if not names else jobs
-    sample = f"{m['ch']}_{mbs}GeV_{m['mzd']}GeV_{m['ctau']}mm"     # the naming of the EXONanoAOD probe's outputs
+    sample = f"{m['ch']}_{mbs}GeV_{m['mzd']}GeV_{m['ctau']}mm"     # the sample naming of the EXONanoAOD selection check
     pts.append((name, sample, "4mu" if m["ch"] == "4Mu" else "2mu2e", mbs, mzd, ctau, fac, lxy, cls, len(jobs), len(use)))
     for i, f in enumerate(use):
         lines.append(f"J{i} {sample} {a.era} {REDIR}/{BASE}/{name}/{f}")

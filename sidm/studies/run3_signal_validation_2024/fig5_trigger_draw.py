@@ -119,6 +119,10 @@ def main():
         or_over_best_single_path_pct_max=round(max(100 * (r["k_or"] / max(r[f"k_{p}"] for p in paths) - 1)
                                                    for r in pts if max(r[f"k_{p}"] for p in paths) > 0), 2),
         events_per_point=sorted({r["n"] for r in pts}),
+        # largest 68% interval, in percentage points: to one side of a point, and in full width
+        interval_max_pct={den: dict(one_side=round(100 * max(max(cp(r[k], r[nn])[1:]) for r in pts), 2),
+                                    full_width=round(100 * max(sum(cp(r[k], r[nn])[1:]) for r in pts), 2))
+                          for den, k, nn in (("all", "k_or", "n"), ("filt", "k_or_filt", "n_filt"))},
     )
     path = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "fig5_numbers.json")   # beside the table
     with open(path, "w") as f:

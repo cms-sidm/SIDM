@@ -2,9 +2,9 @@
 |eta| < 2.4, before the trigger and any LJ requirement (selection baseNoLj_noTrigger), against the
 generated decay distance Lxy.
 
-Figure 1 (lj_eff_vs_lxy_2024_vs_2018): efficiency per dark photon of a muon-type LJ with >= 2 muons
-(selected PF muons plus the DSA muons left after the PF-DSA overlap removal) matched to it, at the
-three points of the 2018 talk figure, both final states pooled. With --ratio, a
+Figure 1 (lj_eff_vs_lxy_2024_vs_2018): efficiency per dark photon of a muon-type lepton jet (LJ) with >= 2 muons
+(selected PF muons plus the DSA muons left after the PF-DSA overlap removal) matched to it, at three points
+(KEY below), both final states pooled. With --ratio, a
 lower panel with 2024 / 2018.
 
 Figure 2 (mulj_content_vs_lxy_2024_vs_2018): muon content of the muon-type LJs matched to such a dark
@@ -21,11 +21,14 @@ Generator filter: the 2018 samples hold only events whose four dark-photon lepto
 (selection baseNoLj_noTrigger_genFilter). In 2018 it removes 0 of 421,888 events, so the 2018 tables stay
 the unfiltered ones.
 
-Inputs (TABLES_DIR, the run3_tables of the LPC run of 2026-12-15): counts_2024_genfilt.csv.gz,
-handoff_2024_genfilt.csv.gz and handoff_2018.csv.gz. COUNTS_2018, the 2018 denominators: the file
+Inputs. TABLES_DIR (an_v3/inputs/): counts_2024_genfilt.csv.gz (dark photons per sample, selection and Lxy bin),
+lj_muons_2024_genfilt.csv.gz and lj_muons_2018.csv.gz (matched muon-type LJs per sample, Lxy bin and number of PF
+and DSA muons), written on 2026-12-15 by the table step of the vertexChi2 LJ-efficiency study
+(lj_vtx_eff_tables.py, PR 91) run on the 2024 samples and on the 2018 v10 samples. COUNTS_2018, the 2018
+denominators: the file
 sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz of the vertexChi2 study (PR 91, commit e6b37ee0; for example
 `git show e6b37ee0:sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz > counts_2018.csv.gz`). The 2018
-two-muon numerators of handoff_2018 equal that table's n_lj in every (sample, Lxy) cell.
+two-muon numerators of lj_muons_2018 equal that table's n_lj in every (sample, Lxy) cell.
 
     python make_fig_an.py OUTDIR TABLES_DIR COUNTS_2018 [--ratio]     # --ratio adds the 2024 / 2018 lower panels
 """
@@ -69,9 +72,9 @@ def counts(year):
     return t[(t.in_acc == "1") & (t.m_med_GeV >= 200)]
 
 
-def handoff(year):
-    h = pd.read_csv(os.path.join(TAB, f"handoff_{year}{TAG[year]}.csv.gz"), dtype={"in_acc": str, "pfMu_n": str,
-                                                                            "dsaMu_n": str})
+def lj_muons(year):
+    h = pd.read_csv(os.path.join(TAB, f"lj_muons_{year}{TAG[year]}.csv.gz"),
+                    dtype={"in_acc": str, "pfMu_n": str, "dsaMu_n": str})
     if "selection" in h:
         h = h[h.selection == SEL[year]]
         assert len(h), (year, SEL[year])
@@ -82,7 +85,7 @@ def handoff(year):
 
 
 C = {y: counts(y) for y in (2018, 2024)}
-H = {y: handoff(y) for y in (2018, 2024)}
+H = {y: lj_muons(y) for y in (2018, 2024)}
 
 # middle lifetime of each (M, m_Zd): the 2024 sample with the most events
 n24 = C[2024].groupby(["sample", "m_med_GeV", "m_Zd_GeV", "ctau_mm"]).n_genA.sum().reset_index()

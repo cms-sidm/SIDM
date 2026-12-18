@@ -152,5 +152,15 @@
  "events_per_point": [
   2000,
   100000
- ]
+ ],
+ "interval_max_pct": {
+  "all": {
+   "one_side": 1.14,
+   "full_width": 2.29
+  },
+  "filt": {
+   "one_side": 1.77,
+   "full_width": 3.48
+  }
+ }
 }

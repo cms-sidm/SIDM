@@ -1,0 +1,218 @@
+{
+ "population": "grid points of the EXONanoAOD lifetime scan; stored pixel-hit column",
+ "channels": {
+  "4Mu": {
+   "samples": 10,
+   "chi2": 14.87,
+   "ndf": 10,
+   "p": 0.1368,
+   "mean_ratio": 0.987,
+   "per_sample": [
+    {
+     "sample": "4Mu_200GeV_0p25GeV_0p01mm",
+     "ours": [
+      782,
+      2000
+     ],
+     "exonanoaod": [
+      840,
+      2000
+     ],
+     "ratio": 0.931,
+     "chi2_term": 3.49
+    },
+    {
+     "sample": "4Mu_200GeV_0p25GeV_0p1mm",
+     "ours": [
+      812,
+      2000
+     ],
+     "exonanoaod": [
+      797,
+      2000
+     ],
+     "ratio": 1.019,
+     "chi2_term": 0.23
+    },
+    {
+     "sample": "4Mu_200GeV_0p25GeV_10p0mm",
+     "ours": [
+      83,
+      2000
+     ],
+     "exonanoaod": [
+      71,
+      2000
+     ],
+     "ratio": 1.169,
+     "chi2_term": 0.97
+    },
+    {
+     "sample": "4Mu_200GeV_0p25GeV_1p0mm",
+     "ours": [
+      2938,
+      10000
+     ],
+     "exonanoaod": [
+      1160,
+      4000
+     ],
+     "ratio": 1.013,
+     "chi2_term": 0.2
+    },
+    {
+     "sample": "4Mu_200GeV_0p25GeV_5p0mm",
+     "ours": [
+      195,
+      2000
+     ],
+     "exonanoaod": [
+      214,
+      2000
+     ],
+     "ratio": 0.911,
+     "chi2_term": 0.98
+    },
+    {
+     "sample": "4Mu_500GeV_1p2GeV_0p019mm",
+     "ours": [
+      849,
+      2000
+     ],
+     "exonanoaod": [
+      894,
+      2000
+     ],
+     "ratio": 0.95,
+     "chi2_term": 2.06
+    },
+    {
+     "sample": "4Mu_500GeV_1p2GeV_0p19mm",
+     "ours": [
+      796,
+      2000
+     ],
+     "exonanoaod": [
+      802,
+      2000
+     ],
+     "ratio": 0.993,
+     "chi2_term": 0.04
+    },
+    {
+     "sample": "4Mu_500GeV_1p2GeV_19p0mm",
+     "ours": [
+      54,
+      2000
+     ],
+     "exonanoaod": [
+      55,
+      2000
+     ],
+     "ratio": 0.982,
+     "chi2_term": 0.01
+    },
+    {
+     "sample": "4Mu_500GeV_1p2GeV_1p9mm",
+     "ours": [
+      2326,
+      10000
+     ],
+     "exonanoaod": [
+      1014,
+      4000
+     ],
+     "ratio": 0.918,
+     "chi2_term": 6.87
+    },
+    {
+     "sample": "4Mu_500GeV_1p2GeV_9p6mm",
+     "ours": [
+      122,
+      2000
+     ],
+     "exonanoaod": [
+      124,
+      2000
+     ],
+     "ratio": 0.984,
+     "chi2_term": 0.02
+    }
+   ]
+  },
+  "2Mu2E": {
+   "samples": 5,
+   "chi2": 14.81,
+   "ndf": 5,
+   "p": 0.0112,
+   "mean_ratio": 0.992,
+   "per_sample": [
+    {
+     "sample": "2Mu2E_500GeV_0p25GeV_0p004mm",
+     "ours": [
+      68,
+      2000
+     ],
+     "exonanoaod": [
+      72,
+      2000
+     ],
+     "ratio": 0.944,
+     "chi2_term": 0.12
+    },
+    {
+     "sample": "2Mu2E_500GeV_0p25GeV_0p04mm",
+     "ours": [
+      219,
+      2000
+     ],
+     "exonanoaod": [
+      246,
+      2000
+     ],
+     "ratio": 0.89,
+     "chi2_term": 1.77
+    },
+    {
+     "sample": "2Mu2E_500GeV_0p25GeV_0p4mm",
+     "ours": [
+      1998,
+      10000
+     ],
+     "exonanoaod": [
+      902,
+      4000
+     ],
+     "ratio": 0.886,
+     "chi2_term": 11.49
+    },
+    {
+     "sample": "2Mu2E_500GeV_0p25GeV_2p0mm",
+     "ours": [
+      122,
+      2000
+     ],
+     "exonanoaod": [
+      128,
+      2000
+     ],
+     "ratio": 0.953,
+     "chi2_term": 0.15
+    },
+    {
+     "sample": "2Mu2E_500GeV_0p25GeV_4p0mm",
+     "ours": [
+      45,
+      2000
+     ],
+     "exonanoaod": [
+      35,
+      2000
+     ],
+     "ratio": 1.286,
+     "chi2_term": 1.28
+    }
+   ]
+  }
+ }
+}

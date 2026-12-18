@@ -3,7 +3,8 @@ MiniAOD tracks (our ntuple, <NAME>_2024_<job>_SIDMNANO.root) and on the AOD-leve
 chain job wrote, <NAME>_2024_<job>.root, segment count nDTSegments + ceil(trkNumCSCHits / 6)), with the generated
 transverse decay length of the matched muon and the distance to the nearest PF muon.
 
-The decision is cut "all" of sidm/definitions/cuts.py as re-implemented in the frozen test's g_vs_ref.py (decide,
+The decision is cut "all" of sidm/definitions/cuts.py as re-implemented in g_vs_ref.py of the MiniAOD-ntuple study's
+pre-registered test (sidm/studies/run3_miniaod_ntuples/frozen_test/tools/; decide,
 "keep_nv": no eta-phi veto), read with its load(); the event join, the row check and the selection (pt > 10 GeV,
 |eta| < 2.4, displacedID, on both sides) are those of g_vs_ref.py and truth_g3d.py. Every job numbers its events
 1..500 (run 1, lumi 1), so the two files are joined job by job, never across jobs.
@@ -13,14 +14,14 @@ Per DSA muon (one npz per job, rows/<NAME>_<job>.npz):
   lxy      generated transverse decay length [cm]: transverse distance between the generated muon matched to the DSA
            muon (nearest status-1 muon within dR < 0.3, same charge, as truth_g3d.py) and the generated primary
            vertex (GenVtx_x, GenVtx_y); -1 when no generated muon matches
-  lxy0     the same from the origin, as the frozen test's Lxy bins (beam spot at (0.028, -0.017) cm in 2024)
+  lxy0     the same from the origin, as the Lxy bins of that test (beam spot at (0.028, -0.017) cm in 2024)
   dr_pf    dR (momentum direction at the vertex) to the nearest PF muon passing the cross-cleaning's PF cuts
            (looseId, pT > 5 GeV, |eta| < 2.4, DT + CSC hits > 3), reference side; inf when the event has none
   dr_pf_ours  the same with our ntuple's PF muons
   cls      0 duplicate (a good PF muon matches the same generated muon), 1 distinct, -1 no generated match
 
 usage: python -I fig4_xclean_rows.py TOOLS OUTDIR JOBS [NPROC]
-  TOOLS  the frozen test's tools directory (g_vs_ref.py), JOBS the short_lxy job list (NAME GROUP j000 ...)
+  TOOLS  frozen_test/tools of the MiniAOD-ntuple study (g_vs_ref.py), JOBS the short_lxy job list (NAME GROUP j000 ...)
 """
 import os
 import sys

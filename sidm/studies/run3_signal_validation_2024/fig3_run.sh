@@ -5,7 +5,7 @@
 #               Muon_trkNumPixelHits as stored: -1 for every muon of every Run 3 file, so the cut passes everything
 #   pix-valid   Muon_numberOfValidPixelHits in its place
 # usage: PKG=<dir holding the sidm package> OUT=<output dir> [NSEG=1] [NPROC=6] [PY=python] bash fig3_run.sh LIST...
-#   LIST lines: "label sample year file" (fig3_make_lists.py; or the EXONanoAOD lists of the probe, whose /store paths
+#   LIST lines: "label sample year file" (fig3_make_lists.py; or the EXONanoAOD lists of the selection check of the MiniAOD-ntuple study, whose /store paths
 #   get the cmseos redirector). NSEG=1 adds --nseg-correction (DSAMuon nSegments := nDTSegments + ceil(CSC hits / 6)),
 #   for EXONanoAOD inputs, whose stored count is twice nDTSegments; never for our SIDMNANO ntuples, whose count is
 #   rebuilt from MiniAOD. Runs that ended with "RESULT: OK" are skipped, so the script resumes. Signal simulation
@@ -15,7 +15,7 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 : "${PKG:?set PKG to the directory that holds the sidm package}" "${OUT:?set OUT to the output directory}"
 [ $# -ge 1 ] || { echo "usage: PKG=... OUT=... bash fig3_run.sh LIST..."; exit 2; }
-export PKG OUT HERE PY=${PY:-/uscms_data/d3/murtazas/SIDM/sidm_venv/bin/python}
+export PKG OUT HERE PY=${PY:-python}
 export NS=""; [ "${NSEG:-0}" = 1 ] && NS=--nseg-correction
 mkdir -p "$OUT"
 cat "$@" | awk '{u=$4; if (u ~ /^\/store\//) u="root://cmseos.fnal.gov/" u; print $1, $2, $3, u}' > "$OUT/list.txt"

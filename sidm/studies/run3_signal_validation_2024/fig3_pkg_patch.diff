@@ -5,7 +5,7 @@ diff -ru sidm/configs/run_periods.yaml sidm/configs/run_periods.yaml
  # config to store info on run periods
  # lumi assumed to be in /pb
  
-+# SCRATCH ONLY (format-difference test): placeholder Run 3 lumis so postprocess can scale MC; cutflow fractions do
++# Placeholder Run 3 lumis so postprocess can scale MC; cutflow fractions do
 +# not depend on them. Not real luminosities.
 +'2022':
 +  lumi: 1.0

@@ -16,7 +16,7 @@ a downward triangle at its one-sided 68% CL upper limit, with no line through it
 The selection is the analysis's at the commit of the package used (main 727bca88 with fig3_pkg_patch.diff: placeholder
 Run 3 luminosities, which no count depends on, and two guards for columns that Run 3 NanoAOD lacks). It includes
 the MET filters of the base selection, which remove 1% of the 4mu samples at 0.3 cm and up to 11% at 30 cm, almost
-all through BadPFMuonDzFilter; the 2mu2e signal region requires Electron_mvaFall17V2noIso_WPL, which our ntuples
+all through BadPFMuonDzFilter (cutflows of the condor outputs); the 2mu2e signal region requires Electron_mvaFall17V2noIso_WPL, which our ntuples
 carry; the photon ID reads Photon_vidNestedWPBitmap with the 2018 bit positions. Events read: 2,000 per sample
 (500 per file), 10,000 for the 30 cm samples (their first 20 of 120 files).
 
@@ -37,13 +37,13 @@ X509_USER_PROXY readable by the schedd):
   $PY -I $S/fig3_summarise.py $W/condor_mini/unpacked/out $S/fig3_yields_2024.csv
   $PY -I $S/fig3_draw.py $S/fig3_points_2024.txt $S/fig3_yields_2024.csv $S/figures $S/fig3_numbers.json
 In the run behind the committed tables, condor job 13 (9 samples) was removed while still running and its list
-was processed on the login node instead (PKG=$W/pkg OUT=$W/login_job13 bash $S/fig3_run.sh
+was processed on the login node instead (PKG=$W/pkg OUT=$W/login_job13 PY=$PY bash $S/fig3_run.sh
 $W/condor_mini/lists/job_13.txt, outputs copied into unpacked/out); the cross-check below gives the same counts in
 both environments.
-Cross-check (EXONanoAOD, the earlier probe's lists, NSEG=1): fig3_run.sh on the eight samples of
+Cross-check (EXONanoAOD lists of the selection check of the MiniAOD-ntuple study, NSEG=1): fig3_run.sh on the eight samples of
 frozen_test/out_of_sample/oos_follow_{1,2}.txt and fig3_submit.sh on probes/selection_inputs_run3/lifetime_scan_files.txt
-of run3_miniaod_ntuples, then fig3_summarise.py --ref fig3_xcheck_ref_summary.txt fig3_xcheck_ref_lifetime_summary.txt
-(fig3_xcheck_2024.txt): every count of the probe is reproduced, so the scripts and both environments are checked;
+of run3_miniaod_ntuples (branch run3-miniaod-ntuples of murtaza-safdari/SIDM), then fig3_summarise.py --ref fig3_xcheck_ref_summary.txt fig3_xcheck_ref_lifetime_summary.txt
+(fig3_xcheck_2024.txt): every count of that check is reproduced, so the scripts and both environments are checked;
 the yields of our ntuples themselves have no same-event reference."""
 import collections
 import csv

@@ -1,4 +1,4 @@
-# Fig. 3 cross-check: the EXONanoAOD numbers of the probe (probes/selection_inputs_run3) reproduced with fig3_run.sh
+# Fig. 3 cross-check: the EXONanoAOD numbers of the selection check of the MiniAOD-ntuple study (probes/selection_inputs_run3) reproduced with fig3_run.sh
 # eight points, oos_follow_1/2.txt, login node, notebook venv:
 16 rows -> xcheck_eight_yields.csv
 compared 16 (sample, column) rows with the reference; all equal
