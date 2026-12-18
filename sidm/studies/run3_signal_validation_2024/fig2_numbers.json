@@ -1,0 +1,185 @@
+{
+ "filter": "Both years: $\\geq$4 prompt e/$\\mu$\nwith $p_T$ > 4 GeV, $|\\eta|$ < 2.4",
+ "points": {
+  "4Mu_M200": {
+   "2018": {
+    "files": 47,
+    "events": 131014,
+    "events_pass_filter": 130936,
+    "filter_pass_fraction": 0.9994,
+    "leptons_after_filter": 523744,
+    "dark_photons_after_filter": 261872,
+    "mean_pt_filter": 43.9326,
+    "mean_pt_no_filter": 43.9309,
+    "mean_dr_filter": 0.037,
+    "mean_dr_no_filter": 0.037
+   },
+   "2024": {
+    "files": 120,
+    "events": 100000,
+    "events_pass_filter": 58758,
+    "filter_pass_fraction": 0.5876,
+    "leptons_after_filter": 235031,
+    "dark_photons_after_filter": 117516,
+    "mean_pt_filter": 43.9981,
+    "mean_pt_no_filter": 40.4503,
+    "mean_dr_filter": 0.0369,
+    "mean_dr_no_filter": 0.0519
+   },
+   "pt_shape_chi2": 35.1,
+   "pt_shape_ndf": 21,
+   "dr_shape_chi2": 33.9,
+   "dr_shape_ndf": 13
+  },
+  "4Mu_M500": {
+   "2018": {
+    "files": 69,
+    "events": 250763,
+    "events_pass_filter": 250697,
+    "filter_pass_fraction": 0.9997,
+    "leptons_after_filter": 1002716,
+    "dark_photons_after_filter": 501351,
+    "mean_pt_filter": 106.7526,
+    "mean_pt_no_filter": 106.7514,
+    "mean_dr_filter": 0.0166,
+    "mean_dr_no_filter": 0.0166
+   },
+   "2024": {
+    "files": 120,
+    "events": 100000,
+    "events_pass_filter": 77169,
+    "filter_pass_fraction": 0.7717,
+    "leptons_after_filter": 308642,
+    "dark_photons_after_filter": 154330,
+    "mean_pt_filter": 106.7755,
+    "mean_pt_no_filter": 99.8463,
+    "mean_dr_filter": 0.0165,
+    "mean_dr_no_filter": 0.0211
+   },
+   "pt_shape_chi2": 37.2,
+   "pt_shape_ndf": 39,
+   "dr_shape_chi2": 23.1,
+   "dr_shape_ndf": 14
+  },
+  "4Mu_M800": {
+   "2018": {
+    "files": 47,
+    "events": 127518,
+    "events_pass_filter": 127503,
+    "filter_pass_fraction": 0.9999,
+    "leptons_after_filter": 509416,
+    "dark_photons_after_filter": 254081,
+    "mean_pt_filter": 168.9378,
+    "mean_pt_no_filter": 168.9363,
+    "mean_dr_filter": 0.0109,
+    "mean_dr_no_filter": 0.0109
+   },
+   "2024": {
+    "files": 120,
+    "events": 100000,
+    "events_pass_filter": 84373,
+    "filter_pass_fraction": 0.8437,
+    "leptons_after_filter": 337079,
+    "dark_photons_after_filter": 168056,
+    "mean_pt_filter": 168.9591,
+    "mean_pt_no_filter": 158.8609,
+    "mean_dr_filter": 0.0108,
+    "mean_dr_no_filter": 0.0133
+   },
+   "pt_shape_chi2": 75.2,
+   "pt_shape_ndf": 49,
+   "dr_shape_chi2": 15.9,
+   "dr_shape_ndf": 16
+  },
+  "2Mu2E_M200": {
+   "2018": {
+    "files": 51,
+    "events": 84245,
+    "events_pass_filter": 84195,
+    "filter_pass_fraction": 0.9994,
+    "leptons_after_filter": 336779,
+    "dark_photons_after_filter": 168390,
+    "mean_pt_filter": 43.9904,
+    "mean_pt_no_filter": 43.9882,
+    "mean_dr_filter": 0.0375,
+    "mean_dr_no_filter": 0.0375
+   },
+   "2024": {
+    "files": 120,
+    "events": 100000,
+    "events_pass_filter": 56746,
+    "filter_pass_fraction": 0.5675,
+    "leptons_after_filter": 226983,
+    "dark_photons_after_filter": 113492,
+    "mean_pt_filter": 44.0292,
+    "mean_pt_no_filter": 40.4528,
+    "mean_dr_filter": 0.0375,
+    "mean_dr_no_filter": 0.0576
+   },
+   "pt_shape_chi2": 16.4,
+   "pt_shape_ndf": 19,
+   "dr_shape_chi2": 10.2,
+   "dr_shape_ndf": 13
+  },
+  "2Mu2E_M500": {
+   "2018": {
+    "files": 47,
+    "events": 205180,
+    "events_pass_filter": 205120,
+    "filter_pass_fraction": 0.9997,
+    "leptons_after_filter": 820405,
+    "dark_photons_after_filter": 410215,
+    "mean_pt_filter": 106.7734,
+    "mean_pt_no_filter": 106.7703,
+    "mean_dr_filter": 0.017,
+    "mean_dr_no_filter": 0.017
+   },
+   "2024": {
+    "files": 120,
+    "events": 100000,
+    "events_pass_filter": 75223,
+    "filter_pass_fraction": 0.7522,
+    "leptons_after_filter": 300868,
+    "dark_photons_after_filter": 150434,
+    "mean_pt_filter": 106.6556,
+    "mean_pt_no_filter": 99.7968,
+    "mean_dr_filter": 0.017,
+    "mean_dr_no_filter": 0.0236
+   },
+   "pt_shape_chi2": 47.8,
+   "pt_shape_ndf": 37,
+   "dr_shape_chi2": 16.4,
+   "dr_shape_ndf": 14
+  },
+  "2Mu2E_M800": {
+   "2018": {
+    "files": 46,
+    "events": 177722,
+    "events_pass_filter": 177703,
+    "filter_pass_fraction": 0.9999,
+    "leptons_after_filter": 709942,
+    "dark_photons_after_filter": 354128,
+    "mean_pt_filter": 168.9032,
+    "mean_pt_no_filter": 168.9011,
+    "mean_dr_filter": 0.0112,
+    "mean_dr_no_filter": 0.0112
+   },
+   "2024": {
+    "files": 120,
+    "events": 100000,
+    "events_pass_filter": 81884,
+    "filter_pass_fraction": 0.8188,
+    "leptons_after_filter": 327155,
+    "dark_photons_after_filter": 163159,
+    "mean_pt_filter": 168.8229,
+    "mean_pt_no_filter": 158.5173,
+    "mean_dr_filter": 0.0112,
+    "mean_dr_no_filter": 0.015
+   },
+   "pt_shape_chi2": 48.3,
+   "pt_shape_ndf": 49,
+   "dr_shape_chi2": 12.3,
+   "dr_shape_ndf": 16
+  }
+ }
+}
