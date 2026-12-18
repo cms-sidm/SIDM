@@ -58,7 +58,8 @@ def binned(d, x, edges):
 counts = dict(lxy_edges_cm=LXY_EDGES, dr_edges=DR_EDGES, groups={})
 numbers = dict(samples=len(group_of), jobs=len(meta), events_common=sum(m["events_common"] for m in meta),
                events_dsa_count_differs=sum(m["events_dsa_count_differs"] for m in meta),
-               selection_differs_rows=sum(m["selection_differs"] for m in meta), groups={})
+               selection_differs_rows=sum(m["selection_differs"] for m in meta),
+               dsa_selected_not_close=sum(m.get("dsa_selected_not_close", 0) for m in meta), groups={})
 for g, d in acc.items():
     lxy = d["lxy"]
     dr = np.clip(d["dr_pf"], DR_EDGES[0], None)          # dR below 1e-4 goes into the first bin

@@ -73,7 +73,10 @@ def one(task):
     ours = f"{EOS}/{name}/{name}_2024_{job}_SIDMNANO.root"
     R = gv.load([ref], nseg_ceil6=True)
     G = gv.load([ours])
-    X = uproot.open(ref)["Events"].arrays(GEN)
+    X = uproot.open(ref)["Events"].arrays(GEN + ["event"])
+    # gv.load reads every event of the one file in file order; X must line up with R row by row
+    if len(X) != len(R) or not np.array_equal(ak.to_numpy(X.event), ak.to_numpy(R.event)):
+        raise RuntimeError(f"{name} {job}: generator table and reference table are not aligned")
     kR, kG = gv.keyrec(R), gv.keyrec(G)
     if len(np.unique(kR)) != len(kR) or len(np.unique(kG)) != len(kG):
         raise RuntimeError(f"{name} {job}: repeated event keys within one file")
@@ -110,7 +113,9 @@ def one(task):
                 cls=f(cls).astype(np.int8), pt=f(R.DSAMuon_pt).astype(np.float32), eta=f(R.DSAMuon_eta).astype(np.float32))
     meta = dict(name=name, group=group, job=job, events_ref=int(len(kR)), events_ours=int(len(kG)),
                 events_common=int(len(iR)), events_dsa_count_differs=int((~same_n).sum()),
-                selection_differs=int(ak.sum((dR_["sel"] != dG_["sel"]))))
+                selection_differs=int(ak.sum((dR_["sel"] != dG_["sel"]))),
+                # selected on both sides but with no DSA muon of the other side at the same (pT, eta, phi)
+                dsa_selected_not_close=int(ak.sum(dR_["sel"] & dG_["sel"] & ~close)))
     np.savez_compressed(out + ".tmp.npz", meta=np.array(meta, dtype=object), **rows)
     os.replace(out + ".tmp.npz", out)
     return out, f"{len(rows['keep_ref'])} DSA muons"

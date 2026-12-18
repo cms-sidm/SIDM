@@ -4,6 +4,7 @@
  "events_common": 96000,
  "events_dsa_count_differs": 0,
  "selection_differs_rows": 0,
+ "dsa_selected_not_close": 0,
  "groups": {
   "0.3cm": {
    "n": 78335,
