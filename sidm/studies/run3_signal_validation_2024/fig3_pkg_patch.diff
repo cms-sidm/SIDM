@@ -1,0 +1,47 @@
+diff -ru sidm/configs/run_periods.yaml sidm/configs/run_periods.yaml
+--- sidm/configs/run_periods.yaml	2026-11-24 15:24:04.000000000 -0600
++++ sidm/configs/run_periods.yaml	2026-12-14 16:42:15.760923467 -0600
+@@ -1,6 +1,18 @@
+ # config to store info on run periods
+ # lumi assumed to be in /pb
+ 
++# Placeholder Run 3 lumis so postprocess can scale MC; cutflow fractions do
++# not depend on them. Not real luminosities.
++'2022':
++  lumi: 1.0
++'2022EE':
++  lumi: 1.0
++'2023':
++  lumi: 1.0
++'2023BPix':
++  lumi: 1.0
++'2024':
++  lumi: 1.0
+ '2018':
+   lumi: 59830
+   golden_json: "Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt"
+diff -ru sidm/tools/sidm_processor.py sidm/tools/sidm_processor.py
+--- sidm/tools/sidm_processor.py	2026-11-24 15:24:04.000000000 -0600
++++ sidm/tools/sidm_processor.py	2026-12-14 16:42:15.763923402 -0600
+@@ -240,7 +240,11 @@
+                     # apply selections on matched_muons within the DSA muons and matched_dsa_muons within the PF muons
+                     # remove None entries from matched PF or DSA muons before applying cuts
+                     sel_objs["dsaMuons"]["good_matched_muons"] = nested_selection.apply_obj_cuts(sel_objs, ak.drop_none(sel_objs["dsaMuons"].matched_muons), "muons")
+-                    sel_objs["muons"]["good_matched_dsa_muons"] = nested_selection.apply_obj_cuts(sel_objs, ak.drop_none(sel_objs["muons"].matched_dsa_muons), "dsaMuons")
++                    # the PF -> DSA match (Muon_dsaMatch*) is absent in EXONanoAOD; no cut uses it
++                    if "dsaMatch1" in sel_objs["muons"].fields:
++                        sel_objs["muons"]["good_matched_dsa_muons"] = nested_selection.apply_obj_cuts(sel_objs, ak.drop_none(sel_objs["muons"].matched_dsa_muons), "dsaMuons")
++                    else:
++                        print("Warning: Muon_dsaMatch* not in this sample; muons.good_matched_dsa_muons not built")
+                     # Same list on the uncut DSA copy. dsaMuons loses the cross-cleaned muons a few
+                     # lines below, so this is the only place a histogram can still ask which PF muon
+                     # a discarded DSA track was matched against (sidm.definitions.hists.matched_dsa_seg).
+@@ -476,6 +480,8 @@
+         # these additional fields will be removed after clustering anyway
+         forms = {f: objs[collection][f] if f in objs[collection].fields else -1*shape for f in fields}
+         forms["part_type"] = objs[collection]["type"] if type_id is None else type_id*shape
++        if mass is None and "mass" not in objs[collection].fields:   # Run 3 nano has no Photon_mass
++            mass = 0.0
+         forms["mass"] = objs[collection]["mass"] if mass is None else mass*shape
+         if type_id == 8:
+             forms["trkNumPixelHits"] = 0*shape
