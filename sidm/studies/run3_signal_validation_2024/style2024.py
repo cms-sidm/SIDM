@@ -26,16 +26,18 @@ TEXT_WIDTH_IN = 6.3
 RLABEL_BOTH = "2018 (13 TeV), 2024 (13.6 TeV)"
 RLABEL_2024 = "2024 (13.6 TeV)"
 ECOL = {"2024": "#ff7f0e", "2018": "#000000"}
-ELS = {"2024": "-.", "2018": "-"}
+ELS = {"2024": "-", "2018": "--"}       # as run3_lj_eff_2024_vs_2018: 2018 dashed, 2024 solid
 # opaque legend backing; the mplhep style sets frameon=False, so framealpha alone does nothing
 LEG = dict(frameon=True, facecolor="white", edgecolor="none", framealpha=0.92)
 
 set_style = an_style.set_style
 
 
-def min_fs(width_in, pt=8.0):
-    """Smallest design font size that prints at `pt` when the figure is placed at the AN text width."""
-    return math.ceil(pt * width_in / TEXT_WIDTH_IN)
+def min_fs(width_in, pt=8.0, margin_in=0.5):
+    """Smallest design font size that prints at `pt` when the figure is placed at the AN text width. The
+    saved figure can come out up to `margin_in` wider than the design width (tight bounding box), which
+    would shrink it further at placement, so that margin is included."""
+    return math.ceil(pt * (width_in + margin_in) / TEXT_WIDTH_IN)
 
 
 def labels(axes, rlabel, every_panel=True, fontsize=None):
