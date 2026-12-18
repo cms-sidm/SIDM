@@ -181,5 +181,31 @@
    "lxy_origin_vs_genvtx_bin_0p1cm_differs": 4475
   }
  },
+ "groups_0p3_vs_3cm": {
+  "lxy": {
+   "kept_ref": {
+    "chi2": 7.5,
+    "bins": 8,
+    "p": 0.48
+   },
+   "kept_ours": {
+    "chi2": 8.2,
+    "bins": 8,
+    "p": 0.41
+   }
+  },
+  "dr": {
+   "kept_ref": {
+    "chi2": 82.4,
+    "bins": 10,
+    "p": 1.7e-13
+   },
+   "kept_ours": {
+    "chi2": 83.6,
+    "bins": 10,
+    "p": 9.9e-14
+   }
+  }
+ },
  "check_vs_short_lxy_report": "reproduced"
 }

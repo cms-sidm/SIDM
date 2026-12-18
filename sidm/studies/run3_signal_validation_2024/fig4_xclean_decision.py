@@ -5,9 +5,10 @@ AOD-level inputs (EXONanoAOD of the same chain jobs, segment count nDTSegments +
 
 Top: fraction of selected DSA muons kept by each side. Bottom: share of DSA muons with different decisions, by
 direction. The two decay-length groups are summed (per-group totals in fig4_numbers.json). Against Lxy their kept
-fractions agree bin by bin (chi2 7.0/8, bins with >= 200 muons in each group); against dR they do not (the 3 cm
-group keeps up to 2 points more at dR 0.01-0.05, chi2 82/10), so the dR panel's kept fractions are those of the
-sum, about half from each group. The disagreement shares are a paired comparison of the two sides on the same
+fractions agree bin by bin (binomial chi2 7.5 for 8 bins with >= 200 muons in each group, p = 0.48); against dR
+they do not (the 3 cm group keeps 0.7-2.4 points more in every bin from dR 0.001 to 0.4; 82.4 for 10 bins), so
+the dR panel's kept fractions are those of the sum, 48-51% from each group (fig4_numbers.json,
+groups_0p3_vs_3cm). The disagreement shares are a paired comparison of the two sides on the same
 muons; overall they are 0.19% (0.3 cm) and 0.22% (3 cm). The Lxy panel leaves out the 1.0% of DSA muons with no
 generated muon within dR < 0.3 (1,496, of which 49 = 3.3% have different decisions; fig4_numbers.json).
 Bins with fewer than MIN_N muons are not drawn in the top panels, fewer than MIN_N_DIFF in the bottom ones (a

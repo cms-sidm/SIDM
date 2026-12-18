@@ -5,6 +5,9 @@ Per bin of generated Lxy and of dR to the nearest PF muon, and per decay-length 
 n selected DSA muons, kept by each side, and the two kinds of disagreement. The totals are checked against the
 short_lxy report (requirement A table of short_lxy/README.md): 156,632 muons, 156,266 same decision, 145 removed by
 the reference and kept by ours, 221 the other way; a mismatch stops the script.
+Also: per axis, the binomial chi2 of the kept fractions of the 0.3 cm group against the 3 cm group (bins with at
+least 200 muons in each; the muons of one event are treated as independent, so positive correlations between
+them would lower it).
 
 usage: python -I fig4_counts.py ROWS_DIR JOBS OUT_DIR
 """
@@ -14,6 +17,7 @@ import os
 import sys
 
 import numpy as np
+from scipy.stats import chi2 as chi2_dist
 
 ROWS, JOBS, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 LXY_EDGES = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0]   # cm
@@ -76,6 +80,24 @@ for g, d in acc.items():
     t["dr_pf_side_differs_1e-3"] = int((np.abs(np.nan_to_num(d["dr_pf"] - d["dr_pf_ours"], nan=0.0)) > 1e-3).sum())
     t["lxy_origin_vs_genvtx_bin_0p1cm_differs"] = int(((d["lxy"] < 0.1) != (d["lxy0"] < 0.1)).sum())
     numbers["groups"][g] = t
+
+# Do the two decay-length groups keep the same fraction per bin? Binomial chi2 of the kept fractions, bins with
+# >= MIN_GROUP muons in each group, ndf = bins; the muons of one event are treated as independent.
+MIN_GROUP = 200
+numbers["groups_0p3_vs_3cm"] = {}
+for axis in ("lxy", "dr"):
+    numbers["groups_0p3_vs_3cm"][axis] = {}
+    for side in ("kept_ref", "kept_ours"):
+        b1, b2 = counts["groups"]["0.3cm"][axis], counts["groups"]["3cm"][axis]
+        terms = []
+        for x, y in zip(b1, b2):
+            if min(x["n"], y["n"]) < MIN_GROUP:
+                continue
+            f1, f2 = x[side] / x["n"], y[side] / y["n"]
+            var = f1 * (1 - f1) / x["n"] + f2 * (1 - f2) / y["n"]
+            terms.append((f1 - f2) ** 2 / var if var > 0 else 0.0)
+        numbers["groups_0p3_vs_3cm"][axis][side] = dict(chi2=round(float(sum(terms)), 1), bins=len(terms),
+                                                        p=float(f"{chi2_dist.sf(sum(terms), len(terms)):.2g}"))
 
 a = numbers["groups"]["all"]
 bad = {k: (a[k], v) for k, v in EXPECT.items() if a[k] != v}
