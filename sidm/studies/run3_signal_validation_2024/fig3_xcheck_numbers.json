@@ -6,7 +6,14 @@
    "chi2": 14.87,
    "ndf": 10,
    "p": 0.1368,
-   "mean_ratio": 0.987,
+   "scale": 0.971,
+   "scale_err": [
+    0.013,
+    0.014
+   ],
+   "scale_chi2": 10.4,
+   "scale_ndf": 9,
+   "scale_p": 0.319,
    "per_sample": [
     {
      "sample": "4Mu_200GeV_0p25GeV_0p01mm",
@@ -145,7 +152,14 @@
    "chi2": 14.81,
    "ndf": 5,
    "p": 0.0112,
-   "mean_ratio": 0.992,
+   "scale": 0.899,
+   "scale_err": [
+    0.027,
+    0.029
+   ],
+   "scale_chi2": 3.05,
+   "scale_ndf": 4,
+   "scale_p": 0.5501,
    "per_sample": [
     {
      "sample": "2Mu2E_500GeV_0p25GeV_0p004mm",

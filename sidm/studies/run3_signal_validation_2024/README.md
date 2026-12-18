@@ -36,7 +36,7 @@ The 2018 z spread therefore has the precision of 263 values: 3.19 +- 0.14 cm ove
 `count_distinct_vertices.py` also counts distinct (pT, eta, phi) of the two dark photons of each event and stops
 if a sample has fewer than its events; all 976,442 2018 and 600,000 2024 events are distinct. In x and y the
 two years differ as their beam spots do: means 285 and -166 um in 2024 against 108 and 417 um in 2018, widths 9.3
-against 4.7 um (`fig1_numbers.json`).
+against 4.6-4.7 um (`fig1_numbers.json`).
 
 ## Figure 2: lepton pT and dR within a dark photon, 2024 against 2018, with the 2018 generator filter
 
@@ -54,8 +54,7 @@ and four leptons) and between pT and dR of the same events. Ratio points are dra
 entries in both years.
 
 With the filter, 2024 against 2018 the mean lepton pT differs by -0.11 to +0.15% and the mean dR by -0.25 to
--0.01% over the six points, each within 1.6 times its bootstrap uncertainty (0.08-0.11% in pT, 0.15-0.20% in dR);
-all six dR shifts are negative.
+-0.01% over the six points, each within 1.6 times its bootstrap uncertainty (0.08-0.11% in pT, 0.15-0.20% in dR).
 Means are over the stored ranges, pT < 500 GeV and 0.001 < dR < 2. Outside them are at most 0.12% of the leptons
 (pT > 500 GeV, M = 800 GeV) and 0.41% of the dark photons (M = 800 GeV: pairs whose rounded eta and phi give
 dR < 0.001, most of them dR = 0), alike in both years.
@@ -92,31 +91,30 @@ in the figure. "Stored" is `Muon_trkNumPixelHits`, "valid" `Muon_numberOfValidPi
 | 150 cm | 24,000 | 1,169 → 920 | 0.787 | 791 → 699 | 0.884 |
 | 300 cm | 24,000 | 457 → 383 | 0.838 | 308 → 286 | 0.929 |
 
-Selection. The analysis at main 727bca88 with `fig3_pkg_patch.diff` (placeholder Run 3 luminosities, which no
-count depends on, and guards for two columns Run 3 NanoAOD lacks). It includes the MET filters of the base
-selection, which remove 1% of the 4mu samples at 0.3 cm and up to 11% at 30 cm, almost all through
-BadPFMuonDzFilter (from the cutflows of the condor outputs, not in the committed tables); both columns share
-that loss. The 2mu2e region requires `Electron_mvaFall17V2noIso_WPL`, which
-our ntuples carry and EXONanoAOD does not. The photon ID reads `Photon_vidNestedWPBitmap` with the 2018 bit
-positions; with the Run 3 positions the 2mu2e signal-region count of two 2Mu2E samples at 300 cm (EXONanoAOD
-inputs) goes from 65 to 64, and the effect at short decay lengths is not measured.
+Selection. The analysis at main 727bca88 with `fig3_pkg_patch.diff` (placeholder Run 3 luminosities, which no count
+depends on, and guards for two columns Run 3 NanoAOD lacks). It includes the MET filters of the base selection,
+whose loss both columns share. The 2mu2e region requires `Electron_mvaFall17V2noIso_WPL`, which our ntuples carry
+and EXONanoAOD does not (on EXONanoAOD the selection skips that cut with a warning). The photon ID reads
+`Photon_vidNestedWPBitmap` with the 2018 bit positions; with the Run 3 positions the 2mu2e signal-region count of
+two 2Mu2E samples at 300 cm (EXONanoAOD inputs) goes from 65 to 64, and the effect at short decay lengths is not
+measured.
 
 Checks. On the EXONanoAOD inputs of the selection check of the MiniAOD-ntuple study
 (`sidm/studies/run3_miniaod_ntuples/probes/selection_inputs_run3`, branch `run3-miniaod-ntuples` of
 murtaza-safdari/SIDM), the same scripts reproduce its counts exactly (8 samples, 4mu 611 → 382 and 2mu2e 71 → 62;
-its lifetime scan of 15 samples), in the condor and the login-node environment (`fig3_xcheck_2024.txt`). Our
-ntuples have no same-event reference. Against that lifetime scan (different events, stored column;
-`fig3_xcheck_compare.py`, `fig3_xcheck_numbers.json`) the signal-region efficiencies give chi2 14.9 for 10 4Mu
-samples (p = 0.14) and 14.8 for 5 2Mu2E samples (p = 0.011), mean per-sample ratios 0.99; 11.5 of the 2Mu2E chi2
-comes from one sample (below). The valid-column count never exceeds the stored one in the plotted regions; the cut
-drops lepton jets before the leading pair is chosen, so nesting is checked on counts only (in the 2mu2e region on
-4Mu samples, not drawn, the count rises in 6 samples, by 7 events in all).
+its lifetime scan of 15 samples), in the condor and the login-node environment (`fig3_xcheck_2024.txt`). Against
+that lifetime scan (different events, stored column; `fig3_xcheck_compare.py`, `fig3_xcheck_numbers.json`), our
+signal-region efficiency is 0.97 +- 0.01 times the scan's in 4mu (10 samples, chi2 10.4 for 9 about that scale) and
+0.90 +- 0.03 times in 2mu2e (5 samples, chi2 3.1 for 4), where only our ntuples apply the electron ID. The
+valid-column count never exceeds the stored one in the plotted regions; the cut drops lepton jets before the
+leading pair is chosen, so nesting is checked on counts only (in the 2mu2e region on 4Mu samples, not drawn, the
+count rises in 6 samples, by 7 events in all).
 
 Open, not tested:
 - At fixed decay length the kept fraction falls with M (4mu at 30 cm: 0.61 at 200 GeV to 0.52 at 1000 GeV;
   2mu2e: 0.80 to 0.74).
-- At M = 500 GeV, m_Zd = 0.25 GeV, 30 cm, our 2mu2e efficiency is 11% below that of the EXONanoAOD lifetime
-  scan (1998 of 10,000 against 902 of 4,000, 3.4 sigma).
+- Our ntuples have not been compared with the EXONanoAOD the same jobs wrote (same events), which would show
+  whether the 4mu scale of 0.97 comes from the ntuples or from the two productions.
 - Prompt muons crossing the pixel-barrel sector with lost layers have fewer pixel hits and can pass the
   requirement. That would let prompt decays through, more often in 2mu2e (one muon-type lepton jet) than in 4mu
   (two), as the counts kept at 0.3 cm (13 of 428 against 4 of 7,686) would fit; the events kept have not been
@@ -139,9 +137,9 @@ no generated muon within dR < 0.3; 49 of them (3.3%) have different decisions.
 
 The two decay-length groups are summed. Against Lxy their kept fractions agree (binomial chi2 7.5 for 8 bins, p =
 0.48, AOD-level side; 8.2 with the rebuilt inputs); against dR they do not (82.4 for 10 bins; 83.6): the 3 cm group
-keeps 0.7-2.4 points more in every bin from dR 0.001 to 0.4, so the dR panel shows the sum, to which each group
-gives 49-52% of the muons in those bins. The chi2 treats the muons of one event as independent (`groups_0p3_vs_3cm`
-in `fig4_numbers.json`).
+keeps 0.7-2.4 points more (AOD-level side; 0.7-3.0 rebuilt) in every bin from dR 0.001 to 0.4, so the dR panel
+shows the sum, to which each group gives 49-52% of the muons in those bins. The chi2 treats the muons of one event
+as independent (`groups_0p3_vs_3cm` in `fig4_numbers.json`).
 
 ## Figure 5: trigger efficiency over the 2024 grid
 
@@ -196,6 +194,8 @@ python -I an_v3/fig_ctau_pull_2024.py <run3_signal_validation/v2_census/results/
 python -I an_v3/make_fig_an.py <outdir> an_v3/inputs <counts_2018.csv.gz> --ratio
 ```
 
-`an_v3/inputs/` holds the 2024 and 2018 LJ tables of `make_fig_an.py`. The 2018 denominators,
+`an_v3/inputs/` holds the 2024 and 2018 LJ tables of `make_fig_an.py`, made from condor histograms of the
+vertexChi2 LJ-efficiency study with additions (muon content of the LJs, generator filter, the 2024 grid) that are
+on a branch of the LPC copy and not on GitHub. The 2018 denominators,
 `<counts_2018.csv.gz>`, are `sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz` of the vertexChi2 study (PR 91,
 commit e6b37ee0).

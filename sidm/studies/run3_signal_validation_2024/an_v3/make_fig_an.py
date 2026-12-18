@@ -23,8 +23,10 @@ the unfiltered ones.
 
 Inputs. TABLES_DIR (an_v3/inputs/): counts_2024_genfilt.csv.gz (dark photons per sample, selection and Lxy bin),
 lj_muons_2024_genfilt.csv.gz and lj_muons_2018.csv.gz (matched muon-type LJs per sample, Lxy bin and number of PF
-and DSA muons), written on 2026-12-15 by the table step of the vertexChi2 LJ-efficiency study
-(lj_vtx_eff_tables.py, PR 91) run on the 2024 samples and on the 2018 v10 samples. COUNTS_2018, the 2018
+and DSA muons), written on 2026-12-15 from condor histograms of the vertexChi2 LJ-efficiency study (PR 91) run on
+the 2024 samples and on the 2018 v10 samples. The muon-content histograms, the generator-filter selection and the
+2024 configuration of that run are on a branch of the LPC copy, not on GitHub; the tables are committed here so
+the figures redraw from them. COUNTS_2018, the 2018
 denominators: the file
 sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz of the vertexChi2 study (PR 91, commit e6b37ee0; for example
 `git show e6b37ee0:sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz > counts_2018.csv.gz`). The 2018

@@ -6,18 +6,17 @@ and with Muon_numberOfValidPixelHits in its place.
 Rows: the 4mu signal region on the 4Mu samples, the 2mu2e signal region on the 2Mu2E samples. Left: efficiency =
 events in the signal region / events read, per M, the three m(Zd) of an M and decay length summed. The x value is
 the decay-length class of the samples (ctau x labframe_factor of sidm/configs/signal_grid.yaml rounded to 0.3, 3,
-30, 150, 300 cm; the nominal values of a class differ from it by at most 4%). Right: the ratio of the filled-column
+30, 150, 300 cm; the nominal values of a class differ from it by at most 4%). Right: the ratio of the valid-column
 to the stored-column signal-region counts, drawn where the stored count is >= 20. The script stops if that ratio
 exceeds 1 for any sample (a count check: the cut drops lepton jets before the leading pair is chosen, so an event
-can in principle enter the filled-column region; no plotted sample shows it, while in the 2mu2e region on 4Mu
+can in principle enter the valid-column region; no plotted sample shows it, while in the 2mu2e region on 4Mu
 samples, which is not drawn, the count rises in 6 samples, by 7 events in all). Clopper-Pearson 68% intervals; a cell with no event is drawn as
 a downward triangle at its one-sided 68% CL upper limit, with no line through it.
 
 The selection is the analysis's at the commit of the package used (main 727bca88 with fig3_pkg_patch.diff: placeholder
 Run 3 luminosities, which no count depends on, and two guards for columns that Run 3 NanoAOD lacks). It includes
-the MET filters of the base selection, which remove 1% of the 4mu samples at 0.3 cm and up to 11% at 30 cm, almost
-all through BadPFMuonDzFilter (cutflows of the condor outputs); the 2mu2e signal region requires Electron_mvaFall17V2noIso_WPL, which our ntuples
-carry; the photon ID reads Photon_vidNestedWPBitmap with the 2018 bit positions. Events read: 2,000 per sample
+the MET filters of the base selection, whose loss both columns share; the 2mu2e signal region requires
+Electron_mvaFall17V2noIso_WPL, which our ntuples carry and EXONanoAOD does not (there the cut is skipped); the photon ID reads Photon_vidNestedWPBitmap with the 2018 bit positions. Events read: 2,000 per sample
 (500 per file), 10,000 for the 30 cm samples (their first 20 of 120 files).
 
 usage: python fig3_draw.py POINTS CSV OUTDIR NUMBERS_JSON
@@ -43,8 +42,9 @@ both environments.
 Cross-check (EXONanoAOD lists of the selection check of the MiniAOD-ntuple study, NSEG=1): fig3_run.sh on the eight samples of
 frozen_test/out_of_sample/oos_follow_{1,2}.txt and fig3_submit.sh on probes/selection_inputs_run3/lifetime_scan_files.txt
 of run3_miniaod_ntuples (branch run3-miniaod-ntuples of murtaza-safdari/SIDM), then fig3_summarise.py --ref fig3_xcheck_ref_summary.txt fig3_xcheck_ref_lifetime_summary.txt
-(fig3_xcheck_2024.txt): every count of that check is reproduced, so the scripts and both environments are checked;
-the yields of our ntuples themselves have no same-event reference."""
+(fig3_xcheck_2024.txt): every count of that check is reproduced, so the scripts and both environments are checked.
+fig3_xcheck_compare.py compares our yields with that lifetime scan (different events); a same-event comparison with
+the EXONanoAOD the same jobs wrote was not run."""
 import collections
 import csv
 import json
@@ -112,7 +112,7 @@ for s, p in pts.items():
         S[key]["valid"] += yv[sr]
         S[key]["samples"] += 1
 if not_subset:
-    raise SystemExit(f"filled-column signal-region count above the stored one for {not_subset}: the ratio is not binomial")
+    raise SystemExit(f"valid-column signal-region count above the stored one for {not_subset}: the ratio is not binomial")
 
 st.set_style()
 W, H = 13.0, 11.0
