@@ -120,7 +120,7 @@ Open, not tested:
 cut `all` with the columns rebuilt from MiniAOD tracks (the SIDMNano ntuple) and with the AOD-level columns of
 the EXONanoAOD the same job wrote (segment count N_DT + ceil(N_CSC hits / 6)), joined job by job. Step 1 imports
 `frozen_test/tools/g_vs_ref.py` of the MiniAOD-ntuple study (`sidm/studies/run3_miniaod_ntuples/`, branch
-`lpcagent/miniaod-shortlxy` at a3a2f388), which this branch does not carry.
+`run3-miniaod-ntuples` of the fork at 06a844dc), which this branch does not carry.
 
 The two decay-length groups are summed. Against Lxy their kept fractions agree (binomial chi2 7.5 for 8 bins,
 p = 0.48); against dR they do not (82.4 for 10 bins; the 3 cm group keeps 0.7-2.4 points more in every bin from
@@ -152,7 +152,7 @@ python -I fig2_kinematics_2024_vs_2018.py inputs/gen_2024_vs_2018.npz figures
 python -I fig3_summarise.py $W/condor_mini/unpacked/out fig3_yields_2024.csv
 python -I fig3_draw.py fig3_points_2024.txt fig3_yields_2024.csv figures fig3_numbers.json
 
-# Figure 4 (T = sidm/studies/run3_miniaod_ntuples of branch lpcagent/miniaod-shortlxy)
+# Figure 4 (T = sidm/studies/run3_miniaod_ntuples of the fork's branch run3-miniaod-ntuples)
 python -I fig4_xclean_rows.py $T/frozen_test/tools out $T/short_lxy/jobs_2024.txt 6
 python -I fig4_counts.py out/rows $T/short_lxy/jobs_2024.txt .
 python -I fig4_xclean_decision.py fig4_counts.json figures
@@ -169,5 +169,6 @@ Builders of the 2024 figures already in AN v3, copied from the AN update of 2026
 `fig_ctau_pull_2024.py` (proper-decay-length pulls; input `run3_signal_validation/v2_census/results/ctau_v2.csv`),
 `make_fig_an.py --ratio` (LJ efficiency and muon content against 2018), `maps_2024_numbers.py` (the map numbers of
 App. A.6.4). Their inputs are on branch `run3-signal-validation` of the fork. Usage:
-`python fig_ctau_pull_2024.py <ctau_v2.csv> <outdir>`; `python make_fig_an.py <outdir> <run3_tables dir> --ratio`
-(the 2018 tables are read with `git show` from commit e6b37ee0 of the checkout that holds the script).
+`python fig_ctau_pull_2024.py <ctau_v2.csv> <outdir>`; `python make_fig_an.py <outdir> <run3_tables dir>
+<counts_2018.csv.gz> --ratio`, where the 2018 table is `sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz` of the
+vertexChi2 study (PR 91, commit e6b37ee0).

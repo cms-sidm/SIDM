@@ -22,17 +22,15 @@ Generator filter: the 2018 samples hold only events whose four dark-photon lepto
 the unfiltered ones.
 
 Inputs (TABLES_DIR, the run3_tables of the LPC run of 2026-12-15): counts_2024_genfilt.csv.gz,
-handoff_2024_genfilt.csv.gz and handoff_2018.csv.gz;
-the 2018 denominators from sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz at e6b37ee0. The 2018
+handoff_2024_genfilt.csv.gz and handoff_2018.csv.gz. COUNTS_2018, the 2018 denominators: the file
+sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz of the vertexChi2 study (PR 91, commit e6b37ee0; for example
+`git show e6b37ee0:sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz > counts_2018.csv.gz`). The 2018
 two-muon numerators of handoff_2018 equal that table's n_lj in every (sample, Lxy) cell.
 
-    python make_fig_an.py OUTDIR TABLES_DIR [--ratio]     # --ratio adds the 2024 / 2018 lower panels
-The 2018 inputs are read with git show from commit e6b37ee0 of the checkout that holds this file.
+    python make_fig_an.py OUTDIR TABLES_DIR COUNTS_2018 [--ratio]     # --ratio adds the 2024 / 2018 lower panels
 """
 import os
-import subprocess
 import sys
-import types
 
 import matplotlib
 matplotlib.use("Agg")
@@ -43,12 +41,8 @@ import pandas as pd
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 from scipy.stats import beta
 
-TAB = sys.argv[2]
-REPO = subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), "rev-parse", "--show-toplevel"],
-                      capture_output=True, text=True, check=True).stdout.strip()
-STUDY = "sidm/studies/vertexChi2/lj_vtx_eff/"
-OUT = sys.argv[1]
-RATIO = "--ratio" in sys.argv[3:]
+OUT, TAB, COUNTS_2018 = sys.argv[1:4]
+RATIO = "--ratio" in sys.argv[4:]
 os.makedirs(OUT, exist_ok=True)
 MIN_N = 100
 MIN_FRAC = 0.02  # ratio panel of figure 2: drawn where the fraction is at least this in both years
@@ -58,16 +52,9 @@ KEY = [((200.0, 0.25), "#56B4E9", "o"), ((1000.0, 5.0), "#D55E00", "D"),
        ((1000.0, 0.25), "#0072B2", "v")]  # highest and lowest LJ efficiency of the grid, and (1000, 5) between
 RLABEL = "2018 (13 TeV), 2024 (13.6 TeV)"
 FILTER = r"Both years: all four leptons $p_T$ > 4 GeV, $|\eta|$ < 2.4"
-
-
-def git_bytes(commit, path):
-    return subprocess.run(["git", "-C", REPO, "show", f"{commit}:{path}"], capture_output=True,
-                          check=True).stdout
-
-
-common = types.ModuleType("lj_vtx_eff_common")
-exec(git_bytes("e6b37ee0", STUDY + "lj_vtx_eff_common.py").decode(), common.__dict__)
-LXY = common.LXY_BINS[:8]
+# generated-Lxy bins [cm] of the 2018 tables: LXY_BINS of sidm/studies/vertexChi2/lj_vtx_eff/lj_vtx_eff_common.py
+# (PR 91, commit e6b37ee0), first eight
+LXY = ["[0, 0.1)", "[0.1, 0.3)", "[0.3, 1)", "[1, 3)", "[3, 10)", "[10, 30)", "[30, 100)", "[100, 300)"]
 
 
 def nmu(s):
@@ -75,15 +62,8 @@ def nmu(s):
 
 
 def counts(year):
-    if year == 2018:
-        path = os.path.join(OUT, "_counts_2018_e6b37ee0.csv.gz")
-        with open(path, "wb") as f:
-            f.write(git_bytes("e6b37ee0", STUDY + "counts.csv.gz"))
-    else:
-        path = os.path.join(TAB, f"counts_2024{TAG[2024]}.csv.gz")
+    path = COUNTS_2018 if year == 2018 else os.path.join(TAB, f"counts_2024{TAG[2024]}.csv.gz")
     t = pd.read_csv(path, dtype={"in_acc": str})
-    if year == 2018:
-        os.remove(path)
     t = t[t.selection == SEL[year]]
     assert len(t), (year, SEL[year])
     return t[(t.in_acc == "1") & (t.m_med_GeV >= 200)]
