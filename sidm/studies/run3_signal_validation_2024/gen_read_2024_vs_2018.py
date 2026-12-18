@@ -22,8 +22,9 @@ The leptons of the kinematics are the two direct daughters of each dark photon (
 final-state radiation, as in run3_signal_validation.analyze().
 
 Statistical uncertainties: every event fills two dark photons and four leptons, whose values are correlated
-(the two dark photons of an event have nearly equal pT), so per-entry Poisson errors are too small. The filter-
-passing pT and dR histograms are therefore also stored as NBOOT event-level bootstrap replicas (each event
+(the two dark photons of an event have nearly equal pT), so the bins of a histogram, and the pT and dR
+histograms of the same events, are correlated. The filter-passing pT and dR histograms are therefore also
+stored as NBOOT event-level bootstrap replicas (each event
 weighted by an independent Poisson(1) draw, seeded per file from its URL), at the binning the figure draws
 (every 10th storage edge).
 

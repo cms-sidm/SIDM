@@ -56,13 +56,13 @@ def main():
                          z_std_cm_distinct_vertices=round(float(u[:, 2].std()), 4),
                          # standard error of a standard deviation estimated from n values, sigma / sqrt(2 (n - 1))
                          z_std_stat_error_cm=round(float(u[:, 2].std() / np.sqrt(2 * (len(u) - 1))), 4))
-    with open(out, "w") as f:
-        json.dump(res, f, indent=1)
     print(json.dumps(res, indent=1))
     repeated = [k for k, r in res.items() if "distinct_generated_events" in r
                 and r["distinct_generated_events"] < r["events"]]
-    if repeated:
+    if repeated:                                       # no json for the figure to read
         raise SystemExit(f"generated events repeat in {repeated}")
+    with open(out, "w") as f:
+        json.dump(res, f, indent=1)
 
 
 if __name__ == "__main__":

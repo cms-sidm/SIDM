@@ -4,12 +4,17 @@ filter applied to the events of both years (the 2018 production applied it at ge
 Input: the npz of gen_read_2024_vs_2018.py. Three points, m(Zd) = 1.2 GeV and M = 200, 500, 800 GeV at
 30 cm mean transverse decay length in the lab; one column per final state. Each distribution is normalised
 to unit area; the ratio panel is 2024 / 2018 in bins with at least MIN_COUNT entries in each year.
-Statistical uncertainties come from the event-level bootstrap replicas of the npz (an event fills two dark
-photons and four leptons with correlated values, so per-entry Poisson errors would be too small): the ratio's
-error bar is the standard deviation of the replica ratios. The shape chi2 sums, over the drawn bins (MIN_COUNT
-in both years, centre inside the x range), (f24 - f18)^2 / var(f24 - f18), f the unit-area fractions and the
-variance taken over the replicas; bin-to-bin correlations are neglected. The numbers a caption needs (events,
-filter pass fractions, means, chi2) go to fig2_numbers.json, beside this builder.
+Statistical uncertainties come from the event-level bootstrap replicas of the npz: the ratio's error bar is the
+standard deviation of the replica ratios. At this binning the per-bin errors come out as per-entry multinomial
+errors; the replicas matter for the correlations, between bins (an event fills two dark photons and four leptons)
+and between pT and dR of the same events. The shape chi2 sums, over the drawn bins (MIN_COUNT in both years, centre
+inside the x range), (f24 - f18)^2 / var(f24 - f18), f the unit-area fractions and the variance taken over the
+replicas. Each term has expectation 1 under equal shapes (the replica variance includes the unit-area
+constraint), so ndf is the number of bins. shape_p is the chi2 probability for ndf; shape_p_corr takes the bin
+correlations of the replicas into account by scaling the chi2 to its mean and variance under equal shapes
+(Satterthwaite), and is the one to quote. The sum over the twelve comparisons includes the pT-dR correlations of
+the same sample. The numbers a caption needs (events, filter pass fractions, means, chi2) go to
+fig2_numbers.json, beside this builder.
 
 Usage: python -I fig2_kinematics_2024_vs_2018.py <gen_2024_vs_2018.npz> <outdir>
 """
@@ -52,6 +57,28 @@ def rebin(h, merge):
 def sig(x, n):
     """x rounded to n significant figures, as a plain float."""
     return float(f"{float(x):.{n}g}")
+
+
+def rho2_sum(a, b=None):
+    """Sum of the squared correlations, over the replicas (rows), between the columns of a and of b, or of a with
+    itself without the diagonal; each r^2 less its sampling bias (1 - r^2)^2 / (N - 1)."""
+    n = a.shape[0]
+    za = (a - a.mean(axis=0)) / a.std(axis=0)
+    zb = za if b is None else (b - b.mean(axis=0)) / b.std(axis=0)
+    r = za.T @ zb / n
+    r2 = r ** 2 - (1 - r ** 2) ** 2 / (n - 1)
+    if b is None:
+        np.fill_diagonal(r2, 0.0)
+    return float(r2.sum())
+
+
+def scaled_sf(x, mean, half_var):
+    """P(X > x) for X = a * chi2(nu) with mean `mean` and variance 2 * half_var (Satterthwaite)."""
+    a = half_var / mean
+    return float(chi2_dist.sf(x / a, mean ** 2 / half_var))
+
+
+DBOOT = {}
 
 
 def plain(v, _):
@@ -119,12 +146,18 @@ for q, cfg in QUANT.items():
             if off.any():
                 print(f"WARNING {q} {chan} M={m}: {int(off.sum())} ratio points leave the panel", flush=True)
             # shape chi2 over the drawn bins, variance of the fraction difference from the replicas
-            var = np.var(fboot["2024"] - fboot["2018"], axis=0)
+            dboot = fboot["2024"] - fboot["2018"]
+            var = np.var(dboot, axis=0)
             chi2 = float(np.sum((frac["2024"][ok] - frac["2018"][ok]) ** 2 / var[ok]))
+            nb = int(ok.sum())
+            DBOOT[(chan, m, q)] = (chi2, dboot[:, ok])
+            s_off = rho2_sum(dboot[:, ok])
             pt = numbers["points"][f"{chan}_M{m}"]
             pt[f"{q}_shape_chi2"] = round(chi2, 1)
-            pt[f"{q}_shape_ndf"] = int(ok.sum()) - 1
-            pt[f"{q}_shape_p"] = float(f"{chi2_dist.sf(chi2, int(ok.sum()) - 1):.2g}")
+            pt[f"{q}_shape_ndf"] = nb
+            pt[f"{q}_shape_p"] = sig(chi2_dist.sf(chi2, nb), 2)
+            pt[f"{q}_shape_p_corr"] = sig(scaled_sf(chi2, nb, nb + s_off), 2)
+            pt[f"{q}_shape_offdiag_rho2"] = sig(s_off, 2)
             pt[f"{q}_max_abs_ratio_dev_drawn"] = round(float(np.max(np.abs(r[ok] - 1))), 3)
             pt[f"{q}_ratio_err_over_poisson"] = round(float(np.median(
                 err[ok] / (r[ok] * np.sqrt(1.0 / raw["2024"][ok] + 1.0 / raw["2018"][ok])))), 2)
@@ -153,6 +186,15 @@ for q, cfg in QUANT.items():
     S.labels(axs[0], S.RLABEL_BOTH, every_panel=False)
     S.save(fig, OUT, cfg["name"])
     plt.close(fig)
+
+# the twelve comparisons together: independent samples, but pT and dR of one sample share events
+tot_chi2 = sum(c for c, _ in DBOOT.values())
+tot_n = sum(d.shape[1] for _, d in DBOOT.values())
+half_var = tot_n + sum(rho2_sum(d) for _, d in DBOOT.values()) \
+    + 2 * sum(rho2_sum(DBOOT[(chan, m, "pt")][1], DBOOT[(chan, m, "dr")][1]) for chan in CHANNELS for m in MASSES)
+numbers["all_twelve"] = dict(shape_chi2=round(tot_chi2, 1), bins=tot_n, shape_p=sig(chi2_dist.sf(tot_chi2, tot_n), 2),
+                             shape_p_corr=sig(scaled_sf(tot_chi2, tot_n, half_var), 2),
+                             chi2_sd_under_equal_shapes=sig(np.sqrt(2 * half_var), 3))
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig2_numbers.json"), "w") as f:   # beside the builder
     json.dump(numbers, f, indent=1)
