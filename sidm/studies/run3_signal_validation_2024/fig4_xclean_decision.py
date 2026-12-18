@@ -68,13 +68,13 @@ for col, (var, edges, xlab) in enumerate((("lxy", C["lxy_edges_cm"], r"generated
     e = np.array(edges); x = np.sqrt(e[:-1] * e[1:]); xerr = (x - e[:-1], e[1:] - x)
     rows = rows_all[var]
     top, bot = axes[0, col], axes[1, col]
-    for key, col_, mk, lab in (("kept_ref", COL_REF, "o", "hit-based (EXONanoAOD)"),
+    for key, col_, mk, lab in (("kept_ref", COL_REF, "o", "AOD-level inputs (EXONanoAOD)"),
                                ("kept_ours", COL_OURS, "s", "rebuilt from MiniAOD tracks")):
         ok, f, el, eh = series(rows, key, MIN_N)
         top.errorbar(x[ok], f[ok], xerr=(xerr[0][ok], xerr[1][ok]), yerr=(el[ok], eh[ok]), fmt=mk, color=col_,
                      mfc="none" if key == "kept_ref" else col_, ms=9 if key == "kept_ref" else 6, lw=1.8, label=lab)
     for key, col_, mk, lab in (("refkept_oursrem", COL_OURS, "v", "removed by rebuilt only"),
-                               ("refrem_ourskept", COL_REF, "^", "removed by hit-based only")):
+                               ("refrem_ourskept", COL_REF, "^", "removed by AOD-level only")):
         ok, f, el, eh = series(rows, key, MIN_N_DIFF)
         bot.errorbar(x[ok], 100 * f[ok], xerr=(xerr[0][ok], xerr[1][ok]), yerr=(100 * el[ok], 100 * eh[ok]), fmt=mk,
                      color=col_, ms=8, lw=1.8, label=lab)
@@ -92,7 +92,7 @@ for col, (var, edges, xlab) in enumerate((("lxy", C["lxy_edges_cm"], r"generated
     bot.xaxis.set_major_formatter(FuncFormatter(plain))
 axes[0, 0].set_ylabel("Fraction of DSA muons kept")
 axes[1, 0].set_ylabel("Different\ndecision [%]")
-axes[0, 0].legend(loc="upper left", fontsize=FS, title=r"2024 signal, 48 points, $\langle L_{xy}\rangle$ = 0.3 and 3 cm", title_fontsize=FS,
+axes[0, 0].legend(loc="upper left", fontsize=FS, title="2024 signal, 48 samples\n" + r"$\langle L_{xy}\rangle$ = 0.3 and 3 cm", title_fontsize=FS,
                   **S.LEG)
 axes[1, 1].legend(loc="upper left", fontsize=FS, **S.LEG)
 S.labels(axes[0], S.RLABEL_2024, every_panel=False)

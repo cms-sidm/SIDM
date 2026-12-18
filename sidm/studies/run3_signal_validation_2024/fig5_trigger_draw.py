@@ -74,19 +74,19 @@ def main():
             ax.xaxis.set_minor_locator(LogLocator(subs=np.arange(2, 10)))
             ax.xaxis.set_minor_formatter(NullFormatter())
             # 4mu efficiencies fill the upper half, 2mu2e ones the lower: the tag goes where the panel is empty
-            ax.text(0.04, 0.04 if row == 0 else 0.95, f"{chan_tex}, $m_{{Z_d}}$ = {mdp:g} GeV",
+            ax.text(0.04, 0.04 if row == 0 else 0.95, f"{chan_tex}, $m(Z_d)$ = {mdp:g} GeV",
                     transform=ax.transAxes, ha="left", va="bottom" if row == 0 else "top", fontsize=fs)
             if row == 1 and col == 1:   # one label under the middle column: the three x axes are the same
-                ax.set_xlabel(r"nominal mean lab $L_{xy}$ of $Z_d$  [cm]")
+                ax.set_xlabel(r"nominal $\langle L_{xy}\rangle$ of $Z_d$  [cm]")
             if col == 0:
                 ax.set_ylabel("Trigger efficiency  [%]")
     hm = [Line2D([], [], color=c, marker="o", ls="-", ms=8, lw=1.8, label=f"{m} GeV") for m, c in MBS_COL.items()]
     hd = [Line2D([], [], color="0.3", marker="o", ls="-", ms=8, lw=1.8, label="all generated"),
           Line2D([], [], color="0.3", marker="o", mfc="white", ls="--", ms=8, mew=1.8, lw=1.8,
-                 label="2018 gen. filter")]
+                 label="pass 2018 gen. filter")]
     # legends where the panels are empty: under the tag of the 2mu2e, 5 GeV panel (efficiencies there stay
     # below 46%), and in the lower band of the 4mu, 5 GeV panel (above 43%), over its tag
-    axes[1, 2].legend(handles=hm, title="M, 2024", loc="upper right", bbox_to_anchor=(1.0, 0.86),
+    axes[1, 2].legend(handles=hm, title="M", loc="upper right", bbox_to_anchor=(1.0, 0.86),
                       ncol=2, fontsize=fs, title_fontsize=fs, columnspacing=1.0, handlelength=1.6, **st.LEG)
     axes[0, 2].legend(handles=hd, title="events", loc="lower left", bbox_to_anchor=(0.0, 0.11), fontsize=fs,
                       title_fontsize=fs, handlelength=1.6, **st.LEG)

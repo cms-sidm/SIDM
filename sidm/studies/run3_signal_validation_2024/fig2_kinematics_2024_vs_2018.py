@@ -42,11 +42,16 @@ QUANT = {"pt": dict(merge=10, xlabel=r"lepton $p_T$  [GeV]", xlim=(0, 400), logx
                     filter_xy=(0.03, 0.02, "left", "bottom")),
          "dr": dict(merge=10, xlabel=r"$\Delta R(\ell\ell)$ per dark photon", xlim=(2e-3, 0.5),
                     logx=True, logy=False, ylabel="Fraction of dark photons", name="fig2b_pair_dr_2024_vs_2018",
-                    filter_xy=(0.97, 0.66, "right", "top"))}
+                    filter_xy=(0.945, 0.66, "right", "top"))}
 
 
 def rebin(h, merge):
     return h[: (len(h) // merge) * merge].reshape(-1, merge).sum(axis=1)
+
+
+def sig(x, n):
+    """x rounded to n significant figures, as a plain float."""
+    return float(f"{float(x):.{n}g}")
 
 
 def plain(v, _):
@@ -63,13 +68,28 @@ for chan in CHANNELS:
             d[y] = dict(files=int(H[f"{k}_nfiles"]), events=n, events_pass_filter=npass,
                         filter_pass_fraction=round(npass / n, 4),
                         leptons_after_filter=int(H[f"{k}_pt_pass"].sum()),
-                        dark_photons_after_filter=int(H[f"{k}_dr_pass"].sum()))
+                        dark_photons_after_filter=int(H[f"{k}_dr_pass"].sum()),
+                        # outside the stored range: leptons with pT > 500 GeV; dark photons with dR outside
+                        # 0.001-2, which are pairs whose eta and phi, stored with 8-bit mantissas, give dR < 0.001
+                        leptons_outside_range_frac=sig(1 - H[f"{k}_pt_pass"].sum() / (4 * npass), 2),
+                        dark_photons_outside_range_frac=sig(1 - H[f"{k}_dr_pass"].sum() / (2 * npass), 2))
             # means from the storage bins (1 GeV in pT, 100 per decade in dR), with and without the filter
             for q, ctr in (("pt", 0.5 * (H["pt_edges"][:-1] + H["pt_edges"][1:])),
                            ("dr", np.sqrt(H["dr_edges"][:-1] * H["dr_edges"][1:]))):
                 for sel in ("pass", "all"):
                     h = H[f"{k}_{q}_{sel}"]
-                    d[y][f"mean_{q}_{'filter' if sel == 'pass' else 'no_filter'}"] = round(float((h * ctr).sum() / h.sum()), 4)
+                    d[y][f"mean_{q}_{'filter' if sel == 'pass' else 'no_filter'}"] = sig((h * ctr).sum() / h.sum(), 6)
+        # 2024 against 2018 in percent; after the filter with the spread of the event-level bootstrap replicas
+        for q in ("pt", "dr"):
+            be = H[f"{q}_edges"][::10]
+            bc = np.sqrt(be[:-1] * be[1:]) if q == "dr" else 0.5 * (be[:-1] + be[1:])
+            mb = {}
+            for y in ("2018", "2024"):
+                b = H[f"{y}_{chan}_{m}_{q}_pass_boot"].astype(float)
+                mb[y] = (b * bc[: b.shape[1]]).sum(axis=1) / b.sum(axis=1)
+            for tag in ("filter", "no_filter"):
+                d[f"{q}_mean_shift_{tag}_pct"] = sig(100 * (d["2024"][f"mean_{q}_{tag}"] / d["2018"][f"mean_{q}_{tag}"] - 1), 3)
+            d[f"{q}_mean_shift_filter_pct_err"] = sig(100 * np.std(mb["2024"] / mb["2018"]), 2)
         numbers["points"][f"{chan}_M{m}"] = d
 
 S.set_style()
@@ -121,13 +141,13 @@ for q, cfg in QUANT.items():
             rx.xaxis.set_minor_formatter(NullFormatter())
         if cfg["logy"]:
             ax.set_yscale("log")
-            ax.set_ylim(1e-6, 5)                  # the decade below 1e-5 holds the filter text
+            ax.set_ylim(1e-6, 30)                 # below 1e-5: the filter text; above 1: the legend, clear of the curves
         else:
             ax.set_ylim(0, ax.get_ylim()[1] * 1.8)
         handles = [Line2D([], [], color=MCOL[m], lw=2.2, label=f"M = {m} GeV") for m in MASSES]
         handles += [Line2D([], [], color="gray", ls=YLS[y], lw=2.2, label=y) for y in ("2018", "2024")]
         ax.legend(handles=handles, loc="upper right", fontsize=FS, ncol=2,
-                  title=rf"{clab}, $m_{{Z_d}}$ = 1.2 GeV, $\langle L_{{xy}}\rangle$ = 30 cm", title_fontsize=FS, **S.LEG)
+                  title=rf"{clab}, $m(Z_d)$ = 1.2 GeV, $\langle L_{{xy}}\rangle$ = 30 cm", title_fontsize=FS, **S.LEG)
     fx, fy, fha, fva = cfg["filter_xy"]
     axs[0, 0].text(fx, fy, FILTER, transform=axs[0, 0].transAxes, fontsize=FS, ha=fha, va=fva)
     S.labels(axs[0], S.RLABEL_BOTH, every_panel=False)
