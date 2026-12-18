@@ -2,8 +2,8 @@
 
 Builders of the 2024 validation figures of the analysis note's Run 3 sections (Secs. 2.4-2.5, App. A.6-A.7),
 which cover 2024 only. Every figure is "CMS Simulation", 2024 only or 2024 against the 2018 signal, and is
-drawn for the note's text width (160 mm = 6.3 in): in-figure text is sized with `style2024.min_fs` to print at
-8 pt or more. `style2024.py` adds the text width, the two-year label and a PNG copy to the AN conventions of
+drawn for the note's text width (160 mm = 6.3 in), or for the fraction of it the note uses: in-figure text is
+sized with `style2024.min_fs` to print at 8 pt or more. `style2024.py` adds the text width, the two-year label and a PNG copy to the AN conventions of
 `../truth_kinematics_forAN/an_style.py`.
 
 Samples. 2024: the signal grid produced from MiniAOD, `/store/user/murtazas/SIDM/run3_signal_miniaod/2024/`
@@ -75,8 +75,16 @@ On Run 3 files the stored `Muon_trkNumPixelHits` is -1 for every muon, so the mu
 cut (at most 2 pixel hits on every muon) passes every event and prompt decays fill the signal regions. With
 `Muon_numberOfValidPixelHits` in its place the cut rejects prompt decays and keeps displaced ones.
 
-All 120 samples of the 2024 grid, our SIDMNano ntuples: 2,000 events per sample, 10,000 for the 30 cm samples
-(their first 20 of 120 files). The 4mu signal region on the 4Mu samples, the 2mu2e signal region on the 2Mu2E
+All 120 samples of the 2024 grid, our SIDMNano ntuples: 2,000 events per sample, 10,000 of the 100,000 of the
+30 cm samples (their first 20 of 120 files). The AN places this figure at 0.9 text width (App. A.6.6), so its
+in-figure text is sized with `style2024.min_fs(W, placed=0.9)`. Its caption there:
+
+> Signal-region efficiency of the 2024 signal samples against the nominal mean transverse decay length of the
+> dark photon, for 4mu (top) and 2mu2e (bottom), with the displacement requirement of the mu-type LJs reading the
+> pixel-hit column of the analysis, -1 for every muon in Run 3 (open markers), or the number of valid pixel hits
+> (filled markers). Right: fraction of the events kept by the requirement. The three values of m_Zd of each
+> m_chichibar are summed. The photon identification reads the bit positions of 2018 (Appendix A.6.7), and only a
+> tenth of the events of the samples at 30 cm was read. The 4mu signal region on the 4Mu samples, the 2mu2e signal region on the 2Mu2E
 samples; 12 samples per channel and decay length, the three m_Zd of an M summed in the figure.
 
 | ⟨L_xy⟩ | events per channel | 4mu SR, stored → filled column | kept | 2mu2e SR, stored → filled column | kept |

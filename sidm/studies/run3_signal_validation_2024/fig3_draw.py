@@ -116,7 +116,7 @@ if not_subset:
 
 st.set_style()
 W, H = 13.0, 11.0
-FS = st.min_fs(W)
+FS = st.min_fs(W, placed=0.9)        # the AN places this figure at 0.9 text width
 fig, axes = plt.subplots(2, 2, figsize=(W, H), layout="constrained", sharex=True)
 
 
@@ -162,25 +162,27 @@ for row, ch in enumerate(("4mu", "2mu2e")):
     ae.yaxis.set_minor_locator(LogLocator(subs=np.arange(2, 10)))
     ae.yaxis.set_minor_formatter(NullFormatter())
     ae.set_ylabel("Signal-region efficiency")
-    ar.set_ylim(-0.05, 1.3)       # a fraction of 0 and its bar inside; the mass legend in the empty upper left
+    ar.set_ylim(-0.05, 1.15)      # a fraction of 0 and its bar inside; the channel label in the empty upper left
     ar.set_ylabel("Fraction kept by the\npixel-hit requirement")
     for ax in (ae, ar):
         log_x(ax)
     if row == 1:
         for ax in (ae, ar):
             ax.set_xlabel(r"nominal $\langle L_{xy}\rangle$ of $Z_d$  [cm]")
-    # legends: masses (color) on the right panel, the two columns (line style) on the left panel
-    mch = [m for m in MBS if any(S[(ch, m, c)]["events"] for c in CLASSES)]
-    hm = [Line2D([], [], color=MCOL[m], marker="o", lw=2, ms=8) for m in mch]
-    ar.legend(hm, [f"M = {m} GeV" for m in mch], title=CHAN[ch][1],
-              loc="upper left", ncol=1, fontsize=FS, title_fontsize=FS, **st.LEG)
+    ar.text(0.04, 0.95, CHAN[ch][1], transform=ar.transAxes, ha="left", va="top", fontsize=FS)
+    # legends, one each for both rows: the two columns (line style) in the first panel's empty lower right, the
+    # masses (color) in the second row's
     hl = [Line2D([], [], color="0.3", ls="-", marker="o", lw=2, ms=8),
           Line2D([], [], color="0.3", ls="--", marker="o", mfc="white", mew=2, lw=2, ms=8),
           Line2D([], [], color="0.3", ls="none", marker="v", ms=10)]
-    if row == 0:      # the line styles hold for both rows: one legend, in the empty lower right of the first panel
+    if row == 0:
         ae.legend(hl, [r"$\leq$2 valid pixel hits per muon", "pixel-hit column as stored\n(the cut passes all)",
                        "no event: 68% CL upper limit"], loc="lower right", fontsize=FS, **st.LEG)
-for ae in axes[:, 0]:          # every point and bar inside; the decade below the lowest holds the line-style legend
+    else:
+        hm = [Line2D([], [], color=MCOL[m], marker="o", lw=2, ms=8) for m in MBS]
+        ae.legend(hm, [f"{m} GeV" for m in MBS], title="M", ncol=2, loc="lower right", fontsize=FS,
+                  title_fontsize=FS, **st.LEG)
+for ae in axes[:, 0]:          # every point and bar inside; the decade below the lowest holds the legends
     ae.set_ylim(10 ** (np.floor(np.log10(ymin * 0.8)) - 1), 3)
 st.labels([axes[0, 0], axes[0, 1]], st.RLABEL_2024, every_panel=False)
 st.save(fig, OUTDIR, "fig3_sr_eff_vs_lxy_2024")

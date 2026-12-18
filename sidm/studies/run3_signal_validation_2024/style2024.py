@@ -4,7 +4,7 @@ exists, vector PDF). This module adds only what those figures need beyond it:
 
 - the AN text width, 160 mm = 6.3 in: a figure W inches wide prints at 6.3 / W of its design size, and
   min_fs(W) gives the smallest design font size of in-figure text (legends, annotations, in-panel numbers)
-  that prints at >= 8 pt;
+  that prints at >= 8 pt (min_fs(W, placed=f) for a figure placed at f times the text width);
 - the year/energy label on the right ("2018 (13 TeV), 2024 (13.6 TeV)"), as in the 2024 figures of the AN's
   Secs. 2.4-2.5 and App. A.6-A.7, in place of an_style's com= label, which takes one energy;
 - the era colors and line styles of those figures (2018 black solid, 2024 orange dash-dot);
@@ -33,11 +33,11 @@ LEG = dict(frameon=True, facecolor="white", edgecolor="none", framealpha=0.92)
 set_style = an_style.set_style
 
 
-def min_fs(width_in, pt=8.0, margin_in=0.5):
-    """Smallest design font size that prints at `pt` when the figure is placed at the AN text width. The
-    saved figure can come out up to `margin_in` wider than the design width (tight bounding box), which
-    would shrink it further at placement, so that margin is included."""
-    return math.ceil(pt * (width_in + margin_in) / TEXT_WIDTH_IN)
+def min_fs(width_in, pt=8.0, margin_in=0.5, placed=1.0):
+    """Smallest design font size that prints at `pt` when the figure is placed at `placed` times the AN text
+    width. The saved figure can come out up to `margin_in` wider than the design width (tight bounding box),
+    which would shrink it further at placement, so that margin is included."""
+    return math.ceil(pt * (width_in + margin_in) / (TEXT_WIDTH_IN * placed))
 
 
 def labels(axes, rlabel, every_panel=True, fontsize=None):
