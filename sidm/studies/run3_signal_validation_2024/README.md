@@ -77,14 +77,7 @@ cut (at most 2 pixel hits on every muon) passes every event and prompt decays fi
 
 All 120 samples of the 2024 grid, our SIDMNano ntuples: 2,000 events per sample, 10,000 of the 100,000 of the
 30 cm samples (their first 20 of 120 files). The AN places this figure at 0.9 text width (App. A.6.6), so its
-in-figure text is sized with `style2024.min_fs(W, placed=0.9)`. Its caption there:
-
-> Signal-region efficiency of the 2024 signal samples against the nominal mean transverse decay length of the
-> dark photon, for 4mu (top) and 2mu2e (bottom), with the displacement requirement of the mu-type LJs reading the
-> pixel-hit column of the analysis, -1 for every muon in Run 3 (open markers), or the number of valid pixel hits
-> (filled markers). Right: fraction of the events kept by the requirement. The three values of m_Zd of each
-> m_chichibar are summed. The photon identification reads the bit positions of 2018 (Appendix A.6.7), and only a
-> tenth of the events of the samples at 30 cm was read. The 4mu signal region on the 4Mu samples, the 2mu2e signal region on the 2Mu2E
+in-figure text is sized with `style2024.min_fs(W, placed=0.9)`; the caption is the AN's. The 4mu signal region on the 4Mu samples, the 2mu2e signal region on the 2Mu2E
 samples; 12 samples per channel and decay length, the three m_Zd of an M summed in the figure.
 
 | ⟨L_xy⟩ | events per channel | 4mu SR, stored → filled column | kept | 2mu2e SR, stored → filled column | kept |
@@ -137,7 +130,8 @@ OR of the four paths of the `pass triggers` cut, per sample, over all generated 
 passing the emulated 2018 generator filter; Clopper-Pearson 68% intervals; no reconstruction requirement.
 120 samples, 3,264 files, 2,592,000 events. The x value is the grid's nominal mean lab Lxy, ctau times the
 `labframe_factor` of `sidm/configs/signal_grid.yaml` ((M / 2 m_Zd) x 0.075 cm/mm, a bound state at rest), not a
-measured mean. The 68% intervals are at most 1.7 points wide and hide under the markers. The share of OR-firing
+measured mean. The 68% intervals reach at most 1.8 percentage points to either side of a point (3.5 in full width,
+the filtered denominator of 4Mu, M = 200 GeV, m_Zd = 1.2 GeV, ctau = 48 mm; 1.1 and 2.3 over all generated events). The share of OR-firing
 events that each path fires is given per decay length in `fig5_numbers.json`.
 
 ## Commands
