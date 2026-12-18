@@ -1,6 +1,6 @@
 """Figure 4, step 3: the DSA cross-cleaning decision (cut "all") on the inputs rebuilt from MiniAOD tracks against the
-hit-based reference (EXONanoAOD of the same chain jobs, segment count nDTSegments + ceil(trkNumCSCHits / 6)), on the
-48 points of the 2024 grid at 0.3 and 3 cm mean transverse decay length, against the generated Lxy of the DSA muon
+AOD-level inputs (EXONanoAOD of the same chain jobs, segment count nDTSegments + ceil(trkNumCSCHits / 6)), on the
+48 samples of the 2024 grid at 0.3 and 3 cm mean transverse decay length, against the generated Lxy of the DSA muon
 (left) and the dR to the nearest PF muon passing the cross-cleaning's PF cuts (right).
 
 Top: fraction of selected DSA muons kept by each side. Bottom: share of DSA muons with different decisions, by

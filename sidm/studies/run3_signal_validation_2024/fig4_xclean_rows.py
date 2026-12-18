@@ -1,5 +1,5 @@
 """Figure 4, step 1 (LPC): per selected DSA muon, the cross-cleaning decision taken on the columns rebuilt from
-MiniAOD tracks (our ntuple, <NAME>_2024_<job>_SIDMNANO.root) and on the hit-based reference (the EXONanoAOD the same
+MiniAOD tracks (our ntuple, <NAME>_2024_<job>_SIDMNANO.root) and on the AOD-level inputs (the EXONanoAOD the same
 chain job wrote, <NAME>_2024_<job>.root, segment count nDTSegments + ceil(trkNumCSCHits / 6)), with the generated
 transverse decay length of the matched muon and the distance to the nearest PF muon.
 
