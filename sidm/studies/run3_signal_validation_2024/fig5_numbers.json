@@ -1,0 +1,130 @@
+{
+ "points": 120,
+ "files_read": 3264,
+ "files_failed": 0,
+ "events": 2592000,
+ "paths": [
+  "HLT_DoubleL2Mu23NoVtx_2Cha",
+  "HLT_DoubleL2Mu23NoVtx_2Cha_CosmicSeed",
+  "HLT_DoubleL2Mu25NoVtx_2Cha_Eta2p4",
+  "HLT_DoubleL2Mu25NoVtx_2Cha_CosmicSeed_Eta2p4"
+ ],
+ "denominators": "all generated events; events passing the emulated 2018 generator filter",
+ "filter_acceptance_pct": [
+  35.1,
+  88.7
+ ],
+ "or_eff_pct_by_chan_lxy": {
+  "4Mu 0.3 cm": {
+   "all": [
+    70.1,
+    91.0
+   ],
+   "filt": [
+    89.9,
+    97.6
+   ]
+  },
+  "4Mu 3 cm": {
+   "all": [
+    68.7,
+    90.3
+   ],
+   "filt": [
+    90.4,
+    96.5
+   ]
+  },
+  "4Mu 30 cm": {
+   "all": [
+    70.8,
+    89.7
+   ],
+   "filt": [
+    90.0,
+    96.1
+   ]
+  },
+  "4Mu 150 cm": {
+   "all": [
+    58.4,
+    77.3
+   ],
+   "filt": [
+    80.9,
+    87.3
+   ]
+  },
+  "4Mu 300 cm": {
+   "all": [
+    41.2,
+    55.5
+   ],
+   "filt": [
+    68.5,
+    77.7
+   ]
+  },
+  "2Mu2E 0.3 cm": {
+   "all": [
+    23.1,
+    54.7
+   ],
+   "filt": [
+    32.1,
+    60.6
+   ]
+  },
+  "2Mu2E 3 cm": {
+   "all": [
+    22.0,
+    53.8
+   ],
+   "filt": [
+    32.0,
+    60.1
+   ]
+  },
+  "2Mu2E 30 cm": {
+   "all": [
+    21.3,
+    52.0
+   ],
+   "filt": [
+    30.9,
+    57.4
+   ]
+  },
+  "2Mu2E 150 cm": {
+   "all": [
+    17.1,
+    37.3
+   ],
+   "filt": [
+    27.5,
+    43.3
+   ]
+  },
+  "2Mu2E 300 cm": {
+   "all": [
+    13.2,
+    22.4
+   ],
+   "filt": [
+    22.6,
+    30.1
+   ]
+  }
+ },
+ "path_share_of_or_pct": {
+  "HLT_DoubleL2Mu23NoVtx_2Cha": 90.72,
+  "HLT_DoubleL2Mu23NoVtx_2Cha_CosmicSeed": 76.69,
+  "HLT_DoubleL2Mu25NoVtx_2Cha_Eta2p4": 92.86,
+  "HLT_DoubleL2Mu25NoVtx_2Cha_CosmicSeed_Eta2p4": 76.93
+ },
+ "or_over_best_single_path_pct_max": 27.78,
+ "events_per_point": [
+  2000,
+  100000
+ ]
+}
