@@ -3,9 +3,13 @@ filter applied to the events of both years (the 2018 production applied it at ge
 
 Input: the npz of gen_read_2024_vs_2018.py. Three points, m(Zd) = 1.2 GeV and M = 200, 500, 800 GeV at
 30 cm mean transverse decay length in the lab; one column per final state. Each distribution is normalised
-to unit area; the ratio panel is 2024 / 2018 with the statistical uncertainty of both, drawn in bins with at
-least MIN_COUNT entries in each year. The numbers a caption needs (events, filter pass fractions, chi2 of
-the shape comparison) go to fig2_numbers.json, beside this builder.
+to unit area; the ratio panel is 2024 / 2018 in bins with at least MIN_COUNT entries in each year.
+Statistical uncertainties come from the event-level bootstrap replicas of the npz (an event fills two dark
+photons and four leptons with correlated values, so per-entry Poisson errors would be too small): the ratio's
+error bar is the standard deviation of the replica ratios. The shape chi2 sums, over the drawn bins (MIN_COUNT
+in both years, centre inside the x range), (f24 - f18)^2 / var(f24 - f18), f the unit-area fractions and the
+variance taken over the replicas; bin-to-bin correlations are neglected. The numbers a caption needs (events,
+filter pass fractions, means, chi2) go to fig2_numbers.json, beside this builder.
 
 Usage: python -I fig2_kinematics_2024_vs_2018.py <gen_2024_vs_2018.npz> <outdir>
 """
@@ -17,6 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+from scipy.stats import chi2 as chi2_dist
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import style2024 as S  # noqa: E402  # pylint: disable=wrong-import-position
@@ -26,15 +31,18 @@ OUT = sys.argv[2]
 CHANNELS = {"4Mu": r"4$\mu$", "2Mu2E": r"2$\mu$2e"}
 MASSES = (200, 500, 800)
 MCOL = {200: "#1f77b4", 500: "#2ca02c", 800: "#d62728"}
-YLS = {"2018": "--", "2024": "-"}
-MIN_COUNT = 20
+YLS = S.ELS
+MIN_COUNT = 200
 WIDTH = 14.0
+RATIO_YLIM = (0.7, 1.3)
 FS = S.min_fs(WIDTH)
 FILTER = "Both years: $\\geq$4 prompt e/$\\mu$\nwith $p_T$ > 4 GeV, $|\\eta|$ < 2.4"
 QUANT = {"pt": dict(merge=10, xlabel=r"lepton $p_T$  [GeV]", xlim=(0, 400), logx=False, logy=True,
-                    ylabel="Fraction of leptons / 10 GeV", name="fig2a_lepton_pt_2024_vs_2018"),
+                    ylabel="Fraction of leptons / 10 GeV", name="fig2a_lepton_pt_2024_vs_2018",
+                    filter_xy=(0.03, 0.02, "left", "bottom")),
          "dr": dict(merge=10, xlabel=r"$\Delta R(\ell\ell)$ per dark photon", xlim=(2e-3, 0.5),
-                    logx=True, logy=False, ylabel="Fraction of dark photons", name="fig2b_pair_dr_2024_vs_2018")}
+                    logx=True, logy=False, ylabel="Fraction of dark photons", name="fig2b_pair_dr_2024_vs_2018",
+                    filter_xy=(0.97, 0.66, "right", "top"))}
 
 
 def rebin(h, merge):
@@ -73,26 +81,37 @@ for q, cfg in QUANT.items():
         ax, rx = axs[0, col], axs[1, col]
         for m in MASSES:
             raw = {y: rebin(H[f"{y}_{chan}_{m}_{q}_pass"], cfg["merge"]) for y in ("2018", "2024")}
+            boot = {y: H[f"{y}_{chan}_{m}_{q}_pass_boot"].astype(float) for y in raw}
+            assert all(boot[y].shape[1] == len(raw[y]) for y in raw), "bootstrap binning is not the drawn one"
             e = edges[: len(raw["2018"]) + 1]
             frac = {y: raw[y] / raw[y].sum() for y in raw}
+            fboot = {y: boot[y] / boot[y].sum(axis=1, keepdims=True) for y in raw}
             for y in ("2018", "2024"):
                 ax.stairs(frac[y], e, color=MCOL[m], ls=YLS[y], lw=2.2)
-            ok = (raw["2018"] >= MIN_COUNT) & (raw["2024"] >= MIN_COUNT)
+            ctr = np.sqrt(e[:-1] * e[1:]) if cfg["logx"] else 0.5 * (e[:-1] + e[1:])
+            ok = (raw["2018"] >= MIN_COUNT) & (raw["2024"] >= MIN_COUNT) \
+                & (ctr >= cfg["xlim"][0]) & (ctr <= cfg["xlim"][1])
             with np.errstate(divide="ignore", invalid="ignore"):
                 r = frac["2024"] / frac["2018"]
-                err = r * np.sqrt(1.0 / raw["2024"] + 1.0 / raw["2018"])
-            ctr = np.sqrt(e[:-1] * e[1:]) if cfg["logx"] else 0.5 * (e[:-1] + e[1:])
+                err = np.std(fboot["2024"] / fboot["2018"], axis=0)
             rx.errorbar(ctr[ok], r[ok], yerr=err[ok], fmt="o", ms=4, color=MCOL[m], elinewidth=1.5)
-            # shape chi2 of the two normalised histograms, bins with >= MIN_COUNT in both years
-            n18, n24 = raw["2018"].sum(), raw["2024"].sum()
-            f18, f24 = frac["2018"][ok], frac["2024"][ok]
-            chi2 = float(np.sum((f24 - f18) ** 2 / (f18 ** 2 / raw["2018"][ok] + f24 ** 2 / raw["2024"][ok])))
-            numbers["points"][f"{chan}_M{m}"][f"{q}_shape_chi2"] = round(chi2, 1)
-            numbers["points"][f"{chan}_M{m}"][f"{q}_shape_ndf"] = int(ok.sum()) - 1
+            off = ok & ((r - err < RATIO_YLIM[0]) | (r + err > RATIO_YLIM[1]))
+            if off.any():
+                print(f"WARNING {q} {chan} M={m}: {int(off.sum())} ratio points leave the panel", flush=True)
+            # shape chi2 over the drawn bins, variance of the fraction difference from the replicas
+            var = np.var(fboot["2024"] - fboot["2018"], axis=0)
+            chi2 = float(np.sum((frac["2024"][ok] - frac["2018"][ok]) ** 2 / var[ok]))
+            pt = numbers["points"][f"{chan}_M{m}"]
+            pt[f"{q}_shape_chi2"] = round(chi2, 1)
+            pt[f"{q}_shape_ndf"] = int(ok.sum()) - 1
+            pt[f"{q}_shape_p"] = float(f"{chi2_dist.sf(chi2, int(ok.sum()) - 1):.2g}")
+            pt[f"{q}_max_abs_ratio_dev_drawn"] = round(float(np.max(np.abs(r[ok] - 1))), 3)
+            pt[f"{q}_ratio_err_over_poisson"] = round(float(np.median(
+                err[ok] / (r[ok] * np.sqrt(1.0 / raw["2024"][ok] + 1.0 / raw["2018"][ok])))), 2)
         ax.set_ylabel(cfg["ylabel"] if col == 0 else "")
         rx.set_ylabel("2024 / 2018" if col == 0 else "")
         rx.axhline(1, color="gray", lw=1)
-        rx.set_ylim(0.7, 1.3)
+        rx.set_ylim(*RATIO_YLIM)
         rx.set_xlabel(cfg["xlabel"])
         rx.set_xlim(*cfg["xlim"])
         if cfg["logx"]:
@@ -102,14 +121,15 @@ for q, cfg in QUANT.items():
             rx.xaxis.set_minor_formatter(NullFormatter())
         if cfg["logy"]:
             ax.set_yscale("log")
-            ax.set_ylim(1e-5, 30)
+            ax.set_ylim(1e-6, 5)                  # the decade below 1e-5 holds the filter text
         else:
             ax.set_ylim(0, ax.get_ylim()[1] * 1.8)
         handles = [Line2D([], [], color=MCOL[m], lw=2.2, label=f"M = {m} GeV") for m in MASSES]
         handles += [Line2D([], [], color="gray", ls=YLS[y], lw=2.2, label=y) for y in ("2018", "2024")]
         ax.legend(handles=handles, loc="upper right", fontsize=FS, ncol=2,
-                  title=f"{clab}, m$_{{Z_d}}$ = 1.2 GeV, 30 cm", title_fontsize=FS, **S.LEG)
-    axs[0, 0].text(0.97, 0.66, FILTER, transform=axs[0, 0].transAxes, fontsize=FS, ha="right", va="top")
+                  title=rf"{clab}, $m_{{Z_d}}$ = 1.2 GeV, $\langle L_{{xy}}\rangle$ = 30 cm", title_fontsize=FS, **S.LEG)
+    fx, fy, fha, fva = cfg["filter_xy"]
+    axs[0, 0].text(fx, fy, FILTER, transform=axs[0, 0].transAxes, fontsize=FS, ha=fha, va=fva)
     S.labels(axs[0], S.RLABEL_BOTH, every_panel=False)
     S.save(fig, OUT, cfg["name"])
     plt.close(fig)

@@ -76,8 +76,8 @@ def main():
             # 4mu efficiencies fill the upper half, 2mu2e ones the lower: the tag goes where the panel is empty
             ax.text(0.04, 0.04 if row == 0 else 0.95, f"{chan_tex}, $m_{{Z_d}}$ = {mdp:g} GeV",
                     transform=ax.transAxes, ha="left", va="bottom" if row == 0 else "top", fontsize=fs)
-            if row == 1:
-                ax.set_xlabel(r"mean lab $L_{xy}$ of $Z_d$  [cm]")
+            if row == 1 and col == 1:   # one label under the middle column: the three x axes are the same
+                ax.set_xlabel(r"nominal mean lab $L_{xy}$ of $Z_d$  [cm]")
             if col == 0:
                 ax.set_ylabel("Trigger efficiency  [%]")
     hm = [Line2D([], [], color=c, marker="o", ls="-", ms=8, lw=1.8, label=f"{m} GeV") for m, c in MBS_COL.items()]
@@ -111,9 +111,11 @@ def main():
         or_eff_pct_by_chan_lxy={f"{c} {lx:g} cm": dict(all=rng("k_or", "n", lambda r, c=c, lx=lx: r["chan"] == c and r["lxy_nom"] == lx),
                                                        filt=rng("k_or_filt", "n_filt", lambda r, c=c, lx=lx: r["chan"] == c and r["lxy_nom"] == lx))
                                 for c, _ in CHANS for lx in lxys},
-        # share of OR-firing events that each path fires (all events, summed over the grid)
-        path_share_of_or_pct={p: round(100 * sum(r[f"k_{p}"] for r in pts) / sum(r["k_or"] for r in pts), 2)
-                              for p in paths},
+        # share of OR-firing events that each path fires (all events), per nominal decay length: summed
+        # over the grid, the 100,000-event points at 30 cm would carry 93% of the weight
+        path_share_of_or_pct_by_lxy={f"{lx:g} cm": {
+            p: round(100 * sum(r[f"k_{p}"] for r in pts if r["lxy_nom"] == lx)
+                     / sum(r["k_or"] for r in pts if r["lxy_nom"] == lx), 2) for p in paths} for lx in lxys},
         or_over_best_single_path_pct_max=round(max(100 * (r["k_or"] / max(r[f"k_{p}"] for p in paths) - 1)
                                                    for r in pts if max(r[f"k_{p}"] for p in paths) > 0), 2),
         events_per_point=sorted({r["n"] for r in pts}),

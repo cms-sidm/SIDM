@@ -1,51 +1,63 @@
 {
  "2018_4Mu_200": {
   "events": 131014,
-  "distinct_vertices": 170
+  "distinct_vertices": 170,
+  "distinct_generated_events": 131014
  },
  "2018_4Mu_500": {
   "events": 250763,
-  "distinct_vertices": 218
+  "distinct_vertices": 218,
+  "distinct_generated_events": 250763
  },
  "2018_4Mu_800": {
   "events": 127518,
-  "distinct_vertices": 227
+  "distinct_vertices": 227,
+  "distinct_generated_events": 127518
  },
  "2018_2Mu2E_200": {
   "events": 84245,
-  "distinct_vertices": 194
+  "distinct_vertices": 194,
+  "distinct_generated_events": 84245
  },
  "2018_2Mu2E_500": {
   "events": 205180,
-  "distinct_vertices": 256
+  "distinct_vertices": 256,
+  "distinct_generated_events": 205180
  },
  "2018_2Mu2E_800": {
   "events": 177722,
-  "distinct_vertices": 263
+  "distinct_vertices": 263,
+  "distinct_generated_events": 177722
  },
  "2024_4Mu_200": {
   "events": 100000,
-  "distinct_vertices": 100000
+  "distinct_vertices": 100000,
+  "distinct_generated_events": 100000
  },
  "2024_4Mu_500": {
   "events": 100000,
-  "distinct_vertices": 100000
+  "distinct_vertices": 100000,
+  "distinct_generated_events": 100000
  },
  "2024_4Mu_800": {
   "events": 100000,
-  "distinct_vertices": 100000
+  "distinct_vertices": 100000,
+  "distinct_generated_events": 100000
  },
  "2024_2Mu2E_200": {
   "events": 100000,
-  "distinct_vertices": 100000
+  "distinct_vertices": 100000,
+  "distinct_generated_events": 100000
  },
  "2024_2Mu2E_500": {
   "events": 100000,
-  "distinct_vertices": 100000
+  "distinct_vertices": 100000,
+  "distinct_generated_events": 100000
  },
  "2024_2Mu2E_800": {
   "events": 100000,
-  "distinct_vertices": 99999
+  "distinct_vertices": 99999,
+  "distinct_generated_events": 100000
  },
  "2018": {
   "events": 976442,

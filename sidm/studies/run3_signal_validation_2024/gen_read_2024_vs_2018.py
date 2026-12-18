@@ -21,12 +21,19 @@ so on 2018 it measures the emulation (every 2018 event passed the real filter).
 The leptons of the kinematics are the two direct daughters of each dark photon (pdgId 32), i.e. before
 final-state radiation, as in run3_signal_validation.analyze().
 
+Statistical uncertainties: every event fills two dark photons and four leptons, whose values are correlated
+(the two dark photons of an event have nearly equal pT), so per-entry Poisson errors are too small. The filter-
+passing pT and dR histograms are therefore also stored as NBOOT event-level bootstrap replicas (each event
+weighted by an independent Poisson(1) draw, seeded per file from its URL), at the binning the figure draws
+(every 10th storage edge).
+
 Usage (LPC, notebook venv, VOMS proxy for xrootd):
     python -I gen_read_2024_vs_2018.py <out.npz> [n_workers]
 """
 import concurrent.futures as cf
 import os
 import sys
+import zlib
 
 import awkward as ak
 import fsspec
@@ -45,6 +52,8 @@ POINTS = [(200, "4p8"), (500, "1p9"), (800, "1p2")]          # (m(bound state) G
 EDGES = dict(vtxx=np.linspace(0.0, 0.04, 401), vtxy=np.linspace(-0.025, 0.055, 801),
              vtxz=np.linspace(-20.0, 20.0, 161), pt=np.linspace(0.0, 500.0, 501),
              dr=np.geomspace(1e-3, 2.0, 331))                       # 100 bins per decade
+NBOOT = 100
+BOOT_EDGES = {q: EDGES[q][::10] for q in ("pt", "dr")}            # the binning fig2 draws
 BRANCHES = ["GenVtx_x", "GenVtx_y", "GenVtx_z", "GenPart_pdgId", "GenPart_status", "GenPart_statusFlags",
             "GenPart_pt", "GenPart_eta", "GenPart_phi", "GenPart_vx", "GenPart_vy", "GenPart_vz",
             "GenPart_genPartIdxMother"]
@@ -95,7 +104,24 @@ def read_file(url):
     out["pt_all"] = np.histogram(pt_f, EDGES["pt"])[0]
     out["pt_pass"] = np.histogram(pt_f[ppt], EDGES["pt"])[0]
     out["n_dp"] = int(ak.sum(ak.num(dr)))
+    # event-level bootstrap of the filter-passing histograms
+    w = np.random.default_rng(zlib.crc32(url.encode())).poisson(1.0, size=(NBOOT, len(a)))
+    evn = ak.Array(np.arange(len(a)))
+    for q, vals, sel, jag in (("dr", dr_f, pdr, dr), ("pt", pt_f, ppt, pt_all)):
+        ev = ak.to_numpy(ak.flatten(ak.broadcast_arrays(evn, jag)[0]))[sel]
+        out[f"{q}_pass_boot"] = boot_hist(vals[sel], ev, w, BOOT_EDGES[q])
     return out
+
+
+def boot_hist(vals, ev, w, edges):
+    """(NBOOT, n_bins) histograms of vals, entry i weighted by w[:, ev[i]] (the weight of its event)."""
+    nb = len(edges) - 1
+    b = np.searchsorted(edges, vals, side="right") - 1
+    b[vals == edges[-1]] = nb - 1                                   # last bin closed, as np.histogram
+    ok = (b >= 0) & (b < nb)
+    b, ev = b[ok], ev[ok]
+    flat = (np.arange(w.shape[0])[:, None] * nb + b[None, :]).ravel()
+    return np.bincount(flat, weights=w[:, ev].ravel(), minlength=w.shape[0] * nb).reshape(w.shape[0], nb)
 
 
 def files_2024(chan, mbs, ctau):
@@ -144,7 +170,7 @@ def main():
     if failed:
         raise SystemExit(f"{len(failed)} files failed; nothing written")
     for (key, k), v in acc.items():
-        store[f"{key}_{k}"] = np.asarray(v)
+        store[f"{key}_{k}"] = np.asarray(v).astype(np.int64) if k.endswith("_boot") else np.asarray(v)
     for key, n in nfiles.items():
         store[f"{key}_nfiles"] = np.asarray(n)
     np.savez_compressed(out_npz, **store)
