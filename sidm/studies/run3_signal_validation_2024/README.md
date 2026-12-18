@@ -106,8 +106,13 @@ never exceeds the stored one in the plotted regions; the cut drops lepton jets b
 so nesting is checked on counts only (in the 2mu2e region on 4Mu samples, not drawn, the count rises in 6
 samples, by 7 events in all).
 
-Open. At fixed decay length the kept fraction falls with M (4mu at 30 cm: 0.61 at 200 GeV to 0.52 at 1000 GeV;
-2mu2e: 0.80 to 0.74); the cause is not tested.
+Open, not tested:
+- At fixed decay length the kept fraction falls with M (4mu at 30 cm: 0.61 at 200 GeV to 0.52 at 1000 GeV;
+  2mu2e: 0.80 to 0.74).
+- Prompt muons crossing the pixel-barrel sector with lost layers have fewer pixel hits and can pass the
+  requirement. That would let prompt decays through, more often in 2mu2e (one muon-type lepton jet) than in 4mu
+  (two), as the counts kept at 0.3 cm (13 of 428 against 4 of 7,686) would fit; the events kept have not been
+  located.
 
 ## Figure 4: DSA-PF cross-cleaning decision, inputs rebuilt from MiniAOD tracks against the AOD-level inputs
 
