@@ -165,7 +165,7 @@ on_demand_preLj_objs = ("dsaMuonsRaw", "dsaMuonVertex", "patMuonVertex", "patDsa
 # reconstructed objects, while the lepton jets are built from the cut collections. Loaded only
 # when a requested channel or histogram needs them (SidmProcessor.needs_probe_inputs)
 preLj_objs["photonsRaw"] = lambda evts: evts.Photon
-preLj_objs["muonsRaw"]   = lambda evts: evts.Muon
+preLj_objs["muonsRaw"]   = lambda evts: with_muon_hit_counts(evts.Muon)
 # the generated primary vertex, for the production radius of the probes in simulation (absent in
 # data, where the processor skips it)
 preLj_objs["genVtx"]     = lambda evts: evts.GenVtx

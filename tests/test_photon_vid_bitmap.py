@@ -89,6 +89,12 @@ class Decoder(unittest.TestCase):
             utilities.returnBitMapTArrayPhoton(ak.Array([[ALL_PASS]]), "PhoFull5x5SigmaIEtaIEtaCut",
                                                "PhoIsoWithEALinScalingCut", "Run3")
 
+    def test_skipped_names_are_checked_in_a_chunk_without_events(self):
+        no_events = ak.Array([[ALL_PASS]])[:0]
+        with self.assertRaises(ValueError):
+            utilities.returnBitMapTArrayPhoton(no_events, "PhoFull5x5SigmaIEtaIEtaCut",
+                                               "PhoIsoWithEALinScalingCut", "Run3")
+
 
 if __name__ == "__main__":
     unittest.main()

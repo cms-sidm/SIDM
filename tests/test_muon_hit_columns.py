@@ -51,6 +51,13 @@ class MuonHitColumns(unittest.TestCase):
         self.assertEqual(len(muons), 0)
         self.assertIn("trkNumPixelHits", muons.fields)
 
+    def test_uncut_muons_get_the_filled_columns(self):
+        # muonsRaw, the uncut collection the control-sample probes are found in
+        events = types.SimpleNamespace(Muon=ak.Array([[exonano_muon(4.0, 12.0)], []]))
+        muons = preLj_objs["muonsRaw"](events)
+        self.assertEqual(muons.trkNumPixelHits.tolist(), [[4.0], []])
+        self.assertEqual(muons.trkNumTrkLayers.tolist(), [[12.0], []])
+
     def test_nested_matched_muons(self):
         # DSAMuon.matched_muons: events x DSA muons x matched PF muons
         matched = ak.Array([[[exonano_muon(5.0, 13.0), exonano_muon(1.0, 6.0)], []], []])

@@ -542,10 +542,11 @@ def select_numbersPhoton(number, var1, var2, era):
 
 def returnBitMapTArrayPhoton(bitMap, var1, var2, era):
     """Per photon, select_numbersPhoton on a jagged array of bitmaps"""
+    kept = _photon_vid_cuts_kept(era, var1, var2)  # checks the names, also in a chunk without events
     if len(bitMap) == 0:
         return ak.zeros_like(bitMap, dtype=bool)
     selected = ak.ones_like(bitMap, dtype=bool)
-    for _, start_bit in _photon_vid_cuts_kept(era, var1, var2):
+    for _, start_bit in kept:
         selected = selected & check_variablePhoton((bitMap >> start_bit) & 0b11)
     return selected
 
