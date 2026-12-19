@@ -1,3 +1,4 @@
+# pylint: disable=import-error  # CMSSW_10_6_29 (cmsRun) modules
 """Run PairRefit on AODSIM files of the 2018 signal (CMSSW_10_6_29): inputFiles=... out=pairs.txt"""
 import FWCore.ParameterSet.Config as cms
 from FWCore.ParameterSet.VarParsing import VarParsing

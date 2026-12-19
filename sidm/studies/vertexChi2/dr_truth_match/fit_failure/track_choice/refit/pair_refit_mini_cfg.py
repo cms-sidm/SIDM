@@ -1,3 +1,4 @@
+# pylint: disable=import-error  # CMSSW_16_0_10 (cmsRun) modules
 """Run PairRefitMini on MINIAODSIM files of the 2024 signal (CMSSW_16_0_10): inputFiles=... out=pairs.txt"""
 import FWCore.ParameterSet.Config as cms
 from FWCore.ParameterSet.VarParsing import VarParsing
