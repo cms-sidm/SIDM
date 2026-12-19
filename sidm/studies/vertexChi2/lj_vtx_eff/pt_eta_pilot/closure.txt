@@ -1,0 +1,9 @@
+Closure, summed over the dark photon's pT and |eta| (flow included), against the baseNoLj_noTrigger rows of
+counts.csv.gz, per (sample, acceptance, Lxy, dR, softer-pT) cell:
+  4Mu_1000GeV_1p2GeV_4p8mm: 6 file lists, cells 175, dark photons 403330 (counts.csv.gz 403330), matched 265318 (265318)
+  4Mu_1000GeV_1p2GeV_9p6mm: 5 file lists, cells 159, dark photons 228608 (counts.csv.gz 228608), matched 128042 (128042)
+  4Mu_200GeV_1p2GeV_24p0mm: 6 file lists, cells 117, dark photons 265800 (counts.csv.gz 265800), matched 210713 (210713)
+  4Mu_200GeV_1p2GeV_48p0mm: 6 file lists, cells 112, dark photons 193658 (counts.csv.gz 193658), matched 135518 (135518)
+  4Mu_500GeV_1p2GeV_19p0mm: 6 file lists, cells 140, dark photons 288524 (counts.csv.gz 288524), matched 182915 (182915)
+  4Mu_500GeV_1p2GeV_9p6mm: 7 file lists, cells 151, dark photons 459276 (counts.csv.gz 459276), matched 337225 (337225)
+  cells differing: 0
