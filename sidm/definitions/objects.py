@@ -90,6 +90,26 @@ def add_lj_candidates(objs):
     selected["candidate_egm_ljs"] = pair[pair.muon_n == 0]
     return selected
 
+def with_muon_hit_counts(muons):
+    """Muons whose trkNumPixelHits and trkNumTrkLayers hold the hit counts of the inner track.
+
+    LLPNanoAOD fills both columns and is returned as it is. EXONanoAOD and the ntuples made
+    from MiniAOD declare them but leave every entry at -1; they carry the counts as
+    numberOfValidPixelHits and trackerLayersWithMeasurement instead (0 for a muon without an
+    inner track, where LLPNanoAOD has -1; no cut tells the two apart). The format is read
+    from the columns the file has, never from their values, since a chunk can hold no muons.
+    """
+    if "numberOfValidPixelHits" in muons.fields:
+        if "trackerLayersWithMeasurement" not in muons.fields:
+            raise ValueError("Muon_numberOfValidPixelHits without Muon_trackerLayersWithMeasurement")
+        muons["trkNumPixelHits"] = muons.numberOfValidPixelHits
+        muons["trkNumTrkLayers"] = muons.trackerLayersWithMeasurement
+    elif "trkNumPixelHits" not in muons.fields or "trkNumTrkLayers" not in muons.fields:
+        # not AttributeError: the processor reads that as a collection absent from the sample
+        raise ValueError("Muon collection has neither Muon_numberOfValidPixelHits (EXONanoAOD) "
+                         "nor Muon_trkNumPixelHits and Muon_trkNumTrkLayers (LLPNanoAOD)")
+    return muons
+
 def withMass(part, mass):
     return ak.zip(
         {
@@ -110,7 +130,7 @@ preLj_objs["hlt"]        = lambda evts: evts.HLT
 preLj_objs["l1"]         = lambda evts: evts.L1
 preLj_objs["electrons"]  = lambda evts: evts.Electron
 preLj_objs["photons"]    = lambda evts: evts.Photon
-preLj_objs["muons"]      = lambda evts: evts.Muon
+preLj_objs["muons"]      = lambda evts: with_muon_hit_counts(evts.Muon)
 preLj_objs["dsaMuons"]   = lambda evts: evts.DSAMuon
 # uncut copy of the DSA muon collection. No selection lists it under obj_cuts, so it survives
 # the LJ-source cross-cleaning that removes DSA muons sharing a PF muon, and histograms can
@@ -145,7 +165,7 @@ on_demand_preLj_objs = ("dsaMuonsRaw", "dsaMuonVertex", "patMuonVertex", "patDsa
 # reconstructed objects, while the lepton jets are built from the cut collections. Loaded only
 # when a requested channel or histogram needs them (SidmProcessor.needs_probe_inputs)
 preLj_objs["photonsRaw"] = lambda evts: evts.Photon
-preLj_objs["muonsRaw"]   = lambda evts: evts.Muon
+preLj_objs["muonsRaw"]   = lambda evts: with_muon_hit_counts(evts.Muon)
 # the generated primary vertex, for the production radius of the probes in simulation (absent in
 # data, where the processor skips it)
 preLj_objs["genVtx"]     = lambda evts: evts.GenVtx

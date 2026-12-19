@@ -494,52 +494,61 @@ def check_variablePhoton(value, min_val=0b01):
     """
     return value >= min_val
 
-def select_numbersPhoton(number, var1, var2):
-    """
-    Function to select the numbers where each variable is at least 0b010 except for variable of choice
-    """
-    selected = True
+# Cuts of Photon_vidNestedWPBitmap per era, in bit order: 2 bits per cut, the first cut at the
+# least significant bit. A cut passes when its 2 bits are at least check_variablePhoton's min_val.
+# The names are those of the pset functions of RecoEgamma/PhotonIdentification
+# cutBasedPhotonID_tools.py; the NanoAOD doc string of the branch lists the C++ cut classes,
+# which repeat (PhoGenericRhoPtScaledCut, PhoGenericQuadraticRhoPtScaledCut).
+photon_vid_cuts = {
+    # Fall17V2 (cutBasedPhotonID_Fall17_94X_V2)
+    "Run2": ("MinPtCut", "PhoSCEtaMultiRangeCut", "PhoSingleTowerHadOverEmCut",
+             "PhoFull5x5SigmaIEtaIEtaCut", "ChHadIsoWithEALinScalingCut",
+             "NeuHadIsoWithEAQuadScalingCut", "PhoIsoWithEALinScalingCut"),
+    # RunIIIWinter22V1 (cutBasedPhotonID_RunIIIWinter22_122X_V1, configureVIDCutBasedPhoID_V6):
+    # sieie moves ahead of a cone-based H/E, and the ECAL- and HCAL-cluster isolations replace
+    # the photon and neutral-hadron isolations
+    "Run3": ("MinPtCut", "PhoSCEtaMultiRangeCut", "PhoFull5x5SigmaIEtaIEtaCut",
+             "PhoHcalOverEcalWithEACut", "ChgHadIsoWithEAQuadScalingCut",
+             "ECalClusIsoWithEAQuadScalingCut", "HCalClusIsoWithEAQuadScalingCut"),
+}
 
-    # number will have 14 bits (2 bits per each cut)
-    # starting with MinPtCut at the LSB
-    # and ending with PhoIsoWithEALinScalingCut at the MSB
-    variables = [
-        ('MinPtCut', 0),  # 2 bits for MinPtCut (LSB)
-        ('PhoSCEtaMultiRangeCut', 2),
-        ('PhoSingleTowerHadOverEmCut', 4),
-        ('PhoFull5x5SigmaIEtaIEtaCut', 6),
-        ('ChHadIsoWithEALinScalingCut', 8),
-        ('NeuHadIsoWithEAQuadScalingCut', 10),
-        ('PhoIsoWithEALinScalingCut', 12),
-    ]
+def photon_vid_era(year):
+    """The era of the photon VID bitmap layout: Run2 for 2016-2018, Run3 for 2022 onwards"""
+    prefix = str(year)[:4]
+    if prefix.isdigit() and 2016 <= int(prefix) <= 2018:
+        return "Run2"
+    if prefix.isdigit() and int(prefix) >= 2022:
+        return "Run3"
+    raise ValueError(f"No photon VID bitmap layout for year {year!r}")
 
-    # Check each variable except variable of choice
-    for var, start_bit in variables:
-        # Get the 2 bits corresponding to this variable
+def _photon_vid_cuts_kept(era, var1, var2):
+    """(cut, start bit) of the cuts of the era's layout other than var1 and var2"""
+    cuts = photon_vid_cuts[era]
+    unknown = {var1, var2} - set(cuts)
+    if unknown:
+        # skipping a name that is not in the layout would silently skip nothing
+        raise ValueError(f"{sorted(unknown)} not in the {era} photon VID bitmap {cuts}")
+    return [(cut, 2*i) for i, cut in enumerate(cuts) if cut not in (var1, var2)]
+
+def select_numbersPhoton(number, var1, var2, era):
+    """
+    Whether one bitmap passes every cut of the era's layout except var1 and var2
+    """
+    for _, start_bit in _photon_vid_cuts_kept(era, var1, var2):
         value = (number >> start_bit) & 0b11  # Extract 2 bits
-        if (var != f'{var1}') and (var != f'{var2}'):
-            if not check_variablePhoton(value):
-                selected = False
-                break
+        if not check_variablePhoton(value):
+            return False
+    return True
 
-    return selected
-
-def returnBitMapTArrayPhoton(bitMap, var1, var2):
+def returnBitMapTArrayPhoton(bitMap, var1, var2, era):
+    """Per photon, select_numbersPhoton on a jagged array of bitmaps"""
+    kept = _photon_vid_cuts_kept(era, var1, var2)  # checks the names, also in a chunk without events
     if len(bitMap) == 0:
         return ak.zeros_like(bitMap, dtype=bool)
-    tList = []
-    for i in range(len(bitMap)):
-        temp = []
-        if len(bitMap[i]) == 0:
-            tList.append(temp)
-            continue
-        for j in range(len(bitMap[i])):
-            if select_numbersPhoton(bitMap[i][j], var1, var2):
-                temp.append(True)
-            else:
-                temp.append(False)
-        tList.append(temp)
-    return ak.Array(tList)
+    selected = ak.ones_like(bitMap, dtype=bool)
+    for _, start_bit in kept:
+        selected = selected & check_variablePhoton((bitMap >> start_bit) & 0b11)
+    return selected
 
 def lepton_dxy_resolution(leptons, pvs, rank="all", diff=False):
     matched = leptons.matched_gen

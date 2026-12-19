@@ -5,7 +5,35 @@ import awkward as ak
 import numpy as np
 # local
 from sidm.definitions.objects import derived_objs, SR_MASS_FLOOR
-from sidm.tools.utilities import dR, lxy, rho, check_bits, returnBitMapTArrayPhoton, dR_outer, cosAlpha, nearest_lj_index
+from sidm.tools.utilities import dR, lxy, rho, check_bits, returnBitMapTArrayPhoton, photon_vid_era, photon_vid_cuts, dR_outer, cosAlpha, nearest_lj_index
+
+# The cuts of the photon VID bitmap (utilities.photon_vid_cuts) that 'Custom Cutbased' leaves out,
+# per era. The Run 3 pair are the counterparts of the Run 2 pair: sigma_ietaieta, and the
+# ECAL-cluster isolation, which replaced the photon isolation. Which Run 3 cuts should stand in for
+# the two of Run 2 is a choice of the analysis, not a property of the bitmap.
+custom_cutbased_skipped = {
+    "Run2": ("PhoFull5x5SigmaIEtaIEtaCut", "PhoIsoWithEALinScalingCut"),
+    "Run3": ("PhoFull5x5SigmaIEtaIEtaCut", "ECalClusIsoWithEAQuadScalingCut"),
+}
+
+def check_custom_cutbased_skipped(skipped):
+    """Raise unless skipped names two cuts of its era's layout for every era of photon_vid_cuts"""
+    if set(skipped) != set(photon_vid_cuts):
+        raise ValueError(f"custom_cutbased_skipped has eras {sorted(skipped)}, "
+                         f"photon_vid_cuts {sorted(photon_vid_cuts)}")
+    for era, cuts in skipped.items():
+        unknown = set(cuts) - set(photon_vid_cuts[era])
+        if len(set(cuts)) != 2 or unknown:
+            raise ValueError(f"custom_cutbased_skipped[{era!r}] = {cuts}: need two cuts of {photon_vid_cuts[era]}")
+
+# Checked on import: an error raised inside an object cut is reported and the cut skipped, so a
+# wrong name found while cutting would let every photon pass.
+check_custom_cutbased_skipped(custom_cutbased_skipped)
+
+def custom_cutbased(photons, year):
+    """The photon VID bitmap without the custom_cutbased_skipped cuts, read in the year's layout"""
+    era = photon_vid_era(year)
+    return returnBitMapTArrayPhoton(photons.vidNestedWPBitmap, *custom_cutbased_skipped[era], era)
 
 obj_cut_defs = {
     "pvs": {
@@ -257,7 +285,8 @@ obj_cut_defs = {
         "barrel_hoe": lambda objs: objs["photons"].hoe <= .04596,
         "barrel_sieie": lambda objs: objs["photons"].sieie <=  0.0106 ,
         "|eta| < 1.479": lambda objs: abs(objs["photons"].eta) < 1.479,
-        'Custom Cutbased': lambda objs: returnBitMapTArrayPhoton(objs['photons'].vidNestedWPBitmap, 'PhoFull5x5SigmaIEtaIEtaCut', 'PhoIsoWithEALinScalingCut'),
+        # the year from the events the photons were read from (NanoEvents metadata)
+        'Custom Cutbased': lambda objs: custom_cutbased(objs['photons'], objs['photons']._events().metadata['year']),
         'Photon DR Veto 0p025': lambda objs: (dR(objs['photons'],objs['electrons']) > 0.025),
         'Photon DR Veto 0p035': lambda objs: (dR(objs['photons'],objs['electrons']) > 0.035),
         'Photon DR Veto 0p045': lambda objs: (dR(objs['photons'],objs['electrons']) > 0.045),
