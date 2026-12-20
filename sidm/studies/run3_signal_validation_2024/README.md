@@ -85,19 +85,39 @@ in the figure. "Stored" is `Muon_trkNumPixelHits`, "valid" `Muon_numberOfValidPi
 
 | ⟨L_xy⟩ | events per channel | 4mu SR, stored → valid | kept | 2mu2e SR, stored → valid | kept |
 |---|---|---|---|---|---|
-| 0.3 cm | 24,000 | 7,686 → 4 | 0.0005 | 428 → 13 | 0.030 |
-| 3 cm | 24,000 | 7,293 → 248 | 0.034 | 1,766 → 359 | 0.203 |
-| 30 cm | 120,000 | 21,015 → 11,881 | 0.565 | 12,984 → 9,955 | 0.767 |
-| 150 cm | 24,000 | 1,169 → 920 | 0.787 | 791 → 699 | 0.884 |
-| 300 cm | 24,000 | 457 → 383 | 0.838 | 308 → 286 | 0.929 |
+| 0.3 cm | 24,000 | 7,686 → 4 | 0.0005 | 429 → 13 | 0.030 |
+| 3 cm | 24,000 | 7,293 → 248 | 0.034 | 1,809 → 368 | 0.203 |
+| 30 cm | 120,000 | 21,015 → 11,881 | 0.565 | 13,691 → 10,504 | 0.767 |
+| 150 cm | 24,000 | 1,169 → 920 | 0.787 | 825 → 726 | 0.880 |
+| 300 cm | 24,000 | 457 → 383 | 0.838 | 315 → 293 | 0.930 |
 
 Selection. The analysis at main 727bca88 with `fig3_pkg_patch.diff` (placeholder Run 3 luminosities, which no count
 depends on, and guards for two columns Run 3 NanoAOD lacks). It includes the MET filters of the base selection,
 whose loss both columns share. The 2mu2e region requires `Electron_mvaFall17V2noIso_WPL`, which our ntuples carry
 and EXONanoAOD does not (on EXONanoAOD the selection skips that cut with a warning). The photon ID reads
-`Photon_vidNestedWPBitmap` with the 2018 bit positions; with the Run 3 positions the 2mu2e signal-region count of
-two 2Mu2E samples at 300 cm (EXONanoAOD inputs) goes from 65 to 64, and the effect at short decay lengths is not
-measured.
+`Photon_vidNestedWPBitmap` with the Run 3 bit positions in the 2mu2e region and with the 2018 positions in the 4mu
+region.
+
+Photon bit positions. The 2mu2e counts come from a second run of the same 16 condor jobs (same files and events)
+with `--phomap run3` of `fig3_run_proc_variants.py`: the RunIIIWinter22V1 layout with sigma_ietaieta and the
+ECAL-cluster isolation left out, slots 2 and 5 of `photon_vid_cuts["Run3"]`, which is how PR 94
+(`sidm/tools/utilities.py` and `sidm/definitions/cuts.py` at 15cae22f) reads the bitmap. The 2018 positions on a
+Run 3 bitmap apply those two cuts and leave out H/E and the HCAL-cluster isolation. The 2018-position counts stay in
+`fig3_yields_2024.csv` (`2mu2e_pho2018`, `2mu2e_sr_pho2018`) and `fig3_numbers.json`:
+
+| ⟨L_xy⟩ | 2mu2e SR stored, 2018 → Run 3 positions | valid | kept |
+|---|---|---|---|
+| 0.3 cm | 428 → 429 | 13 → 13 | 0.030 → 0.030 |
+| 3 cm | 1,766 → 1,809 (+2.4%) | 359 → 368 (+2.5%) | 0.203 → 0.203 |
+| 30 cm | 12,984 → 13,691 (+5.4%) | 9,955 → 10,504 (+5.5%) | 0.767 → 0.767 |
+| 150 cm | 791 → 825 (+4.3%) | 699 → 726 (+3.9%) | 0.884 → 0.880 |
+| 300 cm | 308 → 315 (+2.3%) | 286 → 293 (+2.4%) | 0.929 → 0.930 |
+
+Ten of the 40 efficiency points of the 2mu2e row move by more than their error bar: the eight at 30 cm (every M,
++3.8 to +6.8%, 1.9 to 4.0 error bars) and M = 500 GeV at 150 cm (+10%). Why the gain is largest at 30 cm was not
+checked. No kept fraction moves by as much as half its uncertainty. With the Run 3 positions the 4mu
+signal-region counts of the 4Mu samples change by one event in 6 of their 120 rows, so the 4mu row keeps the 2018
+positions.
 
 Checks. On the EXONanoAOD inputs of the selection check of the MiniAOD-ntuple study
 (`sidm/studies/run3_miniaod_ntuples/probes/selection_inputs_run3`, branch `run3-miniaod-ntuples` of
@@ -105,7 +125,8 @@ murtaza-safdari/SIDM), the same scripts reproduce its counts exactly (8 samples,
 its lifetime scan of 15 samples), in the condor and the login-node environment (`fig3_xcheck_2024.txt`). Against
 that lifetime scan (different events, stored column; `fig3_xcheck_compare.py`, `fig3_xcheck_numbers.json`), our
 signal-region efficiency is 0.97 +- 0.01 times the scan's in 4mu (10 samples, chi2 10.4 for 9 about that scale) and
-0.90 +- 0.03 times in 2mu2e (5 samples, chi2 3.1 for 4), where only our ntuples apply the electron ID. The
+0.90 +- 0.03 times in 2mu2e (5 samples, chi2 3.1 for 4; 2018 photon positions on both sides), where only our
+ntuples apply the electron ID. The
 valid-column count never exceeds the stored one in the plotted regions; the cut drops lepton jets before the
 leading pair is chosen, so nesting is checked on counts only (in the 2mu2e region on 4Mu samples, not drawn, the
 count rises in 6 samples, by 7 events in all).
@@ -117,7 +138,7 @@ Open, not tested:
   whether the 4mu scale of 0.97 comes from the ntuples or from the two productions.
 - Prompt muons crossing the pixel-barrel sector with lost layers have fewer pixel hits and can pass the
   requirement. That would let prompt decays through, more often in 2mu2e (one muon-type lepton jet) than in 4mu
-  (two), as the counts kept at 0.3 cm (13 of 428 against 4 of 7,686) would fit; the events kept have not been
+  (two), as the counts kept at 0.3 cm (13 of 429 against 4 of 7,686) would fit; the events kept have not been
   located.
 
 ## Figure 4: DSA-PF cross-cleaning decision, inputs rebuilt from MiniAOD tracks against the AOD-level inputs
@@ -164,7 +185,7 @@ python -I fig1_beamspot_2024_vs_2018.py inputs/gen_2024_vs_2018.npz inputs/disti
 python -I fig2_kinematics_2024_vs_2018.py inputs/gen_2024_vs_2018.npz figures
 
 # Figure 3 (the package, list and condor steps are in the header of fig3_draw.py; W = their work directory)
-python -I fig3_summarise.py $W/condor_mini/unpacked/out fig3_yields_2024.csv
+python -I fig3_summarise.py $W/condor_mini/unpacked/out fig3_yields_2024.csv --run3 $W/condor_run3/unpacked/out
 python -I fig3_draw.py fig3_points_2024.txt fig3_yields_2024.csv figures fig3_numbers.json
 python -I fig3_xcheck_compare.py fig3_xcheck_ref_lifetime_summary.txt fig3_yields_2024.csv fig3_xcheck_numbers.json
 

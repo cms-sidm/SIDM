@@ -17,6 +17,7 @@ import math
 import sys
 
 SR = {"4Mu": "4mu_sr", "2Mu2E": "2mu2e_sr"}
+OURS = {"4Mu": "4mu_sr", "2Mu2E": "2mu2e_sr_pho2018"}   # the scan reads the photon bitmap with the 2018 positions
 
 
 def chi2_sf(x, k):
@@ -75,7 +76,7 @@ def main():
         for row in csv.DictReader(f):
             if row["column"] == "stored":
                 ch = row["sample"].split("_")[0]
-                ours[row["sample"]] = (int(row[SR[ch]]), int(row["events"]))
+                ours[row["sample"]] = (int(row[OURS[ch]]), int(row["events"]))
     missing = sorted(set(ref) - set(ours))
     assert not missing, f"no yields of ours for {missing}"
 

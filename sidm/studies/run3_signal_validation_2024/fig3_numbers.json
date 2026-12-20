@@ -1,6 +1,10 @@
 {
  "input": "SIDMNANO ntuples made from MiniAOD, 2024 signal grid (run3_signal_miniaod/2024)",
  "samples": 120,
+ "photon_bits": {
+  "4mu_sr": "2018",
+  "2mu2e_sr": "run3"
+ },
  "events_read_per_sample": {
   "0.3 cm": [
    2000
@@ -87,67 +91,77 @@
   "2mu2e_sr 0.3 cm": {
    "samples": 12,
    "events": 24000,
-   "sr_stored": 428,
+   "sr_stored": 429,
    "sr_valid": 13,
-   "eff_stored": 0.01783,
+   "eff_stored": 0.01787,
    "eff_valid": 0.00054,
-   "kept": 0.0304,
+   "kept": 0.0303,
    "kept_cp68": [
     0.0221,
-    0.0411
-   ]
+    0.041
+   ],
+   "sr_stored_pho2018": 428,
+   "sr_valid_pho2018": 13
   },
   "2mu2e_sr 3 cm": {
    "samples": 12,
    "events": 24000,
-   "sr_stored": 1766,
-   "sr_valid": 359,
-   "eff_stored": 0.07358,
-   "eff_valid": 0.01496,
-   "kept": 0.2033,
+   "sr_stored": 1809,
+   "sr_valid": 368,
+   "eff_stored": 0.07537,
+   "eff_valid": 0.01533,
+   "kept": 0.2034,
    "kept_cp68": [
-    0.1936,
+    0.1939,
     0.2133
-   ]
+   ],
+   "sr_stored_pho2018": 1766,
+   "sr_valid_pho2018": 359
   },
   "2mu2e_sr 30 cm": {
    "samples": 12,
    "events": 120000,
-   "sr_stored": 12984,
-   "sr_valid": 9955,
-   "eff_stored": 0.1082,
-   "eff_valid": 0.08296,
-   "kept": 0.7667,
+   "sr_stored": 13691,
+   "sr_valid": 10504,
+   "eff_stored": 0.11409,
+   "eff_valid": 0.08753,
+   "kept": 0.7672,
    "kept_cp68": [
-    0.7629,
-    0.7704
-   ]
+    0.7636,
+    0.7708
+   ],
+   "sr_stored_pho2018": 12984,
+   "sr_valid_pho2018": 9955
   },
   "2mu2e_sr 150 cm": {
    "samples": 12,
    "events": 24000,
-   "sr_stored": 791,
-   "sr_valid": 699,
-   "eff_stored": 0.03296,
-   "eff_valid": 0.02913,
-   "kept": 0.8837,
+   "sr_stored": 825,
+   "sr_valid": 726,
+   "eff_stored": 0.03438,
+   "eff_valid": 0.03025,
+   "kept": 0.88,
    "kept_cp68": [
-    0.8711,
-    0.8952
-   ]
+    0.8676,
+    0.8914
+   ],
+   "sr_stored_pho2018": 791,
+   "sr_valid_pho2018": 699
   },
   "2mu2e_sr 300 cm": {
    "samples": 12,
    "events": 24000,
-   "sr_stored": 308,
-   "sr_valid": 286,
-   "eff_stored": 0.01283,
-   "eff_valid": 0.01192,
-   "kept": 0.9286,
+   "sr_stored": 315,
+   "sr_valid": 293,
+   "eff_stored": 0.01312,
+   "eff_valid": 0.01221,
+   "kept": 0.9302,
    "kept_cp68": [
-    0.9107,
-    0.9433
-   ]
+    0.9127,
+    0.9446
+   ],
+   "sr_stored_pho2018": 308,
+   "sr_valid_pho2018": 286
   }
  }
 }

@@ -16,7 +16,10 @@ a downward triangle at its one-sided 68% CL upper limit, with no line through it
 The selection is the analysis's at the commit of the package used (main 727bca88 with fig3_pkg_patch.diff: placeholder
 Run 3 luminosities, which no count depends on, and two guards for columns that Run 3 NanoAOD lacks). It includes
 the MET filters of the base selection, whose loss both columns share; the 2mu2e signal region requires
-Electron_mvaFall17V2noIso_WPL, which our ntuples carry and EXONanoAOD does not (there the cut is skipped); the photon ID reads Photon_vidNestedWPBitmap with the 2018 bit positions. Events read: 2,000 per sample
+Electron_mvaFall17V2noIso_WPL, which our ntuples carry and EXONanoAOD does not (there the cut is skipped). The photon
+ID reads Photon_vidNestedWPBitmap with the Run 3 bit positions in the 2mu2e row (RunIIIWinter22V1, sigma_ietaieta and
+the ECAL-cluster isolation left out; the 2018-position counts are kept in the yields table and the numbers) and with
+the 2018 positions in the 4mu row. Events read: 2,000 per sample
 (500 per file), 10,000 for the 30 cm samples (their first 20 of 120 files).
 
 usage: python fig3_draw.py POINTS CSV OUTDIR NUMBERS_JSON
@@ -33,7 +36,11 @@ X509_USER_PROXY readable by the schedd):
   git -C $R show 727bca88:condor/constraints.txt > $W/condor_mini/constraints.txt
   PKG=$W/pkg bash $S/fig3_submit.sh $W/fig3_list_2024.txt 0 16 $W/condor_mini            # 16 condor jobs
   for t in $W/condor_mini/results/*.tgz; do tar -xzf $t -C $W/condor_mini/unpacked; done
-  $PY -I $S/fig3_summarise.py $W/condor_mini/unpacked/out $S/fig3_yields_2024.csv
+  # the same 16 jobs with the Run 3 photon bit positions (first: mkdir -p $W/condor_run3/unpacked and copy
+  # requirements.txt, constraints.txt of condor_mini there)
+  PHOMAP=run3 PKG=$W/pkg bash $S/fig3_submit.sh $W/fig3_list_2024.txt 0 16 $W/condor_run3
+  for t in $W/condor_run3/results/*.tgz; do tar -xzf $t -C $W/condor_run3/unpacked; done
+  $PY -I $S/fig3_summarise.py $W/condor_mini/unpacked/out $S/fig3_yields_2024.csv --run3 $W/condor_run3/unpacked/out
   $PY -I $S/fig3_draw.py $S/fig3_points_2024.txt $S/fig3_yields_2024.csv $S/figures $S/fig3_numbers.json
 In the run behind the committed tables, condor job 13 (9 samples) was removed while still running and its list
 was processed on the login node instead (PKG=$W/pkg OUT=$W/login_job13 PY=$PY bash $S/fig3_run.sh
@@ -90,11 +97,18 @@ for line in open(POINTS):
                      jobs_eos=int(f[9]), jobs_used=int(f[10]))
 yields = collections.defaultdict(dict)
 for r in csv.DictReader(open(CSV)):
-    yields[r["sample"]][r["column"]] = {k: int(v) for k, v in r.items() if k not in ("sample", "column")}
+    yields[r["sample"]][r["column"]] = {k: (v if k == "photon_bits" else int(v)) for k, v in r.items()
+                                        if k not in ("sample", "column")}
 missing = [s for s in pts if set(yields.get(s, {})) != {"stored", "valid"}]
 if missing:
     raise SystemExit(f"no processor result for {len(missing)} samples, e.g. {missing[:3]}")
 MBS = sorted({p["mbs"] for p in pts.values()})
+# photon bit positions per channel: the 2mu2e region reads the Run 3 positions, the 4mu region the 2018 ones (its
+# counts were not rerun); one reading per channel, or the sums below would mix them
+PHO = {ch: sorted({yields[s][c]["photon_bits"] for s, p in pts.items() if p["channel"] == ch for c in ("stored", "valid")})
+       for ch in CHAN}
+if PHO != {"4mu": ["2018"], "2mu2e": ["run3"]}:
+    raise SystemExit(f"photon bit positions per channel {PHO}, expected 4mu 2018 and 2mu2e run3")
 
 # sums per (channel, mbs, lxy) and per (channel, lxy); count check per sample
 S = collections.defaultdict(collections.Counter)
@@ -111,6 +125,9 @@ for s, p in pts.items():
         S[key]["stored"] += ys[sr]
         S[key]["valid"] += yv[sr]
         S[key]["samples"] += 1
+        if ch == "2mu2e":
+            S[key]["stored_pho2018"] += ys["2mu2e_sr_pho2018"]
+            S[key]["valid_pho2018"] += yv["2mu2e_sr_pho2018"]
 if not_subset:
     raise SystemExit(f"valid-column signal-region count above the stored one for {not_subset}: the ratio is not binomial")
 
@@ -189,6 +206,7 @@ st.save(fig, OUTDIR, "fig3_sr_eff_vs_lxy_2024")
 
 num = {"input": "SIDMNANO ntuples made from MiniAOD, 2024 signal grid (run3_signal_miniaod/2024)",
        "samples": len(pts),
+       "photon_bits": {CHAN[ch][0]: PHO[ch][0] for ch in CHAN},
        "events_read_per_sample": {f"{c:g} cm": sorted({yields[s]["stored"]["events"] for s in pts if pts[s]["lxy"] == c})
                                  for c in CLASSES},
        "per_channel_and_lxy": {}}
@@ -201,6 +219,9 @@ for ch in ("4mu", "2mu2e"):
             eff_stored=round(t["stored"] / t["events"], 5), eff_valid=round(t["valid"] / t["events"], 5),
             kept=round(t["valid"] / t["stored"], 4) if t["stored"] else None,
             kept_cp68=[round(lo, 4), round(hi, 4)] if t["stored"] else None)
+        if ch == "2mu2e":
+            num["per_channel_and_lxy"][f"{CHAN[ch][0]} {c:g} cm"].update(
+                sr_stored_pho2018=t["stored_pho2018"], sr_valid_pho2018=t["valid_pho2018"])
 json.dump(num, open(NUMBERS, "w"), indent=1)
 print("wrote", NUMBERS)
 for k, v in num["per_channel_and_lxy"].items():
