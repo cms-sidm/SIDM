@@ -194,8 +194,42 @@ python -I an_v3/fig_ctau_pull_2024.py <run3_signal_validation/v2_census/results/
 python -I an_v3/make_fig_an.py <outdir> an_v3/inputs <counts_2018.csv.gz> --ratio
 ```
 
-`an_v3/inputs/` holds the 2024 and 2018 LJ tables of `make_fig_an.py`, made from condor histograms of the
-vertexChi2 LJ-efficiency study with additions (muon content of the LJs, generator filter, the 2024 grid) that are
-on a branch of the LPC copy and not on GitHub. The 2018 denominators,
+`an_v3/inputs/` holds the 2024 and 2018 LJ tables of `make_fig_an.py`, made by `an_v3/lj_tables/` (below). The
+2018 denominators,
 `<counts_2018.csv.gz>`, are `sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz` of the vertexChi2 study (PR 91,
 commit e6b37ee0).
+
+### How `an_v3/inputs/` were made (`an_v3/lj_tables/`)
+
+The analysis at e2c983a6 (PR 94, branch `run3-input-fixes` of murtaza-safdari/SIDM) with `pkg_patch.diff`, which
+adds the LJ-efficiency and LJ muon-content histograms (vertexChi2 study), the 2024 SIDMNano sample list, guards for
+columns the Run 3 ntuples lack, and the generator filter as the selection `baseNoLj_noTrigger_genFilter`. Two
+condor runs, unweighted, no corrections: 2018 v10, the 120 samples with M >= 200 GeV (644 jobs); 2024,
+the 24 middle-lifetime samples with the generator filter (576 jobs). `jobs_*.txt.gz` list the files of every job;
+`run_job_local.sh` is `condor/run_job.sh` without the EOS copy. Rerun on 2026-12-19, the merge and table steps on
+the chunk outputs of 2026-12-15 give the three tables identical to `an_v3/inputs/`, and one chunk of each run
+through `run_job_local.sh` gives identical histograms and cutflows (the code that ran differs from the patched
+tree in seven comments only).
+
+```bash
+S=<this checkout>/sidm/studies/run3_signal_validation_2024/an_v3/lj_tables
+git worktree add <pkg> e2c983a6 && cd <pkg> && git apply $S/pkg_patch.diff
+# tarball: the tar command of condor/README.md section 8 (sidm, condor/run_sidm_chunk.py) -> condor/sidm_code.tar.gz
+for y in 2018 2024_genfilt; do
+  python $S/write_jobs.py $S/jobs_$y.txt.gz <run>_$y && mkdir -p <run>_$y/out <run>_$y/logs
+  cp condor/sidm_code.tar.gz condor/requirements.txt condor/constraints.txt $S/run_job_local.sh $S/submit.sub <run>_$y/
+done
+# condor_submit needs X509_USER_PROXY (condor/README.md)
+(cd <run>_2018 && condor_submit CHANNEL=baseNoLj_noTrigger COLLECTION=lj_vtx_eff_lxy_dr submit.sub)
+(cd <run>_2024_genfilt && condor_submit CHANNEL=baseNoLj_noTrigger_genFilter COLLECTION=lj_eff_lxy_dr_noVtx submit.sub)
+# after the jobs, in the analysis venv from <pkg>
+export SIDM_REPO=$PWD PYTHONPATH=$PWD
+python $S/merge_local.py <run>_2018/out <run>_2018/job_args.txt merged_2018
+python $S/merge_local.py <run>_2024_genfilt/out <run>_2024_genfilt/job_args.txt merged_2024_genfilt
+git show e6b37ee0:sidm/studies/vertexChi2/lj_vtx_eff/checks_denominator.csv > ref_denom_2018.csv
+python $S/tables.py merged_2018 tables 2018 ref_denom_2018.csv                            # lj_muons_2018
+CHANNEL=baseNoLj_noTrigger_genFilter python $S/tables.py merged_2024_genfilt tables 2024_genfilt
+# generator filter in 2018: first five files of each of the 24 samples of jobs_2024_genfilt
+python $S/genfilt_scan.py sidm/configs/ntuples/signal_<4mu|2mu2e>_v10.yaml llpNanoAOD_v2 <sample> 5 scan/<sample>_2018.npz
+python $S/genfilt_summary.py scan/*_2018.npz                                              # 0 of 421,888 fail
+```

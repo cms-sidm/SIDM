@@ -1,0 +1,27 @@
+# One table run: the analysis at PR 94 commit e2c983a6 with pkg_patch.diff, unweighted histograms, no corrections,
+# the selections of configs/selections_vtxLjEff.yaml. CHANNEL and COLLECTION are given on the condor_submit line
+# (README). Submit from RUN_DIR, which holds sidm_code.tar.gz of the patched checkout, condor/requirements.txt and
+# condor/constraints.txt of that checkout, run_job_local.sh, job_args.txt and filelists/ (write_jobs.py), and empty
+# out/ and logs/. The chunk outputs come back to out/ by condor file transfer; the 4th argument (EOS output
+# directory of condor/run_job.sh) is unused.
+universe = vanilla
+executable = run_job_local.sh
+arguments = $(sample) $(chunk) $(filelist) none $(CHANNEL) $(COLLECTION) none unweighted none configs/selections_vtxLjEff.yaml
+
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files = sidm_code.tar.gz, requirements.txt, constraints.txt, $(filelist)
+transfer_output_files = $(sample)_$(chunk).coffea
+transfer_output_remaps = "$(sample)_$(chunk).coffea = out/$(sample)_$(chunk).coffea"
+
+output = logs/$(sample)_$(chunk)_$(Cluster)_$(Process).out
+error  = logs/$(sample)_$(chunk)_$(Cluster)_$(Process).err
+log    = logs/$(sample)_$(chunk)_$(Cluster)_$(Process).log
+
+request_cpus = 1
+request_memory = 2GB
+request_disk = 4GB
+priority = 15
+x509userproxy = $ENV(X509_USER_PROXY)
+
+queue sample, chunk, filelist from job_args.txt

@@ -18,19 +18,17 @@ lifetimes; 2018: the same (M, m_Zd, ctau) sample of v10), all of its decays. Unw
 
 Generator filter: the 2018 samples hold only events whose four dark-photon leptons all have pT > 4 GeV and
 |eta| < 2.4; the 2024 samples were generated without it, so the same cut is applied to the 2024 events here
-(selection baseNoLj_noTrigger_genFilter). In 2018 it removes 0 of 421,888 events, so the 2018 tables stay
-the unfiltered ones.
+(selection baseNoLj_noTrigger_genFilter). In the first five files of each 2018 sample it removes 0 of 421,888
+events (lj_tables/genfilt_scan.py), so the 2018 tables stay the unfiltered ones.
 
 Inputs. TABLES_DIR (an_v3/inputs/): counts_2024_genfilt.csv.gz (dark photons per sample, selection and Lxy bin),
 lj_muons_2024_genfilt.csv.gz and lj_muons_2018.csv.gz (matched muon-type LJs per sample, Lxy bin and number of PF
-and DSA muons), written on 2026-12-15 from condor histograms of the vertexChi2 LJ-efficiency study (PR 91) run on
-the 2024 samples and on the 2018 v10 samples. The muon-content histograms, the generator-filter selection and the
-2024 configuration of that run are on a branch of the LPC copy, not on GitHub; the tables are committed here so
-the figures redraw from them. COUNTS_2018, the 2018
-denominators: the file
-sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz of the vertexChi2 study (PR 91, commit e6b37ee0; for example
-`git show e6b37ee0:sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz > counts_2018.csv.gz`). The 2018
-two-muon numerators of lj_muons_2018 equal that table's n_lj in every (sample, Lxy) cell.
+and DSA muons), made by an_v3/lj_tables/ (package patch, job lists, job wrapper, merge and table scripts; the
+commands are in the README) from condor histograms of the 2024 samples and of the 2018 v10 samples.
+COUNTS_2018, the 2018 denominators: the file sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz of the vertexChi2
+study (PR 91, commit e6b37ee0), for example
+`git show e6b37ee0:sidm/studies/vertexChi2/lj_vtx_eff/counts.csv.gz > counts_2018.csv.gz`. The 2018 two-muon
+numerators of lj_muons_2018 equal that table's n_lj in every (sample, Lxy) cell.
 
     python make_fig_an.py OUTDIR TABLES_DIR COUNTS_2018 [--ratio]     # --ratio adds the 2024 / 2018 lower panels
 """
@@ -172,7 +170,8 @@ for (M, z), col, mk in KEY:
         rows += [dict(year=y, M=M, mZd=z, lxy_bin=b, x=xx, eff=vv, k=kk, n=nn)
                  for b, xx, vv, kk, nn in zip(LXY, X, v, k, n)]
     (v18, k18, n18), (v24, k24, n24_) = eff[2018], eff[2024]
-    r = v24 / v18
+    # ratio only where both years select an LJ: a zero 2024 count would otherwise be drawn as 0 +- 0
+    r = np.divide(v24, v18, out=np.full(len(v18), np.nan), where=(k24 > 0) & (k18 > 0))
     err = r * np.sqrt((1 - v24) / np.maximum(k24, 1) + (1 - v18) / np.maximum(k18, 1))
     ok = np.isfinite(r)
     if RATIO:

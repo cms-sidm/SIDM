@@ -35,7 +35,7 @@ MIN_N = 20
 MIN_N_DIFF = 200
 WIDTH = 13.0
 FS = S.min_fs(WIDTH)
-BOT_YMAX = {"lxy": 1.1, "dr": 7.0}   # [%]; the dR panel reaches 5% at dR 0.4-0.7, the last Lxy bin's bar 1.03%
+BOT_YMAX = {"lxy": 1.1, "dr": 8.0}   # [%]; the highest bars end at 1.03% (last Lxy bin) and 6.9% (dR 0.4-0.7)
 COL_REF, COL_OURS = "#000000", S.ECOL["2024"]
 
 
@@ -78,6 +78,9 @@ for col, (var, edges, xlab) in enumerate((("lxy", C["lxy_edges_cm"], r"generated
     for key, col_, mk, lab in (("refkept_oursrem", COL_OURS, "v", "removed by rebuilt only"),
                                ("refrem_ourskept", COL_REF, "^", "removed by AOD-level only")):
         ok, f, el, eh = series(rows, key, MIN_N_DIFF)
+        if ok.any() and 100 * (f[ok] + eh[ok]).max() > 0.95 * BOT_YMAX[var]:   # a bar ending at the frame looks cut
+            raise SystemExit(f"{var} bottom panel: an error bar reaches {100 * (f[ok] + eh[ok]).max():.2f}%, within 5% "
+                             f"of the top, BOT_YMAX {BOT_YMAX[var]}")
         bot.errorbar(x[ok], 100 * f[ok], xerr=(xerr[0][ok], xerr[1][ok]), yerr=(100 * el[ok], 100 * eh[ok]), fmt=mk,
                      color=col_, ms=8, lw=1.8, label=lab)
     top.set_yscale("log")
