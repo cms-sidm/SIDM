@@ -5,13 +5,20 @@
   lumi: 59830
   golden_json: "Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt"
 
+# 2024: the golden lumi sections processed in both Muon0 and Muon1 by the 2024 ntuple production
+# (brilcalc, normtag_PHYSICS, recorded; for 75 lumi sections of the mask, about 0.016 /fb by their
+# written events, brilcalc returns no luminosity, and they are not in the number, and at least
+# 0.012 /fb of the number is luminosity without events, most of it recorded after a beam dump); see
+# s5/crab/README.md of cms-sidm/SIDMNano.
+'2024':
+  lumi: 109380
+  golden_json: "Cert_Collisions2024_378981_386951_Golden_processed_Muon0_Muon1.json"
+
 # Placeholders for extrapolating yields to a larger dataset, used by
-# limit_plotting's DatacardConfig.target_lumi_pb. Only 2018 is currently
-# processed; the Run 3 numbers below are NOT verified -- fill them in from the
-# official lumi recommendations before using them for anything public.
+# limit_plotting's DatacardConfig.target_lumi_pb. The numbers below are NOT
+# verified -- fill them in from the official lumi recommendations before using
+# them for anything public.
 #'2022':
 #  lumi: 0000  # /pb -- TODO
 #'2023':
-#  lumi: 0000  # /pb -- TODO
-#'2024':
 #  lumi: 0000  # /pb -- TODO
