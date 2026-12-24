@@ -1,4 +1,5 @@
 include sidm/configs/*yaml
 include sidm/configs/ntuples/*yaml
 include sidm/data/*txt
+include sidm/data/*json
 include sidm/configs/*dat
